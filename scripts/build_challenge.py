@@ -63,6 +63,10 @@ def main() -> int:
         print(f"  {path.name}: {len(records)} record(s)")
 
     merged = merge_shards(shards)
+    if not merged:
+        print("\nAll shards are empty; nothing to validate.")
+        return 1
+
     errors = validate_records(merged, expected_per_member=args.expected_per_member)
     if errors:
         print(f"\nChallenge set is invalid ({len(errors)} problem(s)); {args.out} not written:")

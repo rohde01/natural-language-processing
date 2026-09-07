@@ -71,6 +71,7 @@ uv run nbstripout --install --attributes .gitattributes
 | `notebooks/` | Analysis and report figures only |
 | `report/` | The joint report (ACL template, 5 pages for a pair) |
 | `genai-logs/` | Required AI interaction logs — a graded deliverable |
+| `CONTRIBUTIONS.md` | Contribution log — **untracked**, see below |
 | `docs/` | The project description PDF |
 
 ## Commands
@@ -86,6 +87,16 @@ uv run ruff check --fix . && uv run ruff format .
 ```bash
 uv run python scripts/build_challenge.py
 ```
+
+## Contribution log
+
+`CONTRIBUTIONS.md` is deliberately untracked. It is always populated by both group
+members together, in person, on this machine — so it is never merged between clones
+and never edited by one member alone. The report's contribution statement is written
+from it.
+
+Because it is untracked, it exists in exactly one place. Do not rely on git to back
+it up.
 
 ## Reproducibility
 

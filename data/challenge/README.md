@@ -3,9 +3,12 @@
 One JSON file per group member, named after the value used in that member's
 `created_by` field:
 
-```
-data/challenge/<member>.json
-```
+| Shard | `created_by` |
+| --- | --- |
+| `kvb125.json` | `kvb125` |
+| `zpn710.json` | `zpn710` |
+
+Both start as empty arrays and need 10 records each.
 
 Each file is a JSON array of records. **Never edit another member's shard** — this
 split is the reason we do not get merge conflicts on the challenge set.
@@ -30,7 +33,7 @@ from nlpproj.challenge import make_pair
 
 pair = make_pair(
     pair_id="oresund-bridge",
-    created_by="<member>",
+    created_by="kvb125",
     context="The Øresund Bridge opened on 1 July 2000 and connects Copenhagen with Malmö.",
     lang="da",
     source_url="https://en.wikipedia.org/wiki/%C3%98resund_Bridge",

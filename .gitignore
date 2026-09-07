@@ -12,6 +12,9 @@ wheels/
 # Agent context: deliberately untracked, see CLAUDE.md
 CLAUDE.md
 
+# Contribution log: kept local, filled in together on this machine
+CONTRIBUTIONS.md
+
 # Build artifact: regenerate with `uv run python scripts/build_challenge.py`.
 # The per-member shards in data/challenge/ are the source of truth.
 challenge.json
