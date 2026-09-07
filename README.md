@@ -88,6 +88,12 @@ uv run ruff check --fix . && uv run ruff format .
 uv run python scripts/build_challenge.py
 ```
 
+Export a generative-AI interaction log at a milestone:
+
+```bash
+uv run python scripts/export_genai_log.py --member kvb125 --topic part2-data-report
+```
+
 ## Contribution log
 
 `CONTRIBUTIONS.md` is deliberately untracked. It is always populated by both group
