@@ -41,3 +41,17 @@ outputs/
 
 # macOS
 .DS_Store
+
+# LaTeX build artefacts. Overleaf builds the PDF; do not commit it.
+# Note this deliberately does not match docs/project-description.pdf.
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.pdf
+report/*.synctex.gz
+report/*.toc
+report/sections/*.aux

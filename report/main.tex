@@ -1,0 +1,115 @@
+% NDAK18000U group project report.
+%
+% Requirements taken from docs/project-description.pdf:
+%   - ACL template, "final" option (non-anonymised). Do not use "review".
+%   - 3 + k pages, k = number of members. For a pair that is FIVE pages.
+%     The limit includes figures and tables. Content past it is NOT graded.
+%   - References, the reproducibility appendix, the contribution statement and the
+%     AI declaration do NOT count towards the limit.
+%   - No separate title page. An abstract is not required or expected.
+%   - The title must state the group name and all members.
+%   - The contribution statement goes last.
+%   - Written in English.
+%
+% Edit the section files under sections/, not this file. Two people editing
+% different files never conflict; two people editing main.tex do.
+
+\documentclass[11pt]{article}
+
+\usepackage[final]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{refcount}
+
+% ---------------------------------------------------------------------------
+% Page-limit guard.
+%
+% \pagelimit is 3 + number of members. Change it if the group size changes.
+% After a full build, the log warns if the body ran past the limit. It cannot
+% see this on the first pass, so build twice.
+% ---------------------------------------------------------------------------
+\newcommand{\pagelimit}{5}
+
+\AtEndDocument{%
+  \ifnum\getpagerefnumber{page:bodyend}>\pagelimit
+    \GenericWarning{}{%
+      PAGE LIMIT: body ends on page \getpagerefnumber{page:bodyend},
+      limit is \pagelimit. Content past the limit is not graded.%
+    }%
+  \fi
+}
+
+% ---------------------------------------------------------------------------
+% Draft markers. Visible on purpose: the weekly Absalon feedback submissions are
+% partial reports, and showing the TA what is still missing is useful.
+% Set \draftfalse before the final hand-in and fix anything that still warns.
+% ---------------------------------------------------------------------------
+\newif\ifdraft
+\drafttrue
+
+% Robust so it survives moving arguments such as \title and \author.
+% Do not use \todo in a \section or \subsection heading: those also go into
+% page marks, which would double-count. Put a placeholder in the heading and the
+% \todo in the body instead.
+\newcounter{todocount}
+\DeclareRobustCommand{\todo}[1]{%
+  \stepcounter{todocount}%
+  \ifdraft\textcolor{red}{[TODO: #1]}\fi%
+}
+
+\AtEndDocument{%
+  \ifnum\value{todocount}>0
+    \GenericWarning{}{DRAFT: \arabic{todocount} TODO marker(s) remain.}%
+  \fi
+}
+
+% ---------------------------------------------------------------------------
+% Title and authors.
+%
+% The description requires the group name and all members in the title block.
+% ---------------------------------------------------------------------------
+\title{Reliable Multilingual Question Answering:\\
+  Abstention and Answer Extraction across Arabic, Korean and Telugu\\[0.4em]
+  \large Group \todo{group name}}
+
+\author{
+  \todo{full name} (kvb125) \\
+  University of Copenhagen \\
+  \And
+  \todo{full name} (zpn710) \\
+  University of Copenhagen \\
+}
+
+\begin{document}
+\maketitle
+
+% No abstract: the description says one is neither required nor expected.
+
+\input{sections/01-introduction}
+\input{sections/02-data}
+\input{sections/03-methods}
+\input{sections/04-results}
+\input{sections/05-challenge-analysis}
+\input{sections/06-extensions-limitations}
+\input{sections/07-conclusion}
+
+% Everything after this point is outside the page limit.
+\label{page:bodyend}
+
+\bibliography{custom}
+
+\appendix
+\input{sections/A-reproducibility}
+\input{sections/B-contributions}
+\input{sections/C-ai-declaration}
+
+\end{document}

@@ -1,0 +1,34 @@
+\section{Data}
+\label{sec:data}
+
+% Part 2 (Week 36). The description asks for, by language and split:
+%   1. number of examples, answerable/unanswerable proportions, median and IQR of
+%      tokenised question and context lengths, missing values, and exact duplicate
+%      question-context pairs. A table is sufficient; plots are optional.
+%   2. the five most common question tokens per language with counts and an English
+%      translation, plus an explanation of the tokenisation.
+%   3. programmatic verification that every answerable item's answer equals the
+%      substring at answer_start -- report the number checked and any failures.
+%
+% Dataset: coastalcph/tydi_xor_rc. Questions in ar/ko/te; contexts and answers in
+% English. Cite \citet{clark-etal-2020-tydi}, \citet{asai-etal-2021-xor} and
+% \citet{muller-etal-2023-evaluating}.
+
+We use \texttt{coastalcph/tydi\_xor\_rc}, a combined and simplified reading-comprehension
+variant of XOR QA \citep{asai-etal-2021-xor} and XOR-AttriQA
+\citep{muller-etal-2023-evaluating}, both derived from TyDi QA
+\citep{clark-etal-2020-tydi}. Questions are in Arabic, Korean and Telugu, while
+contexts and answer spans are in English; some questions are unanswerable from the
+supplied context.
+
+\todo{expand: why this cross-lingual setting makes abstention harder than in
+monolingual SQuAD-style QA}
+
+\todo{Table: counts, answerable proportions, length distributions per language and
+split}
+
+\todo{Table: five most common question tokens per language, with glosses}
+
+\todo{tokenisation choice and its justification}
+
+\todo{offset verification: number checked, failures found}

@@ -1,0 +1,40 @@
+\section{Methods}
+\label{sec:methods}
+
+% Organise by method, not by teaching week -- the description explicitly asks for a
+% coherent investigation rather than one section per week.
+%
+% Everything that must appear somewhere in this section:
+%   Part 2: majority-class baseline; deterministic rule-based answerability
+%           classifier using only question and context (no labelled validation
+%           examples, no trained model).
+%   Part 3: character offsets -> BIO labels; one question-conditioned sequence
+%           labeller, where the question representation influences the label of
+%           every context token. Plus a simple span baseline.
+%   Part 4: one language-model experiment per member, on different languages, with
+%           an explicit tokenisation and unknown-token strategy.
+%   Part 5: an interpretable learned answerability classifier and a recurrent one.
+%   Part 6: one fine-tuned multilingual Transformer QA model predicting a span or
+%           no-answer, with the no-answer score and threshold defined.
+
+\subsection{Answerability baselines}
+\todo{majority class; rule-based classifier and what information it can and cannot
+exploit cross-lingually}
+
+\subsection{Span prediction}
+\todo{BIO conversion and the edge cases checked: answer at character 0, multi-token
+answer, punctuation adjacent to an answer, unanswerable example; subword handling}
+
+\todo{the question-conditioned sequence labeller, and the simple span baseline it is
+compared against}
+
+\subsection{Language modelling}
+\todo{per-member experiment: model family, tokenisation, unknown-token strategy}
+
+\subsection{Learned answerability}
+\todo{interpretable classifier and recurrent classifier; motivate the
+representations and how question and context information interact}
+
+\subsection{Integrated question answering}
+\todo{multilingual Transformer, how it scores no-answer, and how the threshold was
+chosen on validation data only}
