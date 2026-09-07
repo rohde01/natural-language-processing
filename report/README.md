@@ -66,12 +66,24 @@ Working rules:
 4. Build artefacts are gitignored. Download the PDF from Overleaf for the weekly
    Absalon submission.
 
-## Building locally
+## Building
 
-Optional — Overleaf is the normal build. If you want a local check:
+**`report/main.pdf` is tracked in git and must be current.** A compiled PDF is
+committed alongside every edit to the report, so anyone can read the current state
+without building it and the weekly Absalon submission is always one download away.
 
 ```bash
-tectonic -X compile report/main.tex
+./scripts/build_report.sh
 ```
 
-`tectonic` downloads what it needs on first run and needs no TeX installation.
+That compiles with `tectonic` (no TeX installation needed — it fetches what it
+needs on first run) and prints the two guards: page limit and remaining TODO count.
+
+One trap worth knowing: **Overleaf pushes `.tex` changes to GitHub but not a rebuilt
+PDF.** After editing in Overleaf and pushing, `report/main.pdf` is stale until
+someone rebuilds it. Either run the script locally afterwards, or download the PDF
+from Overleaf and commit it as `report/main.pdf`.
+
+`main.pdf` is a binary, so git cannot merge it. If two people ever produce
+conflicting versions, take either side and rebuild — the `.tex` files are the source
+of truth.

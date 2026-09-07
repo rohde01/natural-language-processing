@@ -69,7 +69,7 @@ uv run nbstripout --install --attributes .gitattributes
 | `data/challenge/` | One challenge-set shard per member |
 | `tests/` | pytest suite; seconds, no GPU |
 | `notebooks/` | Analysis and report figures only |
-| `report/` | The joint report (ACL template, 5 pages for a pair) |
+| `report/` | The joint report (ACL template, 5 pages for a pair); `main.pdf` is tracked |
 | `genai-logs/` | Required AI interaction logs — a graded deliverable |
 | `CONTRIBUTIONS.md` | Contribution log — **untracked**, see below |
 | `docs/` | The project description PDF |
@@ -86,6 +86,13 @@ uv run ruff check --fix . && uv run ruff format .
 
 ```bash
 uv run python scripts/build_challenge.py
+```
+
+Rebuild the report and commit the PDF (`report/main.pdf` is tracked and must stay
+current):
+
+```bash
+./scripts/build_report.sh
 ```
 
 Export a generative-AI interaction log at a milestone:

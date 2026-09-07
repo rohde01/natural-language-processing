@@ -42,7 +42,7 @@ outputs/
 # macOS
 .DS_Store
 
-# LaTeX build artefacts. Overleaf builds the PDF; do not commit it.
+# LaTeX intermediates. The compiled report/main.pdf is tracked (negated below).
 # Note this deliberately does not match docs/project-description.pdf.
 report/*.aux
 report/*.bbl
@@ -55,3 +55,7 @@ report/*.pdf
 report/*.synctex.gz
 report/*.toc
 report/sections/*.aux
+
+# ...but the compiled report itself IS tracked. Rebuild it with
+# scripts/build_report.sh and commit it alongside any report edit.
+!report/main.pdf
