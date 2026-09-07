@@ -70,8 +70,15 @@ class Counters:
 
 
 def project_dir_for(repo_path: Path) -> Path:
-    """Map a working directory to its Claude Code transcript directory."""
-    return CLAUDE_PROJECTS / str(repo_path.resolve()).replace("/", "-")
+    r"""Map a working directory to its Claude Code transcript directory.
+
+    Claude Code names that directory after the resolved repo path with every path
+    separator replaced by a dash. On Windows that means the backslashes *and* the
+    drive colon: ``C:\Users\me\proj`` becomes ``C--Users-me-proj``. Replacing only
+    "/" left a directory that never exists on Windows, so ``--list`` reported no
+    transcripts on that clone while the logs sat on disk.
+    """
+    return CLAUDE_PROJECTS / re.sub(r"[:/\\]", "-", str(repo_path.resolve()))
 
 
 def find_sessions(project_dirs: list[Path]) -> list[Path]:
