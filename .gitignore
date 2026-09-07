@@ -1,0 +1,34 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Agent context: deliberately untracked, see CLAUDE.md
+CLAUDE.md
+
+# Build artifact: regenerate with `uv run python scripts/build_challenge.py`.
+# The per-member shards in data/challenge/ are the source of truth.
+challenge.json
+
+# Datasets, caches and model checkpoints -- never commit these
+data/raw/
+data/cache/
+models/
+checkpoints/
+runs/
+outputs/
+*.safetensors
+*.bin
+*.pt
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
