@@ -44,8 +44,8 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=10,
         help=(
-            "records required per created_by value. The course validator defaults to 10 "
-            "(5 matched pairs). CONFIRM the real number against the Absalon assignment."
+            "records required per created_by value. Part 8 of the project description "
+            "requires exactly 5 matched pairs (10 records) per member."
         ),
     )
     return parser.parse_args()

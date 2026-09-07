@@ -1,19 +1,37 @@
 # Contributions
 
-Each group member receives an **individual grade** based on the quality and quantity
-of their contribution, so keep this current as you go. Reconstructing it the week
-before hand-in produces a vague statement and a worse grade.
+The project is graded as a whole, but **individual grades may differ** when the
+contribution statement or contemporaneous documentation shows materially different
+contributions. The report's contribution statement goes last and is derived from
+this file.
 
-Update the log in the same pull request as the work it describes. The report's
-contribution statement is derived from this file.
+Update this log in the same pull request as the work it describes. The project
+description explicitly asks for a *contemporaneous* record — reconstructing one in
+late October is worth less, and is exactly what the teaching team looks at if a
+collaboration problem is reported.
 
-## Ownership
+## Members
 
-| Area | Owner |
+| Member | `created_by` identifier |
 | --- | --- |
-| Challenge set + evaluation | _TBD_ |
-| Modelling + training | _TBD_ |
-| Report | Both |
+| _TBD_ | _TBD_ |
+| _TBD_ | _TBD_ |
+
+The `created_by` value is a short stable string identifying who authored each
+challenge-set record; it also names that member's shard file in `data/challenge/`.
+
+## Required individual split
+
+Three parts of the project must be split per member — agree these early:
+
+| Part | Requirement | Member A | Member B |
+| --- | --- | --- | --- |
+| 4 (Week 38) | One language-model experiment each, **different languages where possible** (ar / ko / te) | _TBD_ | _TBD_ |
+| 7 (Week 43) | One **distinct** extension each, with a falsifiable hypothesis stated before running | _TBD_ | _TBD_ |
+| 8 (Weeks 43–44) | Exactly 5 matched pairs (10 records) each | _TBD_ | _TBD_ |
+
+The core pipeline (Parts 2, 3, 5, 6) is shared. The report must say which core
+components were done jointly and which individually.
 
 ## Log
 
@@ -23,10 +41,8 @@ contribution statement is derived from this file.
 
 ## Use of generative AI
 
-All aids are allowed on this course, and a declaration of academic use of generative
-AI is mandatory at hand-in. Agent-authored commits carry a `Co-Authored-By: Claude`
-trailer, so `git log` is the evidence trail:
+All aids are permitted, and the declaration plus **complete interaction logs** are
+mandatory — see [`genai-logs/README.md`](genai-logs/README.md). Export sessions as
+you go.
 
-```bash
-git log --format='%an%x09%s' --grep='Co-Authored-By: Claude'
-```
+We do not use commit trailers for AI attribution; the logs are the record.

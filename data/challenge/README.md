@@ -52,6 +52,21 @@ pair = make_pair(
 - `source_url` must start with `http://` or `https://`
 - Same number of records per `created_by` value
 
-The count per member defaults to 10 (5 pairs). **Confirm the real number against the
-Absalon assignment** before authoring in bulk — the default in the validator is a
-default, not the requirement.
+## Counts (confirmed against the project description)
+
+Part 8 requires **exactly five matched pairs — ten records — per member**. For our
+group of two that is 10 pairs / 20 records, which is the validator's default
+`--expected-per-member 10`. No flag needed.
+
+Questions may be in Arabic, Korean, Telugu **or another language**; an unseen
+language counts as zero-shot evaluation and must be discussed in the report.
+Contexts are English. Use a public source and record its URL.
+
+The alteration that makes the unanswerable twin unanswerable should make abstention
+*difficult* without making the question nonsensical.
+
+**Invalid records are not graded**, so `scripts/build_challenge.py` must exit clean
+before submission.
+
+**Never use the challenge set for model selection or prompt development.** All models
+and thresholds are frozen before it is run.
