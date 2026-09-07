@@ -21,6 +21,19 @@ We use an agent for most of the code, so **every session is a deliverable**. Exp
 as you go — reconstructing months of sessions in late October is not realistic, and
 an incomplete log is an undeclared use.
 
+## Where the logs live
+
+Log files are **gitignored**. They are exchanged by email and reviewed together, in
+person, on the main machine, which is the single place they are collected. Only this
+README is tracked, so the convention travels with the repo.
+
+Two consequences worth being deliberate about:
+
+- The logs are a required part of the submission ZIP and git is not backing them up.
+  Whatever the main machine holds is the only copy — back it up somewhere.
+- Both members export from their own machine and send their files over. A log that
+  never leaves the machine it was made on is missing from the submission.
+
 ## Exporting
 
 List the sessions available on this machine:
@@ -58,4 +71,4 @@ filter: a log that is shaped to give a particular impression of the work is not 
 complete log the description asks for, and since all aids are permitted on this
 course, an accurate log costs nothing.
 
-Logs are committed, not gitignored, so they cannot be lost.
+

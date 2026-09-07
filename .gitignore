@@ -11,9 +11,15 @@ wheels/
 
 # Agent context: deliberately untracked, see CLAUDE.md
 CLAUDE.md
+CLAUDE.partner.md
 
 # Contribution log: kept local, filled in together on this machine
 CONTRIBUTIONS.md
+
+# AI interaction logs: exchanged by email, collected on the main machine.
+# genai-logs/README.md stays tracked so the convention travels with the repo.
+genai-logs/*.txt
+genai-logs/*.pdf
 
 # Build artifact: regenerate with `uv run python scripts/build_challenge.py`.
 # The per-member shards in data/challenge/ are the source of truth.
