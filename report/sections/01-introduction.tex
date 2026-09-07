@@ -8,7 +8,16 @@
 % extract an answer from an English context and abstain when that context does not
 % support an answer?
 
-\todo{state the research question, why cross-lingual abstention is hard, and what
-this report contributes}
+How reliably can a multilingual question answering system extract an answer from an
+English context, and abstain when that context does not support one? We study this
+for questions in Arabic, Korean and Telugu over English passages. The cross-lingual
+setting removes the cue that monolingual abstention leans on most, lexical overlap
+between question and passage, and, as Section~\ref{sec:data} shows, the data
+contain two different kinds of unanswerable question that are unevenly distributed
+across the three languages. We build the pipeline incrementally, from rule-based
+answerability baselines through span labelling and learned classifiers to a
+fine-tuned multilingual Transformer with a tuned no-answer threshold, and evaluate
+every component under one protocol (Section~\ref{sec:results}) and on a paired
+challenge set (Section~\ref{sec:challenge}).
 
-\todo{one paragraph roadmap of the report}
+\todo{contributions and roadmap once the later parts exist}

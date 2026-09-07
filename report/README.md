@@ -10,6 +10,8 @@ in weeks 36–41 — submit the report with whatever parts exist so far.
 | --- | --- |
 | `main.tex` | Preamble, title block, includes. Rarely edited. |
 | `sections/*.tex` | One file per section. **This is where you write.** |
+| `tables/*.tex` | **Generated** by `scripts/data_report.py` and `scripts/run_baselines.py`; never edited by hand |
+| `fonts/` | Vendored Noto fonts for the three scripts (see below) |
 | `custom.bib` | Bibliography |
 | `acl.sty`, `acl_natbib.bst` | Vendored ACL style files — see `STYLE-FILES.md`, do not edit |
 
@@ -46,6 +48,29 @@ the weekly feedback submissions: showing the TA what is still missing is useful.
 Do not use `\todo` inside a `\section` or `\subsection` heading — headings are moving
 arguments and it double-counts. Put a placeholder in the heading and the `\todo` in
 the body.
+
+## Compiler and fonts
+
+The report quotes Arabic, Korean and Telugu tokens, which the Times fonts of the ACL
+template cannot render. `main.tex` therefore loads script fonts through `fontspec`
+and **must be compiled with XeLaTeX**: `scripts/build_report.sh` (tectonic) already
+does this; in Overleaf set **Menu → Compiler → XeLaTeX** once.
+
+Fonts are resolved in this order (see the font block in `main.tex`):
+
+1. `report/fonts/` — vendored Noto fonts. **This is what Overleaf uses**, so the
+   three files must be committed for the Overleaf build to show the tokens:
+   `NotoNaskhArabic-Regular.ttf`, `NotoSansKR-Regular.ttf`,
+   `NotoSansTelugu-Regular.ttf` (SIL Open Font License; from
+   <https://github.com/notofonts/notofonts.github.io/tree/main/fonts> or Google
+   Fonts). Keep the licence file next to them.
+2. macOS system font files by path (Geeza Pro, Apple SD Gothic Neo, Kohinoor
+   Telugu) — a local fallback only; it does not exist on Overleaf.
+3. Nothing — glyphs missing, and the build log warns `FONTS:`.
+
+Wrap single tokens in `\ar{}`, `\ko{}` or `\te{}`; the generated tables under
+`tables/` already do. XeTeX shapes a single Arabic word correctly but does not
+reverse the order of several Arabic words, so keep Arabic quotations to one word.
 
 ## Overleaf
 

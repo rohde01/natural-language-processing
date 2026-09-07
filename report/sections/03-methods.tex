@@ -18,8 +18,38 @@
 %           no-answer, with the no-answer score and threshold defined.
 
 \subsection{Answerability baselines}
-\todo{majority class; rule-based classifier and what information it can and cannot
-exploit cross-lingually}
+\label{sec:baselines}
+
+\paragraph{Majority class.}
+Predicts the most frequent training label, \emph{answerable} (94.3\% of training
+examples). Answerable is the majority in every language, so a per-language majority
+is the same predictor. Its unanswerable-class F1 is 0 by construction, which is why
+macro-F1 rather than accuracy is the headline metric.
+
+\paragraph{Rule-based classifier.}
+A deterministic rule over the question and context, with no learned parameters and
+no use of validation labels; its design was informed by inspecting the training
+split. The core rule is linguistic rather than lexical: in an extractive setting a
+polar (yes/no) question has no answer span, so a polar question is predicted
+\emph{unanswerable} and everything else \emph{answerable}. Polar questions are
+detected per language: Arabic by the particle \ar{هل}; Korean by the absence of an
+interrogative word (a 20-entry list that includes contracted forms such as
+\ko{어딘가요}) together with a verb-final interrogative ending (\ko{-는가}, \ko{-나요},
+\ko{-ㄹ까}, \ldots), which leaves elliptical wh-questions that end in a topic marker
+untouched; Telugu by the absence of any e-series interrogative (\te{ఎవరు}, \te{ఏది},
+\ldots) together with the polar suffix \te{-ా}.
+
+What the rule cannot exploit is the classic monolingual cue, lexical overlap between
+question and context: the question and the English passage share no vocabulary except
+script-invariant \emph{anchors}. Fewer than 2\% of training questions contain a
+Latin-script word, and digits are unreliable anchors because a year in a question is
+usually a temporal frame (`as of 2019') and English passages write small numbers as
+words or Roman numerals (\ko{8세} versus \emph{VIII}). We therefore also report a
+variant with two lexical cues, predicting unanswerable when a Latin anchor is absent
+from the context, or when a \emph{when}/\emph{how many} question meets a context with
+neither a digit nor an English number word, to measure what such overlap is worth
+without translation. Translating the question into English, which the description
+permits, would make overlap usable; we leave that to the extensions.
 
 \subsection{Span prediction}
 \todo{BIO conversion and the edge cases checked: answer at character 0, multi-token

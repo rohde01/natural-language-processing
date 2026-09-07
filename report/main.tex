@@ -31,6 +31,58 @@
 \usepackage{refcount}
 
 % ---------------------------------------------------------------------------
+% Fonts for the non-Latin scripts.
+%
+% The report quotes Arabic, Korean and Telugu question tokens. Times has no glyphs
+% for them, so the document is compiled with XeLaTeX: tectonic does this locally,
+% and Overleaf needs Menu -> Compiler -> XeLaTeX (set once per project). Fonts are
+% looked up in this order:
+%   1. report/fonts/ -- vendored Noto fonts (SIL Open Font License), which makes
+%      the build identical locally and on Overleaf. See report/README.md.
+%   2. macOS system font files, by path -- local fallback while the Noto files are
+%      not vendored. (tectonic crashes on recent macOS when fonts are looked up by
+%      *name*, so files are addressed by path.)
+%   3. no font -- tokens print in typewriter, glyphs missing, and the log warns.
+% Tokens in generated tables are wrapped in \ar{}, \ko{}, \te{} by the scripts.
+% ---------------------------------------------------------------------------
+\usepackage{iftex}
+\ifxetex
+  \usepackage{fontspec}
+  % fontspec replaces the Times set up by the times package with Latin Modern; put
+  % Times back as TeX Gyre Termes (a Times clone), addressed by file name because
+  % tectonic on macOS crashes on font lookup by name.
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+    ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \newcommand{\loadscriptfont}[4]{% {\cmd}{Script}{Noto file}{macOS file}
+    \IfFileExists{fonts/#3}{%
+      \expandafter\newfontfamily\csname #1\endcsname
+        [Path=fonts/,Script=#2,Scale=MatchLowercase]{#3}%
+    }{%
+      \IfFileExists{/System/Library/Fonts/#4}{%
+        \expandafter\newfontfamily\csname #1\endcsname
+          [Path=/System/Library/Fonts/,Script=#2,Scale=MatchLowercase]{#4}%
+      }{%
+        \GenericWarning{}{FONTS: no #2 font found; add report/fonts/#3}%
+        \expandafter\newcommand\csname #1\endcsname{\ttfamily}%
+      }%
+    }%
+  }
+  \loadscriptfont{arabicfont}{Arabic}{NotoNaskhArabic-Regular.ttf}{GeezaPro.ttc}
+  \loadscriptfont{koreanfont}{Hangul}{NotoSansKR-Regular.ttf}{AppleSDGothicNeo.ttc}
+  \loadscriptfont{telugufont}{Telugu}{NotoSansTelugu-Regular.ttf}{KohinoorTelugu.ttc}
+\else
+  \GenericWarning{}{FONTS: compile with XeLaTeX -- Arabic, Korean and Telugu glyphs are missing under pdfLaTeX}
+  \newcommand{\arabicfont}{\ttfamily}
+  \newcommand{\koreanfont}{\ttfamily}
+  \newcommand{\telugufont}{\ttfamily}
+\fi
+% Use these for single words. XeTeX shapes each Arabic word correctly but does not
+% reorder a sequence of Arabic words right-to-left without the bidi package.
+\newcommand{\ar}[1]{{\arabicfont #1}}
+\newcommand{\ko}[1]{{\koreanfont #1}}
+\newcommand{\te}[1]{{\telugufont #1}}
+
+% ---------------------------------------------------------------------------
 % Page-limit guard.
 %
 % \pagelimit is 3 + number of members. Change it if the group size changes.

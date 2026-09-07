@@ -1,0 +1,405 @@
+{
+  "dataset": "coastalcph/tydi_xor_rc",
+  "languages": [
+    "ar",
+    "ko",
+    "te"
+  ],
+  "subword_tokenizer": "xlm-roberta-base",
+  "overall": {
+    "train": {
+      "n": 6335,
+      "n_answerable": 5972,
+      "n_unanswerable": 363,
+      "frac_answerable": 0.9426992896606157,
+      "duplicate_pairs": 10,
+      "missing": 0,
+      "unanswerable_polar_no": 318
+    },
+    "validation": {
+      "n": 1155,
+      "n_answerable": 991,
+      "n_unanswerable": 164,
+      "frac_answerable": 0.858008658008658,
+      "duplicate_pairs": 0,
+      "missing": 0,
+      "unanswerable_polar_no": 71
+    }
+  },
+  "by_split_and_language": [
+    {
+      "split": "train",
+      "lang": "ar",
+      "n": 2558,
+      "n_answerable": 2303,
+      "n_unanswerable": 255,
+      "frac_answerable": 0.900312744331509,
+      "q_words": {
+        "median": 7.0,
+        "q1": 6.0,
+        "q3": 9.0
+      },
+      "c_words": {
+        "median": 107.0,
+        "q1": 72.0,
+        "q3": 155.0
+      },
+      "q_subwords": {
+        "median": 11.0,
+        "q1": 9.0,
+        "q3": 13.0
+      },
+      "c_subwords": {
+        "median": 131.0,
+        "q1": 87.0,
+        "q3": 189.0
+      },
+      "missing": 0,
+      "answer_inlang_present": 0,
+      "duplicate_pairs": 0,
+      "unanswerable_with_answer_text": 255,
+      "unanswerable_polar_no": 255
+    },
+    {
+      "split": "train",
+      "lang": "ko",
+      "n": 2422,
+      "n_answerable": 2359,
+      "n_unanswerable": 63,
+      "frac_answerable": 0.9739884393063584,
+      "q_words": {
+        "median": 6.0,
+        "q1": 5.0,
+        "q3": 7.0
+      },
+      "c_words": {
+        "median": 103.0,
+        "q1": 70.0,
+        "q3": 146.0
+      },
+      "q_subwords": {
+        "median": 12.0,
+        "q1": 10.0,
+        "q3": 14.0
+      },
+      "c_subwords": {
+        "median": 125.0,
+        "q1": 83.0,
+        "q3": 179.0
+      },
+      "missing": 0,
+      "answer_inlang_present": 0,
+      "duplicate_pairs": 10,
+      "unanswerable_with_answer_text": 63,
+      "unanswerable_polar_no": 63
+    },
+    {
+      "split": "train",
+      "lang": "te",
+      "n": 1355,
+      "n_answerable": 1310,
+      "n_unanswerable": 45,
+      "frac_answerable": 0.966789667896679,
+      "q_words": {
+        "median": 7.0,
+        "q1": 6.0,
+        "q3": 8.0
+      },
+      "c_words": {
+        "median": 96.0,
+        "q1": 64.0,
+        "q3": 136.5
+      },
+      "q_subwords": {
+        "median": 11.0,
+        "q1": 9.0,
+        "q3": 14.0
+      },
+      "c_subwords": {
+        "median": 119.0,
+        "q1": 78.0,
+        "q3": 169.0
+      },
+      "missing": 0,
+      "answer_inlang_present": 50,
+      "duplicate_pairs": 0,
+      "unanswerable_with_answer_text": 45,
+      "unanswerable_polar_no": 0
+    },
+    {
+      "split": "train",
+      "lang": "all",
+      "n": 6335,
+      "n_answerable": 5972,
+      "n_unanswerable": 363,
+      "frac_answerable": 0.9426992896606157,
+      "q_words": {
+        "median": 6.0,
+        "q1": 5.0,
+        "q3": 8.0
+      },
+      "c_words": {
+        "median": 103.0,
+        "q1": 70.0,
+        "q3": 148.0
+      },
+      "q_subwords": {
+        "median": 11.0,
+        "q1": 9.0,
+        "q3": 14.0
+      },
+      "c_subwords": {
+        "median": 125.0,
+        "q1": 84.0,
+        "q3": 181.0
+      },
+      "missing": 0,
+      "answer_inlang_present": 50,
+      "duplicate_pairs": 10,
+      "unanswerable_with_answer_text": 363,
+      "unanswerable_polar_no": 318
+    },
+    {
+      "split": "validation",
+      "lang": "ar",
+      "n": 415,
+      "n_answerable": 363,
+      "n_unanswerable": 52,
+      "frac_answerable": 0.8746987951807229,
+      "q_words": {
+        "median": 7.0,
+        "q1": 6.0,
+        "q3": 8.5
+      },
+      "c_words": {
+        "median": 106.0,
+        "q1": 71.5,
+        "q3": 153.0
+      },
+      "q_subwords": {
+        "median": 10.0,
+        "q1": 9.0,
+        "q3": 13.0
+      },
+      "c_subwords": {
+        "median": 129.0,
+        "q1": 87.5,
+        "q3": 188.5
+      },
+      "missing": 0,
+      "answer_inlang_present": 0,
+      "duplicate_pairs": 0,
+      "unanswerable_with_answer_text": 52,
+      "unanswerable_polar_no": 52
+    },
+    {
+      "split": "validation",
+      "lang": "ko",
+      "n": 356,
+      "n_answerable": 337,
+      "n_unanswerable": 19,
+      "frac_answerable": 0.9466292134831461,
+      "q_words": {
+        "median": 6.0,
+        "q1": 5.0,
+        "q3": 7.0
+      },
+      "c_words": {
+        "median": 101.0,
+        "q1": 62.0,
+        "q3": 147.25
+      },
+      "q_subwords": {
+        "median": 12.0,
+        "q1": 10.0,
+        "q3": 14.0
+      },
+      "c_subwords": {
+        "median": 121.5,
+        "q1": 78.75,
+        "q3": 181.5
+      },
+      "missing": 0,
+      "answer_inlang_present": 0,
+      "duplicate_pairs": 0,
+      "unanswerable_with_answer_text": 19,
+      "unanswerable_polar_no": 19
+    },
+    {
+      "split": "validation",
+      "lang": "te",
+      "n": 384,
+      "n_answerable": 291,
+      "n_unanswerable": 93,
+      "frac_answerable": 0.7578125,
+      "q_words": {
+        "median": 7.0,
+        "q1": 6.0,
+        "q3": 8.0
+      },
+      "c_words": {
+        "median": 124.5,
+        "q1": 91.0,
+        "q3": 167.25
+      },
+      "q_subwords": {
+        "median": 12.0,
+        "q1": 10.0,
+        "q3": 16.0
+      },
+      "c_subwords": {
+        "median": 152.0,
+        "q1": 112.0,
+        "q3": 206.0
+      },
+      "missing": 0,
+      "answer_inlang_present": 100,
+      "duplicate_pairs": 0,
+      "unanswerable_with_answer_text": 93,
+      "unanswerable_polar_no": 0
+    },
+    {
+      "split": "validation",
+      "lang": "all",
+      "n": 1155,
+      "n_answerable": 991,
+      "n_unanswerable": 164,
+      "frac_answerable": 0.858008658008658,
+      "q_words": {
+        "median": 7.0,
+        "q1": 6.0,
+        "q3": 8.0
+      },
+      "c_words": {
+        "median": 112.0,
+        "q1": 74.0,
+        "q3": 157.5
+      },
+      "q_subwords": {
+        "median": 12.0,
+        "q1": 9.0,
+        "q3": 14.0
+      },
+      "c_subwords": {
+        "median": 136.0,
+        "q1": 91.0,
+        "q3": 194.0
+      },
+      "missing": 0,
+      "answer_inlang_present": 100,
+      "duplicate_pairs": 0,
+      "unanswerable_with_answer_text": 164,
+      "unanswerable_polar_no": 71
+    }
+  ],
+  "top_question_tokens": {
+    "ar": [
+      [
+        "في",
+        593
+      ],
+      [
+        "من",
+        587
+      ],
+      [
+        "متى",
+        536
+      ],
+      [
+        "ما",
+        443
+      ],
+      [
+        "هو",
+        350
+      ]
+    ],
+    "ko": [
+      [
+        "가장",
+        527
+      ],
+      [
+        "무엇인가",
+        497
+      ],
+      [
+        "언제",
+        336
+      ],
+      [
+        "몇",
+        234
+      ],
+      [
+        "어디인가",
+        228
+      ]
+    ],
+    "te": [
+      [
+        "ఎవరు",
+        274
+      ],
+      [
+        "ఏది",
+        192
+      ],
+      [
+        "ఎన్ని",
+        165
+      ],
+      [
+        "ఎప్పుడు",
+        154
+      ],
+      [
+        "ఏ",
+        144
+      ]
+    ]
+  },
+  "fraction_over_509_subwords": {
+    "train": {
+      "ar": 0.020328381548084442,
+      "ko": 0.007431874483897605,
+      "te": 0.004428044280442804,
+      "all": 0.011996842936069455
+    },
+    "validation": {
+      "ar": 0.02891566265060241,
+      "ko": 0.011235955056179775,
+      "te": 0.0078125,
+      "all": 0.01645021645021645
+    }
+  },
+  "offset_verification": {
+    "train": {
+      "checked": 5972,
+      "failures": []
+    },
+    "validation": {
+      "checked": 991,
+      "failures": []
+    }
+  },
+  "environment": {
+    "timestamp_utc": "2026-09-07T09:19:52+00:00",
+    "git_commit": "03ba789",
+    "python": "3.12.13",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "chip": "Apple M1 Pro",
+    "device": "mps",
+    "versions": {
+      "torch": "2.14.0",
+      "transformers": "5.16.1",
+      "datasets": "4.8.5",
+      "evaluate": "0.4.6",
+      "scikit-learn": "1.9.0",
+      "pandas": "3.0.5",
+      "numpy": "2.5.3"
+    }
+  }
+}
