@@ -36,7 +36,7 @@ def test_majority_class_requires_fit_and_labels() -> None:
         ("متى تأسست باريس؟", "ar", False),
         ("달은 자체발광하는가?", "ko", True),
         ("이스트는 균계에 속하나요?", "ko", True),
-        ("무한은 공식이 있을까?", "ko", True),
+        ("DNA를 바꿀 수 있을까?", "ko", True),  # -ㄹ까 ending; a training question
         ("30년 전쟁의 승자는 누구인가?", "ko", False),
         ("팔레스타인 수도는 어딘가요?", "ko", False),  # contracted 어디인가요
         ("중국에서 가장 긴 해변은?", "ko", False),  # elliptical wh-question, topic marker

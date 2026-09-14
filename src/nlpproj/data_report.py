@@ -199,9 +199,10 @@ def top_question_tokens(
 
 # English glosses for the tokens that come out on top of the training questions.
 # Written by hand after inspecting the counts; anything not listed renders as "?"
-# so that a change in the data cannot silently produce an unglossed table. The group
-# members verify these glosses -- the agent that drafted them is not a speaker of any
-# of the three languages.
+# so that a change in the data cannot silently produce an unglossed table. Checked on
+# 2026-09-14 against standard dictionary meanings; this was not a check by a speaker of
+# any of the three languages. The entries shown in the report's table are the five
+# per language in results/part2-data-report.json.
 GLOSSES: dict[str, dict[str, str]] = {
     "ar": {
         "ما": "what",
@@ -253,7 +254,7 @@ GLOSSES: dict[str, dict[str, str]] = {
         "ఎన్ని": "how many",
         "ఎంత": "how much",
         "మొదటి": "first",
-        "ఎవరూ": "who (emph.)",
+        "ఎవరూ": "anyone / nobody (with a negative)",
         "జిల్లా": "district",
         "భారతదేశంలో": "in India",
         "సంవత్సరంలో": "in the year",

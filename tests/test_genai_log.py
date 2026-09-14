@@ -158,8 +158,11 @@ def test_project_dir_and_filename_conventions(tmp_path: Path) -> None:
     # bare "/a/b" onto the current drive and uses backslashes plus a drive colon.
     if os.name == "nt":
         assert project_dir_for(Path(r"C:\a\b")).name == "C--a-b"
+        assert project_dir_for(Path(r"C:\my_projects\nlp.v2")).name == "C--my-projects-nlp-v2"
     else:
         assert project_dir_for(Path("/a/b")).name == "-a-b"
+        # Every non-alphanumeric character is dashed, not only the separators.
+        assert project_dir_for(Path("/a/my_proj.v2/b c/Ørsted")).name == "-a-my-proj-v2-b-c--rsted"
     assert log_filename("2026-09-07", "kvb125", "part2-data") == "2026-09-07-kvb125-part2-data.txt"
 
 
