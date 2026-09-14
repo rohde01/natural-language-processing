@@ -120,7 +120,9 @@ Working rules:
 3. Do not edit the same section file in Overleaf and in git at the same time. Agree
    who owns which section for a given week.
 4. Build artefacts are gitignored. Download the PDF from Overleaf for the weekly
-   Absalon submission.
+   Absalon submission. **Exception:** until the Noto fonts are vendored into
+   `report/fonts/`, Overleaf's PDF is missing the Arabic, Korean and Telugu glyphs.
+   Submit the locally built, tracked `report/main.pdf` instead.
 
 ## Building
 
