@@ -199,16 +199,16 @@ def top_question_tokens(
 
 # English glosses for the tokens that come out on top of the training questions.
 # Written by hand after inspecting the counts; anything not listed renders as "?"
-# so that a change in the data cannot silently produce an unglossed table. The group
-# members verify these glosses -- the agent that drafted them is not a speaker of any
-# of the three languages.
+# so that a change in the data cannot silently produce an unglossed table. Checked on
+# 2026-09-14 against standard dictionary meanings; this was not a check by a speaker of
+# any of the three languages. Keep them short: the report quotes them inline.
 GLOSSES: dict[str, dict[str, str]] = {
     "ar": {
         "ما": "what",
         "من": "who / from",
         "متى": "when",
-        "هو": "is (masc.) / he",
-        "هي": "is (fem.) / she",
+        "هو": "he / is",
+        "هي": "she / is",
         "في": "in",
         "كم": "how many / how much",
         "أين": "where",
@@ -225,19 +225,19 @@ GLOSSES: dict[str, dict[str, str]] = {
         "اسم": "name",
     },
     "ko": {
-        "무엇인가": "what is (it)?",
-        "무엇인가요": "what is (it)? (polite)",
+        "무엇인가": "what is",
+        "무엇인가요": "what is (polite)",
         "언제": "when",
-        "누구인가": "who is (it)?",
-        "누구인가요": "who is (it)? (polite)",
-        "어디인가": "where is (it)?",
-        "어디인가요": "where is (it)? (polite)",
+        "누구인가": "who is",
+        "누구인가요": "who is (polite)",
+        "어디인가": "where is",
+        "어디인가요": "where is (polite)",
         "가장": "most",
         "몇": "how many",
         "어느": "which",
         "무슨": "what (kind of)",
-        "언제인가": "when is (it)?",
-        "언제인가요": "when is (it)? (polite)",
+        "언제인가": "when is",
+        "언제인가요": "when is (polite)",
         "이름은": "the name (topic)",
         "누가": "who (subject)",
         "처음": "first",
@@ -245,7 +245,7 @@ GLOSSES: dict[str, dict[str, str]] = {
         "어떤": "which / what kind of",
     },
     "te": {
-        "ఏది": "which (one)?",
+        "ఏది": "which one",
         "ఎవరు": "who",
         "ఏ": "which",
         "ఎప్పుడు": "when",
@@ -253,7 +253,7 @@ GLOSSES: dict[str, dict[str, str]] = {
         "ఎన్ని": "how many",
         "ఎంత": "how much",
         "మొదటి": "first",
-        "ఎవరూ": "who (emph.)",
+        "ఎవరూ": "anyone / nobody (with a negative)",
         "జిల్లా": "district",
         "భారతదేశంలో": "in India",
         "సంవత్సరంలో": "in the year",
@@ -326,14 +326,17 @@ def stats_table_latex(stats: pd.DataFrame, *, length_unit: str = "words") -> str
     """Render item 1 as a booktabs table body (no ``table`` environment).
 
     ``length_unit`` selects the ``q_words``/``c_words`` or ``q_subwords``/``c_subwords``
-    columns; the caption text in the report says which one is shown.
+    columns; the caption text in the report says which one is shown. Missing values
+    and duplicate pairs are not columns: in this data they are zero everywhere except
+    ten Korean training duplicates, so the report states them in the text, and
+    ``results/part2-data-report.json`` has them per split and language.
     """
     q_col, c_col = f"q_{length_unit}", f"c_{length_unit}"
     lines = [
         GENERATED_HEADER,
-        r"\begin{tabular}{llrrrrrr}",
+        r"\begin{tabular}{llrrrr}",
         r"\toprule",
-        r"Split & Lang. & $n$ & Ans.\,\% & Q len & C len & Miss. & Dup. \\",
+        r"Split & Lang. & $n$ & Ans.\,\% & Q len & C len \\",
         r"\midrule",
     ]
     for i, row in stats.iterrows():
@@ -344,8 +347,7 @@ def stats_table_latex(stats: pd.DataFrame, *, length_unit: str = "words") -> str
             lang = r"\emph{all}"
         lines.append(
             f"{split_label} & {lang} & {row['n']} & {_pct(row['frac_answerable'])} & "
-            f"{row[q_col].fmt()} & {row[c_col].fmt()} & {row['missing']} & "
-            f"{row['duplicate_pairs']} \\\\"
+            f"{row[q_col].fmt()} & {row[c_col].fmt()} \\\\"
         )
         if row["lang"] == "all" and i != len(stats) - 1:
             lines.append(r"\midrule")
@@ -358,25 +360,24 @@ def stats_table_latex(stats: pd.DataFrame, *, length_unit: str = "words") -> str
 SCRIPT_MACROS = {"ar": r"\ar", "ko": r"\ko", "te": r"\te"}
 
 
-def top_tokens_table_latex(top: dict[str, list[tuple[str, int]]]) -> str:
-    """Render item 2 as one block of rows per language."""
-    lines = [
-        GENERATED_HEADER,
-        r"\begin{tabular}{llrl}",
-        r"\toprule",
-        r"Lang. & Token & Count & Gloss \\",
-        r"\midrule",
-    ]
-    for j, (lang, tokens) in enumerate(top.items()):
-        for i, (token, count) in enumerate(tokens):
-            label = _lang_label(lang) if i == 0 else ""
-            macro = SCRIPT_MACROS.get(lang)
-            cell = f"{macro}{{{token}}}" if macro else token
-            lines.append(f"{label} & {cell} & {count} & {gloss(lang, token)} \\\\")
-        if j != len(top) - 1:
-            lines.append(r"\midrule")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    return "\n".join(lines) + "\n"
+def top_tokens_inline_latex(top: dict[str, list[tuple[str, int]]]) -> str:
+    """Render item 2 as a sentence fragment for running text, one clause per language.
+
+    ``Arabic \\ar{في} `in' (593), ...; Korean ...``. The report inputs it inside a
+    paragraph, so the file has no blank line (which would end the paragraph) and ends
+    with a comment marker instead of a newline.
+    """
+    clauses = []
+    for lang, tokens in top.items():
+        macro = SCRIPT_MACROS.get(lang)
+        items = ", ".join(
+            f"{macro}{{{token}}} `{gloss(lang, token)}' ({count})"
+            if macro
+            else f"{token} `{gloss(lang, token)}' ({count})"
+            for token, count in tokens
+        )
+        clauses.append(f"{_lang_label(lang)} {items}")
+    return GENERATED_HEADER + "; ".join(clauses) + "%\n"
 
 
 def overall_summary(stats: pd.DataFrame) -> dict[str, dict[str, object]]:
@@ -408,7 +409,7 @@ __all__ = [
     "split_language_stats",
     "stats_table_latex",
     "top_question_tokens",
-    "top_tokens_table_latex",
+    "top_tokens_inline_latex",
     "unanswerable_polar_no",
     "unanswerable_with_answer_text",
     "verify_offsets",

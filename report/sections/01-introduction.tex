@@ -1,23 +1,17 @@
 \section{Introduction}
 \label{sec:introduction}
 
-% Research question and framing. Keep this short -- the page limit is tight and
-% the analysis sections are where the marks are.
-%
-% The description's central question: how reliably can a multilingual QA system
-% extract an answer from an English context and abstain when that context does not
-% support an answer?
+% Research question and framing. Page budget (report/README.md): 0.35 page including
+% the title block.
 
 How reliably can a multilingual question answering system extract an answer from an
-English context, and abstain when that context does not support one? We study this
-for questions in Arabic, Korean and Telugu over English passages. The cross-lingual
-setting removes the cue that monolingual abstention leans on most, lexical overlap
-between question and passage, and, as Section~\ref{sec:data} shows, the data
-contain two different kinds of unanswerable question that are unevenly distributed
-across the three languages. We build the pipeline incrementally, from rule-based
-answerability baselines through span labelling and learned classifiers to a
-fine-tuned multilingual Transformer with a tuned no-answer threshold, and evaluate
-every component under one protocol (Section~\ref{sec:results}) and on a paired
-challenge set (Section~\ref{sec:challenge}).
+English context, and abstain when that context does not support one? We study Arabic,
+Korean and Telugu questions over English passages. Here the question--passage lexical
+overlap that monolingual abstention relies on \citep{rajpurkar-etal-2018-know} is
+absent. We build the pipeline incrementally: rule-based answerability baselines, a
+question-conditioned span labeller, learned classifiers, and a fine-tuned multilingual
+Transformer with a tuned no-answer threshold. Each component is evaluated under one
+protocol (Section~\ref{sec:results}) and on a paired challenge set
+(Section~\ref{sec:challenge}).
 
 \todo{contributions and roadmap once the later parts are done}

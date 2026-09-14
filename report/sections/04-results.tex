@@ -16,38 +16,54 @@
 % Raw scores without interpretation are explicitly insufficient.
 
 \begin{table*}[t]
-\centering\small
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
 \input{tables/answerability-baselines}
-\caption{Answerability baselines on the validation split, fit on training data only:
-macro-F1 and per-class precision (P), recall (R) and F1, per language and overall,
-with the number of evaluated examples $n$.}
+\caption{Answerability baselines on validation: macro-F1, and P, R and F1 of the
+answerable (a) and unanswerable (u) classes.}
 \label{tab:baselines}
 \end{table*}
 
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/span-labelling}
+\caption{Span labelling on validation (Section~\ref{sec:span}), with EM also on the
+answerable (a) and unanswerable (u) subsets. Learned models: mean of 3 seeds (s.d.\ of EM
+$\le$ 0.02).}
+\label{tab:span}
+\end{table}
+
 \paragraph{Answerability baselines.}
-Table~\ref{tab:baselines} gives the two baselines of Section~\ref{sec:baselines}.
-The majority class reaches 0.86 accuracy overall but a macro-F1 of only 0.46, all of
-it from the answerable class; its 0.76 accuracy on Telugu is the price of the
-train--validation shift noted in Section~\ref{sec:data}. The polar-question rule
-raises macro-F1 to 0.75 overall, with 0.96 for Arabic and 0.91 for Korean: it flags
-56 Arabic and 22 Korean validation questions, of which 50 and 17 are unanswerable,
-and misses only two unanswerable questions in each language. Its false positives are
-polar questions whose gold answer was a supporting span rather than \emph{no}, which
-no question-only rule can separate. For Telugu the rule never fires and equals the
-majority class: Telugu unanswerability arises from passages that fail to support the
-answer, which is invisible from the question form. The lexical-cue variant changes
-four Korean predictions, three of them wrongly, and nothing else; script-invariant
-overlap is too sparse to help without translation.
+The majority class is 86\% accurate but has a macro-F1 of only 0.46
+(Table~\ref{tab:baselines}). The polar rule reaches 0.75 (0.96 Arabic, 0.91 Korean) and
+misses two unanswerable questions per language. Two of its eleven false positives are
+alternative questions (\ar{أم}, \ko{아니면} `or'); we left them unpatched to avoid tuning
+on validation. The rule never fires for Telugu, where only the passage reveals
+unanswerability. The anchor variant changes four Korean predictions, three of them
+wrongly. Arabic and Korean answerability is thus mostly a matter of question form, and
+Telugu and the challenge set test real abstention.
 
-Two conclusions carry forward. First, for Arabic and Korean, answerability in this
-dataset is largely a property of the question form, so a later model has to be shown
-to do more than detect polar questions: the Telugu column and the paired challenge
-set (Section~\ref{sec:challenge}), where the unanswerable twin is a minimally altered
-wh-question, are where abstention is actually tested. Second, the Telugu
-train--validation shift means a single validation-tuned no-answer threshold will be
-optimistic for Telugu unless the shift is accounted for.
+\paragraph{Span labelling.}
+The EM of the empty output equals the share of unanswerable questions
+(Table~\ref{tab:span}). Without question features the labeller abstains on 97\% of
+questions, and when forced to answer, its best span is exact for only 12\% of answerable
+questions. With the question, token F1 rises to 0.15 (P 0.55, R 0.09), EM to 0.23 and
+forced EM to 0.22. Its strongest conjunctions pair \ar{متى}, \ko{언제} and \te{ఎప్పుడు}
+(`when') with years, and \ar{كم}, \ko{몇} and \te{ఎన్ని} (`how many') with numbers.
 
-\todo{later models in the same table, same splits, same code}
+The question thus supplies the answer type: forced spans of the wrong class fall from
+48\% to 18\%. It does not identify the candidate. Of the forced spans, 38\% pick a wrong
+candidate of the right class and 22\% miss the boundaries, and exact matches concentrate
+on years (45\%) and on first-sentence answers.
+
+The labeller memorises its training answers (EM 0.98), and it abstains out of
+uncertainty rather than evidence. Its empty outputs, for 73\% of validation questions,
+inflate EM$_\text{u}$ and Telugu's EM. As answerability decisions they score a macro-F1
+of only 0.37, below the majority class. Decoding each token independently would give
+invalid BIO for 17\% of contexts.
+
+\todo{later models in the same tables, same splits, same code}
 
 \subsection{Error analysis}
 % Part 5 requires >= 10 inspected validation errors including false positives and

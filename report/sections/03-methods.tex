@@ -2,7 +2,8 @@
 \label{sec:methods}
 
 % Organise by method, not by teaching week -- the description explicitly asks for a
-% coherent investigation rather than one section per week.
+% coherent investigation rather than one section per week. Page budgets per part
+% (methods + results together) are in report/README.md.
 %
 % Everything that must appear somewhere in this section:
 %   Part 2: majority-class baseline; deterministic rule-based answerability
@@ -20,43 +21,43 @@
 \subsection{Answerability baselines}
 \label{sec:baselines}
 
-\paragraph{Majority class.}
-Predicts the most frequent training label, \emph{answerable} (94.3\% of training
-examples). Answerable is the majority in every language, so a per-language majority
-is the same predictor. Its unanswerable-class F1 is 0 by construction, which is why
-macro-F1 rather than accuracy is the headline metric.
+The \emph{majority class} predicts \emph{answerable}, the most frequent training label in
+every language. The \emph{rule} uses only the question and the context, has no learned
+parameters, and was designed on training data. A polar (yes/no) question has no
+extractable answer, so the rule predicts polar questions unanswerable and all others
+answerable. Arabic polar questions contain the particle \ar{هل}. Korean ones have a
+verb-final interrogative ending (\ko{-는가}, \ko{-나요}, \ko{-ㄹ까}, \ldots) and none of
+20 interrogative words. Telugu ones have the polar suffix \te{-ా} and no e-series
+interrogative (\te{ఎవరు}, \ldots). The rule cannot exploit lexical overlap: without
+translation, question and passage share only script-invariant anchors, and fewer than
+2\% of training questions contain a Latin-script word. A variant also predicts
+unanswerable when no Latin question word occurs in the context, or when a \emph{when} or
+\emph{how many} question meets a context without numbers.
 
-\paragraph{Rule-based classifier.}
-A deterministic rule over the question and context, with no learned parameters and
-no use of validation labels; its design was informed by inspecting the training
-split. The core rule is linguistic rather than lexical: in an extractive setting a
-polar (yes/no) question has no answer span, so a polar question is predicted
-\emph{unanswerable} and everything else \emph{answerable}. Polar questions are
-detected per language: Arabic by the particle \ar{هل}; Korean by the absence of an
-interrogative word (a 20-entry list that includes contracted forms such as
-\ko{어딘가요}) together with a verb-final interrogative ending (\ko{-는가}, \ko{-나요},
-\ko{-ㄹ까}, \ldots), which leaves elliptical wh-questions that end in a topic marker
-untouched; Telugu by the absence of any e-series interrogative (\te{ఎవరు}, \te{ఏది},
-\ldots) together with the polar suffix \te{-ా}.
+\subsection{Span labelling}
+\label{sec:span}
 
-What the rule cannot exploit is the classic monolingual cue, lexical overlap between
-question and context: the question and the English passage share no vocabulary except
-script-invariant \emph{anchors}. Fewer than 2\% of training questions contain a
-Latin-script word, and digits are unreliable anchors because a year in a question is
-usually a temporal frame (`as of 2019') and English passages write small numbers as
-words or Roman numerals (\ko{8세} versus \emph{VIII}). We therefore also report a
-variant with two lexical cues, predicting unanswerable when a Latin anchor is absent
-from the context, or when a \emph{when}/\emph{how many} question meets a context with
-neither a digit nor an English number word, to measure what such overlap is worth
-without translation. Translating the question into English, which the description
-permits, would make overlap usable; we leave that to the extensions.
+Context tokens that overlap the answer are labelled B (the first) and I (the rest), and
+all others O. Unanswerable examples are all O, whatever answer text they keep, and no
+subword pieces are involved. Answer boundaries inside a token (76 in training, 5 in
+validation, mostly truncated annotations such as \emph{Narme}) widen the span to whole
+tokens. Tests cover an answer at character~0, multi-token answers, adjacent and internal
+punctuation, unanswerable examples and widening. Every aligned answer maps back exactly.
 
-\subsection{Span prediction}
-\todo{BIO conversion and the edge cases checked: answer at character 0, multi-token
-answer, punctuation adjacent to an answer, unanswerable example; subword handling}
-
-\todo{the question-conditioned sequence labeller, and the simple span baseline it is
-compared against}
+The \emph{labeller} is a log-linear classifier trained with SGD on log-loss. It scores
+O, B and I for each context token from the token, its shape and class (year, number,
+capitalised, \ldots), its neighbours, its position and its sentence. The question's
+language and tokens are each conjoined with every context token's class, position,
+sentence, neighbouring classes and preceding word, so the question changes the score of
+every token. Exact decoding returns the most probable valid BIO sequence with at most
+one span; the output is empty unless some span outscores the all-O sequence. The feature
+template and the L2 strength are chosen on validation, and results are means over three
+seeds (Appendix~\ref{sec:reproducibility}). The baselines are the \emph{empty output} and
+the labeller without question features (\emph{context only}). An overlap baseline over question anchors outputs a span for only
+41 validation questions, none exactly right. Token F1 pools answer tokens over all
+contexts, so unanswerable examples can only add false positives. Exact match (EM)
+requires the predicted span to equal the gold span, which for an unanswerable example is
+empty.
 
 \subsection{Language modelling}
 \todo{per-member experiment: model family, tokenisation, unknown-token strategy}

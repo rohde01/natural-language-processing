@@ -72,13 +72,17 @@ class Counters:
 def project_dir_for(repo_path: Path) -> Path:
     r"""Map a working directory to its Claude Code transcript directory.
 
-    Claude Code names that directory after the resolved repo path with every path
-    separator replaced by a dash. On Windows that means the backslashes *and* the
-    drive colon: ``C:\Users\me\proj`` becomes ``C--Users-me-proj``. Replacing only
-    "/" left a directory that never exists on Windows, so ``--list`` reported no
-    transcripts on that clone while the logs sat on disk.
+    Claude Code (checked in version 2.1.220) names that directory after the resolved
+    repo path with every character that is not an ASCII letter or digit replaced by a
+    dash. On Windows that covers the backslashes *and* the drive colon, so
+    ``C:\Users\me\proj`` becomes ``C--Users-me-proj``. It also covers ``.``, ``_``,
+    spaces and non-ASCII letters, so ``/Users/me/nlp_project`` becomes
+    ``-Users-me-nlp-project``. Dashing only the path separators would name a
+    directory that never exists for such a clone, and the export would silently find
+    no transcripts. Claude Code also shortens paths longer than 200 characters and
+    appends a hash; that case is not reproduced here.
     """
-    return CLAUDE_PROJECTS / re.sub(r"[:/\\]", "-", str(repo_path.resolve()))
+    return CLAUDE_PROJECTS / re.sub(r"[^A-Za-z0-9]", "-", str(repo_path.resolve()))
 
 
 def find_sessions(project_dirs: list[Path]) -> list[Path]:

@@ -102,6 +102,16 @@ uv run python scripts/data_report.py
 uv run python scripts/run_baselines.py
 ```
 
+Part 3: convert answer offsets to BIO labels (with a round-trip audit), and evaluate
+the span baselines and the question-conditioned labeller. The script selects on
+validation over three seeds and runs the context-only ablation, writing a table and
+`results/part3-span-labelling.json`. It takes about 5 minutes on a laptop CPU and
+needs no GPU:
+
+```bash
+uv run python scripts/run_span_labelling.py
+```
+
 Rebuild the report (XeLaTeX via tectonic; see `report/README.md` for the fonts) and commit the PDF (`report/main.pdf` is tracked and must stay
 current):
 
