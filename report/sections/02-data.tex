@@ -5,7 +5,6 @@
 % report/tables/; the numbers in the prose come from results/part2-data-report.json.
 % Regenerate both before editing figures here. Page budget (report/README.md): 0.6
 % page including Tables 1 and 2.
-
 We use \texttt{coastalcph/tydi\_xor\_rc}, a reading-comprehension version of XOR QA
 \citep{asai-etal-2021-xor} and XOR-AttriQA \citep{muller-etal-2023-evaluating} built on
 TyDi QA \citep{clark-etal-2020-tydi}. It has 6{,}335 training and 1{,}155 validation
@@ -14,14 +13,7 @@ examples, with Arabic, Korean or Telugu questions over English contexts
 drops from 96.7\% to 75.8\% between the splits. Nothing is missing, and the only exact
 duplicate question--context pairs are ten Korean training rows.
 
-\paragraph{Two kinds of unanswerable.}
-Unanswerable rows keep an \texttt{answer}, with \texttt{answer\_start}~$=-1$. For Arabic
-and Korean it is always \emph{no} (318 training and 71 validation rows): these are
-yes/no questions without an extractable span. For Telugu it never is. All 45 training
-and 93 validation rows carry an answer that the passage does not support, as in
-XOR-AttriQA.
-
-\begin{table}[t]
+\begin{table}[h]
 \centering\footnotesize
 \setlength{\tabcolsep}{2.2pt}
 \input{tables/data-stats}
@@ -29,6 +21,13 @@ XOR-AttriQA.
 question (Q) and context (C) length in tokens.}
 \label{tab:data}
 \end{table}
+
+\paragraph{Two kinds of unanswerable.}
+Unanswerable rows keep an \texttt{answer}, with \texttt{answer\_start}~$=-1$. For Arabic
+and Korean it is always \emph{no} (318 training and 71 validation rows): these are
+yes/no questions without an extractable span. For Telugu it never is. All 45 training
+and 93 validation rows carry an answer that the passage does not support, as in
+XOR-AttriQA.
 
 \paragraph{Tokens.}
 One tokeniser serves all languages. A token is a maximal run of one script's letters
