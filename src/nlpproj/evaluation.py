@@ -126,8 +126,8 @@ SPAN_METRIC_HEADERS = {
     "tok_recall": "R",
     "tok_f1": "F1",
     "em": "EM",
-    "em_ans": r"EM$_\text{ans}$",
-    "em_unans": r"EM$_\text{unans}$",
+    "em_ans": r"EM$_\text{a}$",
+    "em_unans": r"EM$_\text{u}$",
 }
 
 
@@ -257,12 +257,13 @@ def grouped_table_latex(
     *,
     headers: dict[str, str],
     generated_by: str,
+    group_gap: str = "10pt",
 ) -> str:
     """Render reports as one booktabs table: a row per language, a column group per model.
 
     ``groups`` holds ``(model name, report, metric columns)``, and ``headers`` maps each
     metric column to its header cell. All reports must have the same per-language
-    ``n``, which is printed once.
+    ``n``, which is printed once. ``group_gap`` is the space before each model group.
     """
     if not groups:
         raise ValueError("no models to render")
@@ -272,7 +273,9 @@ def grouped_table_latex(
         if not np.array_equal(n.to_numpy(), first["n"].astype(float).to_numpy()):
             raise ValueError(f"{name}: evaluated examples differ from {groups[0][0]}")
 
-    colspec = "lr" + "".join("@{\\hskip 10pt}" + "r" * len(metrics) for _, _, metrics in groups)
+    colspec = "lr" + "".join(
+        f"@{{\\hskip {group_gap}}}" + "r" * len(metrics) for _, _, metrics in groups
+    )
     header_models, rules, header_metrics = [" & "], [], ["Lang. & $n$"]
     column = 3
     for name, _, metrics in groups:
@@ -323,6 +326,9 @@ def span_table_latex(
     groups: Sequence[tuple[str, pd.DataFrame, Sequence[str]]],
     *,
     generated_by: str,
+    group_gap: str = "10pt",
 ) -> str:
     """Span reports with a row per language and a column group per model."""
-    return grouped_table_latex(groups, headers=SPAN_METRIC_HEADERS, generated_by=generated_by)
+    return grouped_table_latex(
+        groups, headers=SPAN_METRIC_HEADERS, generated_by=generated_by, group_gap=group_gap
+    )

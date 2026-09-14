@@ -17,13 +17,18 @@ and 2, and the one with the highest mean validation exact match is selected. Its
 context-only ablation (same L2 strength, no question features) is trained with the
 same seeds.
 
-Run from the repository root (about 10 minutes on a laptop CPU):
+Run from the repository root (about 5 minutes on a laptop CPU):
 
     uv run python scripts/run_span_labelling.py
+
+To re-render only the table from the results JSON, without training:
+
+    uv run python scripts/run_span_labelling.py --table-only
 """
 
 from __future__ import annotations
 
+import argparse
 import itertools
 import json
 from collections import Counter
@@ -333,9 +338,6 @@ def main() -> None:
         baselines["anchor_overlap"][f"{split.name}_fired"] = sum(
             s is not None for s in overlap_spans
         )
-    empty_validation = span_report(
-        validation.gold, empty.predict(validation.tokens), validation.langs
-    )
 
     candidate_tokens = frequent_question_tokens(train, TOP_QUESTION_TOKENS)
     grid: dict[tuple[str, float], dict[int, dict[str, object]]] = {}
@@ -383,25 +385,6 @@ def main() -> None:
     question_runs = grid[(selected_template, selected_alpha)]
     question_summary = summarise(question_runs)
     context_summary = summarise(context_runs)
-
-    question_mean, _ = aggregate_reports([run["validation"] for run in question_runs.values()])
-    context_mean, _ = aggregate_reports([run["validation"] for run in context_runs.values()])
-    TABLES.mkdir(exist_ok=True)
-    (TABLES / "span-labelling.tex").write_text(
-        span_table_latex(
-            [
-                ("Empty output", empty_validation, ["em"]),
-                ("Context only", context_mean, ["tok_f1", "em"]),
-                (
-                    "Question-conditioned",
-                    question_mean,
-                    ["tok_precision", "tok_recall", "tok_f1", "em", "em_ans", "em_unans"],
-                ),
-            ],
-            generated_by="scripts/run_span_labelling.py",
-        ),
-        encoding="utf-8",
-    )
 
     summary = {
         "dataset": DATASET_ID,
@@ -451,17 +434,54 @@ def main() -> None:
         json.dumps(summary, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8"
     )
 
+    write_span_table(summary)
+
     pd.set_option("display.width", 200)
     print("\n== Validation (mean over seeds)")
-    for name, frame in (
-        ("Empty", empty_validation),
-        ("Context only", context_mean),
-        ("Question-conditioned", question_mean),
+    for name, recs in (
+        ("Empty", summary["baselines"]["empty"]["validation"]),
+        ("Context only", summary["models"]["context_only"]["validation_mean"]),
+        ("Question-conditioned", summary["models"]["question_conditioned"]["validation_mean"]),
     ):
         print(f"-- {name}")
-        print(frame.round(3).to_string(index=False))
+        print(pd.DataFrame(recs).round(3).to_string(index=False))
     print(f"\nWrote {TABLES.relative_to(ROOT)}/ and {RESULTS.relative_to(ROOT)}/")
 
 
+def write_span_table(summary: dict) -> None:
+    """Render the report table from the results summary (the JSON is the source of truth)."""
+    models = summary["models"]
+    TABLES.mkdir(exist_ok=True)
+    (TABLES / "span-labelling.tex").write_text(
+        span_table_latex(
+            [
+                ("Empty", pd.DataFrame(summary["baselines"]["empty"]["validation"]), ["em"]),
+                (
+                    r"Ctx.\ only",
+                    pd.DataFrame(models["context_only"]["validation_mean"]),
+                    ["tok_f1", "em"],
+                ),
+                (
+                    "Labeller",
+                    pd.DataFrame(models["question_conditioned"]["validation_mean"]),
+                    ["tok_f1", "em", "em_ans", "em_unans"],
+                ),
+            ],
+            generated_by="scripts/run_span_labelling.py",
+            group_gap="5pt",  # one report column wide
+        ),
+        encoding="utf-8",
+    )
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument(
+        "--table-only",
+        action="store_true",
+        help="re-render report/tables/span-labelling.tex from the existing results JSON",
+    )
+    if parser.parse_args().table_only:
+        write_span_table(json.loads((RESULTS / "part3-span-labelling.json").read_text("utf-8")))
+    else:
+        main()

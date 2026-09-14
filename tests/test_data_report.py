@@ -14,7 +14,7 @@ from nlpproj.data_report import (
     split_language_stats,
     stats_table_latex,
     top_question_tokens,
-    top_tokens_table_latex,
+    top_tokens_inline_latex,
     unanswerable_polar_no,
     unanswerable_with_answer_text,
     verify_offsets,
@@ -131,9 +131,12 @@ def test_glosses_and_latex_rendering() -> None:
     assert tex.startswith("% GENERATED")
     assert "Arabic" in tex and r"\emph{all}" in tex
     assert "Miss." not in tex  # reported in the text and the JSON instead
-    top_tex = top_tokens_table_latex(top_question_tokens(frames["train"]))
-    assert r"\multicolumn{3}{c}{Telugu}" in top_tex and "which one" in top_tex
-    assert r"\te{ఏది}" in top_tex and r"\ar{ما}" in top_tex
+    top_tex = top_tokens_inline_latex(top_question_tokens(frames["train"]))
+    assert "Telugu \\te{ఫ్రాన్స్} `?' (3)" in top_tex
+    assert r"\te{ఏది} `which one' (2)" in top_tex and r"\ar{ما}" in top_tex
+    body = top_tex.split("\n", 1)[1]
+    assert "\n\n" not in top_tex and body.count("\n") == 1  # stays inside one paragraph
+    assert body.rstrip().endswith("%")
     summary = overall_summary(stats)
     assert summary["train"]["n"] == 6
 

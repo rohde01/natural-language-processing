@@ -201,8 +201,7 @@ def top_question_tokens(
 # Written by hand after inspecting the counts; anything not listed renders as "?"
 # so that a change in the data cannot silently produce an unglossed table. Checked on
 # 2026-09-14 against standard dictionary meanings; this was not a check by a speaker of
-# any of the three languages. Keep them short: the table sits next to the data
-# statistics in one full-width float.
+# any of the three languages. Keep them short: the report quotes them inline.
 GLOSSES: dict[str, dict[str, str]] = {
     "ar": {
         "ما": "what",
@@ -361,29 +360,24 @@ def stats_table_latex(stats: pd.DataFrame, *, length_unit: str = "words") -> str
 SCRIPT_MACROS = {"ar": r"\ar", "ko": r"\ko", "te": r"\te"}
 
 
-def top_tokens_table_latex(top: dict[str, list[tuple[str, int]]]) -> str:
-    """Render item 2 with a column group per language: token, gloss and count by rank."""
-    langs = list(top)
-    depth = max((len(tokens) for tokens in top.values()), default=0)
-    lines = [
-        GENERATED_HEADER,
-        r"\begin{tabular}{" + "@{\\hskip 8pt}".join("llr" for _ in langs) + "}",
-        r"\toprule",
-        " & ".join(f"\\multicolumn{{3}}{{c}}{{{_lang_label(lang)}}}" for lang in langs) + r" \\",
-        " ".join(f"\\cmidrule(lr){{{3 * j + 1}-{3 * j + 3}}}" for j in range(len(langs))),
-    ]
-    for rank in range(depth):
-        cells: list[str] = []
-        for lang in langs:
-            if rank >= len(top[lang]):
-                cells += ["", "", ""]
-                continue
-            token, count = top[lang][rank]
-            macro = SCRIPT_MACROS.get(lang)
-            cells += [f"{macro}{{{token}}}" if macro else token, gloss(lang, token), str(count)]
-        lines.append(" & ".join(cells) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    return "\n".join(lines) + "\n"
+def top_tokens_inline_latex(top: dict[str, list[tuple[str, int]]]) -> str:
+    """Render item 2 as a sentence fragment for running text, one clause per language.
+
+    ``Arabic \\ar{في} `in' (593), ...; Korean ...``. The report inputs it inside a
+    paragraph, so the file has no blank line (which would end the paragraph) and ends
+    with a comment marker instead of a newline.
+    """
+    clauses = []
+    for lang, tokens in top.items():
+        macro = SCRIPT_MACROS.get(lang)
+        items = ", ".join(
+            f"{macro}{{{token}}} `{gloss(lang, token)}' ({count})"
+            if macro
+            else f"{token} `{gloss(lang, token)}' ({count})"
+            for token, count in tokens
+        )
+        clauses.append(f"{_lang_label(lang)} {items}")
+    return GENERATED_HEADER + "; ".join(clauses) + "%\n"
 
 
 def overall_summary(stats: pd.DataFrame) -> dict[str, dict[str, object]]:
@@ -415,7 +409,7 @@ __all__ = [
     "split_language_stats",
     "stats_table_latex",
     "top_question_tokens",
-    "top_tokens_table_latex",
+    "top_tokens_inline_latex",
     "unanswerable_polar_no",
     "unanswerable_with_answer_text",
     "verify_offsets",

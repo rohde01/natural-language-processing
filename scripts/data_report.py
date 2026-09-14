@@ -4,7 +4,7 @@
 Writes
     report/tables/data-stats.tex           item 1, word-level lengths
     report/tables/data-stats-subwords.tex  item 1, XLM-R subword lengths
-    report/tables/question-tokens.tex      item 2
+    report/tables/question-tokens.tex      item 2, as an inline sentence fragment
     results/part2-data-report.json         everything, plus the environment snapshot
 
 Run from the repository root:
@@ -27,7 +27,7 @@ from nlpproj.data_report import (
     split_language_stats,
     stats_table_latex,
     top_question_tokens,
-    top_tokens_table_latex,
+    top_tokens_inline_latex,
     verify_offsets,
 )
 from nlpproj.repro import environment_info
@@ -66,7 +66,7 @@ def main() -> None:
     (TABLES / "data-stats-subwords.tex").write_text(
         stats_table_latex(stats, length_unit="subwords"), encoding="utf-8"
     )
-    (TABLES / "question-tokens.tex").write_text(top_tokens_table_latex(top), encoding="utf-8")
+    (TABLES / "question-tokens.tex").write_text(top_tokens_inline_latex(top), encoding="utf-8")
 
     def row_to_json(row: dict[str, object]) -> dict[str, object]:
         out: dict[str, object] = {}
