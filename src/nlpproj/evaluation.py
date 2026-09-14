@@ -10,16 +10,36 @@ Macro-averaged F1 is the unweighted mean of the answerable-class F1 and the
 unanswerable-class F1. Precision, recall and F1 are reported for both classes, plus
 accuracy (insufficient on its own because the classes are imbalanced) and the number
 of evaluated examples, overall and per language.
+
+BIO span labelling
+------------------
+Predictions and gold answers are compared as token spans (:data:`nlpproj.bio.Span`,
+``None`` for the empty span), which carries the same information as a BIO sequence
+with at most one span.
+
+*Token-level answer-token F1.* Every context token of every evaluated example is one
+decision: B and I are positive, O is negative. True positives, false positives and
+false negatives are pooled over all examples before precision, recall and F1 are
+computed, so long answers weigh more than short ones. An unanswerable example has no
+positive gold token. It adds one false positive for each token the system labels B
+or I, and nothing if the output is empty.
+
+*Exact span match (EM).* An example counts as correct when the predicted token span
+equals the gold span. The gold span of an unanswerable example is empty, so only an
+empty prediction is correct. EM is reported over all examples and separately over the
+answerable and unanswerable subsets, whose sizes are reported too.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import precision_recall_fscore_support
 
+from nlpproj.bio import Span
 from nlpproj.data import LANG_NAMES, LANGS
 
 ANSWERABILITY_COLUMNS = (
@@ -125,4 +145,176 @@ def answerability_table_latex(
     lines += [r"\bottomrule", r"\end{tabular}"]
     if caption_note:
         lines.append(f"% {caption_note}")
+    return "\n".join(lines) + "\n"
+
+
+# --------------------------------------------------------------------------------------
+# BIO span labelling
+# --------------------------------------------------------------------------------------
+
+SPAN_COLUMNS = (
+    "lang",
+    "n",
+    "n_ans",
+    "n_unans",
+    "tok_precision",
+    "tok_recall",
+    "tok_f1",
+    "em",
+    "em_ans",
+    "em_unans",
+)
+
+SPAN_METRIC_HEADERS = {
+    "tok_precision": "P",
+    "tok_recall": "R",
+    "tok_f1": "F1",
+    "em": "EM",
+    "em_ans": r"EM$_\text{ans}$",
+    "em_unans": r"EM$_\text{unans}$",
+}
+
+
+def _span_length(span: Span | None) -> int:
+    return 0 if span is None else span[1] - span[0]
+
+
+def _span_overlap(gold: Span | None, pred: Span | None) -> int:
+    if gold is None or pred is None:
+        return 0
+    return max(0, min(gold[1], pred[1]) - max(gold[0], pred[0]))
+
+
+def span_scores(gold: Sequence[Span | None], pred: Sequence[Span | None]) -> dict[str, float]:
+    """Pooled answer-token P/R/F1 and exact span match for one set of examples.
+
+    See the module docstring for how unanswerable examples enter each metric. A
+    system that never outputs a span gets precision 0 rather than an error. EM on an
+    empty subset is NaN.
+    """
+    if len(gold) != len(pred):
+        raise ValueError(f"length mismatch: {len(gold)} vs {len(pred)}")
+    if not gold:
+        return {"n": 0}
+    tp = fp = fn = 0
+    exact_ans = exact_unans = n_ans = 0
+    for g, p in zip(gold, pred, strict=True):
+        g = None if g is None else (int(g[0]), int(g[1]))
+        p = None if p is None else (int(p[0]), int(p[1]))
+        overlap = _span_overlap(g, p)
+        tp += overlap
+        fp += _span_length(p) - overlap
+        fn += _span_length(g) - overlap
+        if g is None:
+            exact_unans += p is None
+        else:
+            n_ans += 1
+            exact_ans += g == p
+    n = len(gold)
+    n_unans = n - n_ans
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {
+        "n": n,
+        "n_ans": n_ans,
+        "n_unans": n_unans,
+        "tok_precision": precision,
+        "tok_recall": recall,
+        "tok_f1": f1,
+        "em": (exact_ans + exact_unans) / n,
+        "em_ans": exact_ans / n_ans if n_ans else math.nan,
+        "em_unans": exact_unans / n_unans if n_unans else math.nan,
+    }
+
+
+def span_report(
+    gold: Sequence[Span | None],
+    pred: Sequence[Span | None],
+    langs: Sequence[str],
+    *,
+    lang_order: Sequence[str] = LANGS,
+) -> pd.DataFrame:
+    """One row per language plus an ``all`` row, columns as :data:`SPAN_COLUMNS`."""
+    if not (len(gold) == len(pred) == len(langs)):
+        raise ValueError("gold, pred and langs must have the same length")
+    rows = []
+    for lang in (*lang_order, "all"):
+        idx = [k for k, lg in enumerate(langs) if lang == "all" or lg == lang]
+        scores = span_scores([gold[k] for k in idx], [pred[k] for k in idx])
+        rows.append({"lang": lang, **scores})
+    return pd.DataFrame(rows, columns=SPAN_COLUMNS)
+
+
+def aggregate_reports(reports: Sequence[pd.DataFrame]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Mean and sample standard deviation of several same-shaped reports (e.g. seeds).
+
+    Rows are matched on ``lang``. With a single report the standard deviation is NaN.
+    """
+    if not reports:
+        raise ValueError("no reports to aggregate")
+    stacked = pd.concat(reports, ignore_index=True)
+    order = list(dict.fromkeys(reports[0]["lang"]))
+    grouped = stacked.groupby("lang", sort=False)
+    mean = grouped.mean(numeric_only=True).reindex(order).reset_index()
+    sd = grouped.std(ddof=1, numeric_only=True).reindex(order).reset_index()
+    return mean[list(reports[0].columns)], sd[list(reports[0].columns)]
+
+
+def _cell(value: float) -> str:
+    return (
+        "--"
+        if value is None or (isinstance(value, float) and math.isnan(value))
+        else f"{value:.2f}"
+    )
+
+
+def span_table_latex(
+    groups: Sequence[tuple[str, pd.DataFrame, Sequence[str]]],
+    *,
+    generated_by: str,
+) -> str:
+    """Render span reports as one booktabs table: a row per language, a column group per model.
+
+    ``groups`` holds ``(model name, report, metric columns)``. All reports must have
+    the same per-language ``n``, which is printed once.
+    """
+    if not groups:
+        raise ValueError("no models to render")
+    first = groups[0][1].set_index("lang")
+    for name, report, _ in groups[1:]:
+        if not report.set_index("lang")["n"].equals(first["n"]):
+            raise ValueError(f"{name}: evaluated examples differ from {groups[0][0]}")
+
+    colspec = "lr" + "".join("@{\\hskip 10pt}" + "r" * len(metrics) for _, _, metrics in groups)
+    header_models, rules, header_metrics = [" & "], [], ["Lang. & $n$"]
+    column = 3
+    for name, _, metrics in groups:
+        width = len(metrics)
+        header_models.append(
+            f"& \\multicolumn{{{width}}}{{c}}{{{name}}}" if width > 1 else f"& {name}"
+        )
+        rules.append(f"\\cmidrule(lr){{{column}-{column + width - 1}}}")
+        header_metrics.extend(SPAN_METRIC_HEADERS[m] for m in metrics)
+        column += width
+
+    lines = [
+        f"% GENERATED by {generated_by} -- edit the script, not this file.\n",
+        f"\\begin{{tabular}}{{{colspec}}}",
+        r"\toprule",
+        " ".join(header_models).replace("  ", " ") + r" \\",
+        " ".join(rules),
+        " & ".join(header_metrics) + r" \\",
+        r"\midrule",
+    ]
+    for lang in first.index:
+        label = r"\emph{all}" if lang == "all" else LANG_NAMES.get(lang, lang)
+        cells = [label, str(int(first.loc[lang, "n"]))]
+        for _, report, metrics in groups:
+            row = report.set_index("lang").loc[lang]
+            cells.extend(_cell(float(row[m])) for m in metrics)
+        if lang == "all":
+            lines.append(r"\midrule")
+        lines.append(" & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"

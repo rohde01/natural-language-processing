@@ -22,6 +22,10 @@ No stemming, no normalisation of Arabic orthography, and no morphological
 segmentation: Korean particles stay attached to their eojeol. That is deliberate --
 the same function is applied to all three languages and to the English contexts, and
 the report explains what that means for the token counts.
+
+:func:`word_tokenize_with_offsets` applies the same rules and also returns each token's
+character offsets. It is the single implementation; :func:`word_tokenize` drops the
+offsets. The Part 3 BIO labels are defined over these tokens (see :mod:`nlpproj.bio`).
 """
 
 from __future__ import annotations
@@ -59,40 +63,40 @@ def char_class(char: str) -> str:
     return PUNCT
 
 
-def word_tokenize(text: str) -> list[str]:
-    """Split ``text`` into tokens according to the rules in the module docstring."""
-    tokens: list[str] = []
-    current: list[str] = []
+def word_tokenize_with_offsets(text: str) -> list[tuple[str, int, int]]:
+    """Tokens of ``text`` as ``(token, start, end)`` with ``text[start:end] == token``.
+
+    The rules are those in the module docstring.
+    """
+    spans: list[tuple[int, int]] = []
+    start: int | None = None  # start of the letter or digit run being built
     current_class: str | None = None
 
-    def flush() -> None:
-        nonlocal current, current_class
-        if current:
-            tokens.append("".join(current))
-        current = []
-        current_class = None
-
-    for char in text:
+    for index, char in enumerate(text):
         cls = char_class(char)
-        if cls == SPACE:
-            flush()
-        elif cls == PUNCT:
-            flush()
-            tokens.append(char)
+        if cls in (SPACE, PUNCT):
+            if start is not None:
+                spans.append((start, index))
+            start, current_class = None, None
+            if cls == PUNCT:
+                spans.append((index, index + 1))
         elif cls == "mark":
             if current_class is None:
                 # A stray mark with nothing to attach to: keep it visible as its own token.
-                tokens.append(char)
-            else:
-                current.append(char)
-        elif cls == current_class:
-            current.append(char)
-        else:
-            flush()
-            current.append(char)
-            current_class = cls
-    flush()
-    return tokens
+                spans.append((index, index + 1))
+            # Otherwise the mark extends the current run.
+        elif cls != current_class:
+            if start is not None:
+                spans.append((start, index))
+            start, current_class = index, cls
+    if start is not None:
+        spans.append((start, len(text)))
+    return [(text[s:e], s, e) for s, e in spans]
+
+
+def word_tokenize(text: str) -> list[str]:
+    """Split ``text`` into tokens according to the rules in the module docstring."""
+    return [token for token, _, _ in word_tokenize_with_offsets(text)]
 
 
 def token_class(token: str) -> str:

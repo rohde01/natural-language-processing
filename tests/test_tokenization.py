@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from nlpproj.tokenization import char_class, is_punctuation, word_tokenize
+import pytest
+
+from nlpproj.tokenization import (
+    char_class,
+    is_punctuation,
+    word_tokenize,
+    word_tokenize_with_offsets,
+)
 
 
 def test_telugu_vowel_signs_stay_inside_words() -> None:
@@ -60,3 +67,34 @@ def test_is_punctuation() -> None:
     assert is_punctuation("؟")
     assert not is_punctuation("ఏది")
     assert not is_punctuation("2019")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ఒరెగాన్ రాష్ట్రంలోని అతిపెద్ద నగరం ఏది ?",
+        "كَتَبَ ما هي عاصمة فرنسا؟",
+        "30년 전쟁의 승자는 누구인가?",
+        "Portland is the U.S. state's 2nd-largest (1959).",
+        "Hyderabad (Telugu: హైదరాబాదు) is the capital.\n\tNext line",
+        "ా stray mark, then text",
+        "",
+    ],
+)
+def test_offsets_agree_with_word_tokenize_and_slice_the_text(text: str) -> None:
+    with_offsets = word_tokenize_with_offsets(text)
+    assert [token for token, _, _ in with_offsets] == word_tokenize(text)
+    for token, start, end in with_offsets:
+        assert text[start:end] == token
+    starts = [start for _, start, _ in with_offsets]
+    assert starts == sorted(starts)
+
+
+def test_offsets_of_a_small_english_example() -> None:
+    assert word_tokenize_with_offsets("Ada (1815),") == [
+        ("Ada", 0, 3),
+        ("(", 4, 5),
+        ("1815", 5, 9),
+        (")", 9, 10),
+        (",", 10, 11),
+    ]
