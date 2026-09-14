@@ -123,15 +123,16 @@ def test_top_question_tokens_excludes_punctuation_and_casefolds() -> None:
 
 
 def test_glosses_and_latex_rendering() -> None:
-    assert gloss("te", "ఏది") == "which (one)?"
+    assert gloss("te", "ఏది") == "which one"
     assert gloss("te", "no-such-token") == "?"
     frames = {"train": _frame(ROWS)}
     stats = split_language_stats(frames)
     tex = stats_table_latex(stats)
     assert tex.startswith("% GENERATED")
     assert "Arabic" in tex and r"\emph{all}" in tex
+    assert "Miss." not in tex  # reported in the text and the JSON instead
     top_tex = top_tokens_table_latex(top_question_tokens(frames["train"]))
-    assert "Telugu" in top_tex and "which (one)?" in top_tex
+    assert r"\multicolumn{3}{c}{Telugu}" in top_tex and "which one" in top_tex
     assert r"\te{ఏది}" in top_tex and r"\ar{ما}" in top_tex
     summary = overall_summary(stats)
     assert summary["train"]["n"] == 6

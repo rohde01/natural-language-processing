@@ -4,7 +4,8 @@
 Fits the majority class on the training split, applies the rule-based classifier
 (and its lexical-cue variant) to the validation split, and writes
 
-    report/tables/answerability-baselines.tex   validation results, per language + all
+    report/tables/answerability-baselines.tex   validation results of the majority class
+                                                 and the polar rule, per language + all
     results/part2-baselines.json                the same numbers, training-split
                                                  numbers for reference, per-rule firing
                                                  diagnostics and the environment
@@ -36,6 +37,7 @@ MODELS = {
     "Rule (polar)": RuleBasedAnswerability(lexical_cues=False),
     "Rule (polar + lexical)": RuleBasedAnswerability(lexical_cues=True),
 }
+TABLE_MODELS = ("Majority", "Rule (polar)")
 
 
 def rule_diagnostics(rule: RuleBasedAnswerability, frame: pd.DataFrame) -> list[dict[str, object]]:
@@ -86,9 +88,12 @@ def main() -> None:
 
     TABLES.mkdir(exist_ok=True)
     RESULTS.mkdir(exist_ok=True)
-    validation_reports = {name: rep["validation"] for name, rep in reports.items()}
+    # The lexical-cue variant changes four Korean predictions and nothing else; the
+    # report gives that in the text, so the table keeps two column groups and fits.
+    validation_reports = {name: reports[name]["validation"] for name in TABLE_MODELS}
     (TABLES / "answerability-baselines.tex").write_text(
-        answerability_table_latex(validation_reports), encoding="utf-8"
+        answerability_table_latex(validation_reports, generated_by="scripts/run_baselines.py"),
+        encoding="utf-8",
     )
 
     diagnostics = {
