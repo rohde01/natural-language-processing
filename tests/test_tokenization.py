@@ -1,0 +1,62 @@
+"""The tokeniser must keep Brahmic and Arabic combining marks inside their words."""
+
+from __future__ import annotations
+
+from nlpproj.tokenization import char_class, is_punctuation, word_tokenize
+
+
+def test_telugu_vowel_signs_stay_inside_words() -> None:
+    question = "ఒరెగాన్ రాష్ట్రంలోని అతిపెద్ద నగరం ఏది ?"
+    assert word_tokenize(question) == ["ఒరెగాన్", "రాష్ట్రంలోని", "అతిపెద్ద", "నగరం", "ఏది", "?"]
+
+
+def test_arabic_words_and_question_mark() -> None:
+    assert word_tokenize("ما هي عاصمة فرنسا؟") == ["ما", "هي", "عاصمة", "فرنسا", "؟"]
+
+
+def test_arabic_diacritics_attach_to_word() -> None:
+    # U+064E (fatha) is a combining mark; it must not split the word.
+    assert word_tokenize("كَتَبَ") == ["كَتَبَ"]
+
+
+def test_korean_eojeol_kept_whole_but_split_from_digits_and_latin() -> None:
+    assert word_tokenize("30년 전쟁의 승자는 누구인가?") == [
+        "30",
+        "년",
+        "전쟁의",
+        "승자는",
+        "누구인가",
+        "?",
+    ]
+    assert word_tokenize("NASA의 설립") == ["NASA", "의", "설립"]
+
+
+def test_english_punctuation_and_numbers() -> None:
+    assert word_tokenize("Portland is the U.S. state's 2nd-largest (1959).") == [
+        "Portland", "is", "the", "U", ".", "S", ".", "state", "'", "s", "2", "nd", "-",
+        "largest", "(", "1959", ")", ".",
+    ]  # fmt: skip
+
+
+def test_whitespace_variants_are_separators() -> None:
+    assert word_tokenize("a\tb\nc  d") == ["a", "b", "c", "d"]
+    assert word_tokenize("") == []
+    assert word_tokenize("   ") == []
+
+
+def test_char_classes() -> None:
+    assert char_class("a") == "latin"
+    assert char_class("ب") == "arabic"
+    assert char_class("한") == "hangul"
+    assert char_class("త") == "telugu"
+    assert char_class("ా") == "mark"  # Telugu vowel sign AA
+    assert char_class("7") == "digit"
+    assert char_class("?") == "punct"
+    assert char_class("я") == "other"
+
+
+def test_is_punctuation() -> None:
+    assert is_punctuation("?")
+    assert is_punctuation("؟")
+    assert not is_punctuation("ఏది")
+    assert not is_punctuation("2019")

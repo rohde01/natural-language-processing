@@ -15,10 +15,39 @@
 %
 % Raw scores without interpretation are explicitly insufficient.
 
-\todo{main results table: all models under the shared protocol, per language and
-overall, with n}
+\begin{table*}[t]
+\centering\small
+\input{tables/answerability-baselines}
+\caption{Answerability baselines on the validation split, fit on training data only:
+macro-F1 and per-class precision (P), recall (R) and F1, per language and overall,
+with the number of evaluated examples $n$.}
+\label{tab:baselines}
+\end{table*}
 
-\todo{interpretation -- what the numbers mean, not just what they are}
+\paragraph{Answerability baselines.}
+Table~\ref{tab:baselines} gives the two baselines of Section~\ref{sec:baselines}.
+The majority class reaches 0.86 accuracy overall but a macro-F1 of only 0.46, all of
+it from the answerable class; its 0.76 accuracy on Telugu is the price of the
+train--validation shift noted in Section~\ref{sec:data}. The polar-question rule
+raises macro-F1 to 0.75 overall, with 0.96 for Arabic and 0.91 for Korean: it flags
+56 Arabic and 22 Korean validation questions, of which 50 and 17 are unanswerable,
+and misses only two unanswerable questions in each language. Its false positives are
+polar questions whose gold answer was a supporting span rather than \emph{no}, which
+no question-only rule can separate. For Telugu the rule never fires and equals the
+majority class: Telugu unanswerability arises from passages that fail to support the
+answer, which is invisible from the question form. The lexical-cue variant changes
+four Korean predictions, three of them wrongly, and nothing else; script-invariant
+overlap is too sparse to help without translation.
+
+Two conclusions carry forward. First, for Arabic and Korean, answerability in this
+dataset is largely a property of the question form, so a later model has to be shown
+to do more than detect polar questions: the Telugu column and the paired challenge
+set (Section~\ref{sec:challenge}), where the unanswerable twin is a minimally altered
+wh-question, are where abstention is actually tested. Second, the Telugu
+train--validation shift means a single validation-tuned no-answer threshold will be
+optimistic for Telugu unless the shift is accounted for.
+
+\todo{later models in the same table, same splits, same code}
 
 \subsection{Error analysis}
 % Part 5 requires >= 10 inspected validation errors including false positives and

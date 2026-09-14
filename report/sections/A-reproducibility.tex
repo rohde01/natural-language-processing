@@ -11,7 +11,23 @@
 % The appendix may hold hyperparameters, seeds and implementation details, but NOT
 % new results or arguments needed to support the report's main claims.
 
-\todo{code repository and how to run it}
+\paragraph{Code.}
+All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, with a
+pytest suite that runs in seconds without a GPU. Scripts under \texttt{scripts/}
+regenerate every table in this report from the Hugging Face dataset:
+\texttt{data\_report.py} (Section~\ref{sec:data}) and \texttt{run\_baselines.py}
+(Table~\ref{tab:baselines}). Each writes a JSON file under \texttt{results/} that
+records the numbers together with the hardware, Python and library versions, git
+commit and device used. The environment is pinned with \texttt{uv}
+(\texttt{pyproject.toml}, \texttt{uv.lock}).
+
+\paragraph{Environment.}
+Development and all Part~2 results: Apple M1 Pro (macOS~26.6, arm64), Python~3.12.13,
+PyTorch~2.14.0, transformers~5.16.1, datasets~4.8.5, scikit-learn~1.9.0,
+pandas~3.0.5, NumPy~2.5.3. The Part~2 baselines are deterministic and involve no
+random seed or training time; the dataset splits are used as released. The XLM-R
+subword lengths in Section~\ref{sec:data} use the \texttt{xlm-roberta-base}
+tokeniser.
 
 \todo{Table: per model -- hardware, library versions, seeds, training time, number
 of training examples}
