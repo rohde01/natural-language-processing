@@ -15,8 +15,9 @@ cd "$repo_root"
 
 if ! command -v tectonic >/dev/null 2>&1; then
     echo "tectonic not found." >&2
-    echo "Install it (brew install tectonic), or download the PDF from Overleaf" >&2
-    echo "and commit it as report/main.pdf by hand." >&2
+    echo "  macOS:   brew install tectonic" >&2
+    echo "  Windows: see https://tectonic-typesetting.github.io/install.html" >&2
+    echo "Or download the PDF from Overleaf and commit it as report/main.pdf." >&2
     exit 1
 fi
 

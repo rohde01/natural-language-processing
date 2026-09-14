@@ -78,6 +78,12 @@ without building it and the weekly Absalon submission is always one download awa
 
 That compiles with `tectonic` (no TeX installation needed — it fetches what it
 needs on first run) and prints the two guards: page limit and remaining TODO count.
+It is a bash script; on Windows run it from Git Bash.
+
+Because zpn710 edits sections through git rather than Overleaf, a section PR from
+that side arrives without a rebuilt `main.pdf`. Either that member installs tectonic
+for Windows, or kvb125 rebuilds and commits the PDF after merging. Agree which, and
+do not let the tracked PDF drift from the `.tex` sources.
 
 One trap worth knowing: **Overleaf pushes `.tex` changes to GitHub but not a rebuilt
 PDF.** After editing in Overleaf and pushing, `report/main.pdf` is stale until

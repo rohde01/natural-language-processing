@@ -7,6 +7,7 @@ that matters: nothing disappears without a visible marker and an accurate count.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from nlpproj.genai_log import (
@@ -152,7 +153,13 @@ def test_render_footer_totals_match_the_events(tmp_path: Path) -> None:
 
 
 def test_project_dir_and_filename_conventions(tmp_path: Path) -> None:
-    assert project_dir_for(Path("/a/b")).name == "-a-b"
+    # The transcript directory name is the *resolved* repo path with separators
+    # dashed out, so the expected value differs per platform: Windows resolves a
+    # bare "/a/b" onto the current drive and uses backslashes plus a drive colon.
+    if os.name == "nt":
+        assert project_dir_for(Path(r"C:\a\b")).name == "C--a-b"
+    else:
+        assert project_dir_for(Path("/a/b")).name == "-a-b"
     assert log_filename("2026-09-07", "kvb125", "part2-data") == "2026-09-07-kvb125-part2-data.txt"
 
 

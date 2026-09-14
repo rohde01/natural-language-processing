@@ -104,8 +104,8 @@ uv run python scripts/export_genai_log.py --member kvb125 --topic part2-data-rep
 ## Contribution log
 
 `CONTRIBUTIONS.md` is deliberately untracked. It is always populated by both group
-members together, in person, on this machine — so it is never merged between clones
-and never edited by one member alone. The report's contribution statement is written
+members together, in person, on the main machine (kvb125's) — so it is never merged
+between clones and never edited by one member alone. The report's contribution statement is written
 from it.
 
 Because it is untracked, it exists in exactly one place. Do not rely on git to back
@@ -116,6 +116,17 @@ it up.
 Reproducibility is 10% of the grade. For **every** learned model, record hardware,
 software versions, random seeds, training time and number of training examples.
 
-Local training runs on Apple MPS; CUDA is unavailable on this machine. MPS is fine
-for smoke tests. Full fine-tuning belongs on a Colab GPU runtime, with results and
-recorded settings brought back here.
+The two clones do not run on the same hardware, so "local" means something different
+per member. Always record which machine produced a result.
+
+| Member | Machine | Local accelerator |
+| --- | --- | --- |
+| kvb125 | macOS | Apple MPS |
+| zpn710 | Windows 11 | none — CPU only (AMD integrated GPU; no CUDA, no MPS) |
+
+Neither machine has CUDA. Write device selection as `mps → cuda → cpu`, never
+hardcoded, so the same code runs on both clones and on a Colab GPU.
+
+MPS is fine for smoke tests. On the CPU-only clone, keep local runs to small samples
+and treat timings as indicative only. Full fine-tuning belongs on a Colab GPU runtime
+for **both** members, with results and recorded settings brought back here.
