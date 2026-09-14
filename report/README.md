@@ -10,7 +10,7 @@ in weeks 36–41 — submit the report with whatever parts exist so far.
 | --- | --- |
 | `main.tex` | Preamble, title block, includes. Rarely edited. |
 | `sections/*.tex` | One file per section. **This is where you write.** |
-| `tables/*.tex` | **Generated** by `scripts/data_report.py` and `scripts/run_baselines.py`; never edited by hand |
+| `tables/*.tex` | **Generated** by `scripts/data_report.py`, `scripts/run_baselines.py` and `scripts/run_span_labelling.py`; never edited by hand |
 | `fonts/` | Vendored Noto fonts for the three scripts (see below) |
 | `custom.bib` | Bibliography |
 | `acl.sty`, `acl_natbib.bst` | Vendored ACL style files — see `STYLE-FILES.md`, do not edit |
@@ -32,6 +32,37 @@ From `../docs/project-description.pdf`:
 - No separate title page. No abstract.
 - Title states the group name and all members; contribution statement goes last.
 - English.
+
+## Page budget
+
+Five pages have to hold eight parts. Each part gets a share of the body that roughly
+follows the grading weights: core methods 45%, extensions 15%, evaluation and
+analysis 25%. Each share counts that part's methods, results, tables and figures
+together. When a week's material goes in, measure what every part takes. Build a
+copy with `\draftfalse`, so TODO markers take no space, and look at the pages. If an
+earlier part is over its share, trim it in the same PR rather than leaving the
+squeeze for October.
+
+| Part | Where | Pages |
+| --- | --- | --- |
+| Title block + introduction | §1 | 0.35 |
+| 2 — data report | §2, Table 1 | 0.6 |
+| 2 — answerability baselines | §3.1, §4, Table 2 | 0.5 |
+| 3 — span labelling | §3.2, §4, Table 3 | 0.55 |
+| 4 — language models (two experiments) | §3, §4 | 0.45 |
+| 5 — learned answerability + error analysis | §3, §4 | 0.55 |
+| 6 — integrated QA + error analysis | §3, §4 | 0.7 |
+| 7 — extensions (two) | §6 | 0.55 |
+| 8 — challenge set | §5 | 0.45 |
+| Limitations + conclusion | §7, §8 | 0.3 |
+| **Total** | | **5.0** |
+
+The shares are targets, not quotas: move space where the analysis is, but take it
+from somewhere explicit. Tables 2 and 3 are meant to be extended by Parts 5 and 6
+(same metrics, same splits) rather than duplicated. As of Part 3 (14 September 2026),
+§1–§4 take about 2.0 pages with Table 2 counted in full. Anything needed only for
+reproducibility (hyperparameters, grids, timings) belongs in the appendix, which does
+not count.
 
 ## Built-in guards
 

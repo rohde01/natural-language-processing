@@ -13,21 +13,38 @@
 
 \paragraph{Code.}
 All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, with a
-pytest suite that runs in seconds without a GPU. Scripts under \texttt{scripts/}
-regenerate every table in this report from the Hugging Face dataset:
-\texttt{data\_report.py} (Section~\ref{sec:data}) and \texttt{run\_baselines.py}
-(Table~\ref{tab:baselines}). Each writes a JSON file under \texttt{results/} that
-records the numbers together with the hardware, Python and library versions, git
-commit and device used. The environment is pinned with \texttt{uv}
+pytest suite that runs in seconds without a GPU or network access. Scripts under
+\texttt{scripts/} regenerate every table from the Hugging Face dataset:
+\texttt{data\_report.py} (Table~\ref{tab:data} and the question tokens in
+Section~\ref{sec:data}), \texttt{run\_baselines.py} (Table~\ref{tab:baselines}) and
+\texttt{run\_span\_labelling.py} (Table~\ref{tab:span}). Each writes a JSON file under
+\texttt{results/} with the numbers, the hardware, the Python and library versions, the
+git commit and the device. The environment is pinned with \texttt{uv}
 (\texttt{pyproject.toml}, \texttt{uv.lock}).
 
 \paragraph{Environment.}
-Development and all Part~2 results: Apple M1 Pro (macOS~26.6, arm64), Python~3.12.13,
-PyTorch~2.14.0, transformers~5.16.1, datasets~4.8.5, scikit-learn~1.9.0,
-pandas~3.0.5, NumPy~2.5.3. The Part~2 baselines are deterministic and involve no
-random seed or training time; the dataset splits are used as released. The XLM-R
-subword lengths in Section~\ref{sec:data} use the \texttt{xlm-roberta-base}
-tokeniser.
+All Part~2 and Part~3 results come from one machine: an Apple M1 Pro CPU (macOS~26.6,
+arm64), with no GPU used. Software: Python~3.12.13, PyTorch~2.14.0, transformers~5.16.1,
+datasets~4.8.5, scikit-learn~1.9.0, pandas~3.0.5 and NumPy~2.5.3. The dataset splits
+are used as released, without sampling. The Part~2 baselines and both span baselines
+are deterministic. The XLM-R subword lengths in Section~\ref{sec:data} use the
+\texttt{xlm-roberta-base} tokeniser.
+
+\paragraph{Span labeller.}
+The classifier is scikit-learn's \texttt{SGDClassifier}: log-loss with an L2 penalty,
+15 epochs without early stopping, the default learning-rate schedule, and no class
+weights. Feature strings are hashed into $2^{24}$ dimensions, and decoding is exact. Every
+fit uses all 6{,}335 training examples (752{,}772 tokens) with seeds 0, 1 and 2. The
+selection grid, chosen by mean validation EM over the three seeds, varied two
+settings. Question features came without or with the question\,$\times$\,previous-word
+conjunctions, and $\alpha$ took the values $10^{-6}$ and $10^{-5}$. The run selected
+the conjunctions with $\alpha=10^{-6}$: mean EM 0.228, against 0.227 without them, and
+0.207 and 0.199 at $\alpha=10^{-5}$. The choice between the two templates at
+$\alpha=10^{-6}$ is within the variation across seeds (s.d.\ of EM 0.011). One fit takes
+about 22\,s on the CPU above (11\,s for the context-only model), and hashing the training
+features about 12\,s. The whole script runs in about 5 minutes. Per-seed results,
+standard deviations, the full grid and the diagnostics cited in
+Section~\ref{sec:results} are in \texttt{results/part3-span-labelling.json}.
 
 \todo{Table: per model -- hardware, library versions, seeds, training time, number
 of training examples}

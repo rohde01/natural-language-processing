@@ -539,8 +539,8 @@
     }
   },
   "environment": {
-    "timestamp_utc": "2026-09-07T09:10:16+00:00",
-    "git_commit": "03ba789",
+    "timestamp_utc": "2026-09-14T09:27:21+00:00",
+    "git_commit": "8ec0779",
     "python": "3.12.13",
     "platform": "macOS-26.6.2-arm64-arm-64bit",
     "machine": "arm64",
