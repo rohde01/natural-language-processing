@@ -58,15 +58,24 @@ does this; in Overleaf set **Menu → Compiler → XeLaTeX** once.
 
 Fonts are resolved in this order (see the font block in `main.tex`):
 
-1. `report/fonts/` — vendored Noto fonts. **This is what Overleaf uses**, so the
-   three files must be committed for the Overleaf build to show the tokens:
-   `NotoNaskhArabic-Regular.ttf`, `NotoSansKR-Regular.ttf`,
-   `NotoSansTelugu-Regular.ttf` (SIL Open Font License; from
-   <https://github.com/notofonts/notofonts.github.io/tree/main/fonts> or Google
-   Fonts). Keep the licence file next to them.
+1. `report/fonts/` — vendored Noto fonts (SIL Open Font License), each committed
+   with its licence file. **This is what Overleaf uses.**
+   - `NotoNaskhArabic-Regular.ttf`, version 2.021, from
+     <https://github.com/notofonts/notofonts.github.io/tree/main/fonts/NotoNaskhArabic/hinted/ttf>
+   - `NotoSansKR-Regular.otf`, version 2.004, from
+     <https://github.com/notofonts/noto-cjk/tree/main/Sans/SubsetOTF/KR>. It is an
+     `.otf` because the only Korean `.ttf` in that repository is a variable font,
+     which XeTeX does not handle well.
+   - `NotoSansTelugu-Regular.ttf`, version 2.005, from
+     <https://github.com/notofonts/notofonts.github.io/tree/main/fonts/NotoSansTelugu/hinted/ttf>
 2. macOS system font files by path (Geeza Pro, Apple SD Gothic Neo, Kohinoor
    Telugu) — a local fallback only; it does not exist on Overleaf.
 3. Nothing — glyphs missing, and the build log warns `FONTS:`.
+
+One trap worth knowing: because of fallback 2, a Mac build looks right even if
+`report/fonts/` is missing, while Overleaf silently drops every Arabic, Korean and
+Telugu glyph. If tokens come out blank on Overleaf, check that the compiler is
+XeLaTeX and search the log for `FONTS:`.
 
 Wrap single tokens in `\ar{}`, `\ko{}` or `\te{}`; the generated tables under
 `tables/` already do. XeTeX shapes a single Arabic word correctly but does not
