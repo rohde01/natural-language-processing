@@ -28,7 +28,7 @@ extractable answer, so the rule predicts polar questions unanswerable and all ot
 answerable. Arabic polar questions contain the particle \ar{هل}. Korean ones have a
 verb-final interrogative ending (\ko{-는가}, \ko{-나요}, \ko{-ㄹ까}, \ldots) and none of
 20 interrogative words. Telugu ones have the polar suffix \te{-ా} and no e-series
-interrogative (\te{ఎవరు}, \ldots). The rule cannot exploit lexical overlap: without
+interrogative (\te{ఎవరు}, \ldots). The rule cannot exploit lexical overlap. Without
 translation, question and passage share only script-invariant anchors, and fewer than
 2\% of training questions contain a Latin-script word. A variant also predicts
 unanswerable when no Latin question word occurs in the context, or when a \emph{when} or
@@ -38,7 +38,7 @@ unanswerable when no Latin question word occurs in the context, or when a \emph{
 \label{sec:span}
 
 Context tokens that overlap the answer are labelled B (the first) and I (the rest), and
-all others O. Unanswerable examples are all O, whatever answer text they keep, and no
+all others O. Unanswerable examples are all O, whatever answer text they keep and no
 subword pieces are involved. Answer boundaries inside a token (76 in training, 5 in
 validation, mostly truncated annotations such as \emph{Narme}) widen the span to whole
 tokens. Tests cover an answer at character~0, multi-token answers, adjacent and internal
@@ -50,7 +50,7 @@ capitalised, \ldots), its neighbours, its position and its sentence. The questio
 language and tokens are each conjoined with every context token's class, position,
 sentence, neighbouring classes and preceding word, so the question changes the score of
 every token. Exact decoding returns the most probable valid BIO sequence with at most
-one span; the output is empty unless some span outscores the all-O sequence. The feature
+one span. The output is empty unless some span outscores the all-O sequence. The feature
 template and the L2 strength are chosen on validation, and results are means over three
 seeds (Appendix~\ref{sec:reproducibility}). The baselines are the \emph{empty output} and
 the labeller without question features (\emph{context only}). An overlap baseline over question anchors outputs a span for only

@@ -28,7 +28,7 @@ answerable (a) and unanswerable (u) classes.}
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \input{tables/span-labelling}
-\caption{Span labelling on validation (Section~\ref{sec:span}), with EM also on the
+\caption{Span labelling on validation with EM also on the
 answerable (a) and unanswerable (u) subsets. Learned models: mean of 3 seeds (s.d.\ of EM
 $\le$ 0.02).}
 \label{tab:span}
@@ -38,10 +38,10 @@ $\le$ 0.02).}
 The majority class is 86\% accurate but has a macro-F1 of only 0.46
 (Table~\ref{tab:baselines}). The polar rule reaches 0.75 (0.96 Arabic, 0.91 Korean) and
 misses two unanswerable questions per language. Two of its eleven false positives are
-alternative questions (\ar{أم}, \ko{아니면} `or'); we left them unpatched to avoid tuning
+alternative questions (\ar{أم}, \ko{아니면} `or'). We left them unpatched to avoid tuning
 on validation. The rule never fires for Telugu, where only the passage reveals
 unanswerability. The anchor variant changes four Korean predictions, three of them
-wrongly. Arabic and Korean answerability is thus mostly a matter of question form, and
+wrongly. Arabic and Korean answerability is therefore mostly a matter of question form, and
 Telugu and the challenge set test real abstention.
 
 \paragraph{Span labelling.}
@@ -52,7 +52,7 @@ questions. With the question, token F1 rises to 0.15 (P 0.55, R 0.09), EM to 0.2
 forced EM to 0.22. Its strongest conjunctions pair \ar{متى}, \ko{언제} and \te{ఎప్పుడు}
 (`when') with years, and \ar{كم}, \ko{몇} and \te{ఎన్ని} (`how many') with numbers.
 
-The question thus supplies the answer type: forced spans of the wrong class fall from
+The question supplies the answer type: forced spans of the wrong class fall from
 48\% to 18\%. It does not identify the candidate. Of the forced spans, 38\% pick a wrong
 candidate of the right class and 22\% miss the boundaries, and exact matches concentrate
 on years (45\%) and on first-sentence answers.
