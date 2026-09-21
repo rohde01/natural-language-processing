@@ -57,7 +57,7 @@ from nlpproj.evaluation import (
 )
 from nlpproj.repro import environment_info
 from nlpproj.span_baselines import AnchorOverlapBaseline, EmptySpanBaseline
-from nlpproj.span_labeller import QuestionConditionedLabeller, token_category
+from nlpproj.span_labeller import N_FEATURES, QuestionConditionedLabeller, token_category
 from nlpproj.tokenization import PUNCT, char_class, word_tokenize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,7 +71,6 @@ TEMPLATES = {
     "question+prev-word": {"use_question": True, "prev_word_conjunctions": True},
 }
 EPOCHS = 15
-N_FEATURES = 2**24  # 2.3M distinct training features with prev-word conjunctions
 TOP_QUESTION_TOKENS = 100  # candidates per language for the learned-weight listing
 
 
@@ -409,11 +408,21 @@ def main() -> None:
         },
         "models": {
             "question_conditioned": {
-                "config": {**TEMPLATES[selected_template], "alpha": selected_alpha},
+                "config": {
+                    **TEMPLATES[selected_template],
+                    "alpha": selected_alpha,
+                    "epochs": EPOCHS,
+                    "n_features": N_FEATURES,
+                },
                 **question_summary,
             },
             "context_only": {
-                "config": {**context_config, "alpha": selected_alpha},
+                "config": {
+                    **context_config,
+                    "alpha": selected_alpha,
+                    "epochs": EPOCHS,
+                    "n_features": N_FEATURES,
+                },
                 **context_summary,
             },
         },

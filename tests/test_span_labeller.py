@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import random
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from nlpproj.bio import to_bio
 from nlpproj.span_labeller import (
+    N_FEATURES,
     QuestionConditionedLabeller,
     bucket,
     question_features,
@@ -141,3 +144,42 @@ def test_fit_requires_all_three_labels_and_predict_requires_fit() -> None:
         QuestionConditionedLabeller(n_features=2**10).fit(["q"] * 3, ["ar"] * 3, single_token)
     with pytest.raises(RuntimeError):
         QuestionConditionedLabeller(n_features=2**10).decode(["q"], ["ar"], [["a"]])
+
+
+RESULTS = Path(__file__).resolve().parent.parent / "results" / "part3-span-labelling.json"
+
+
+def test_the_default_hashing_size_is_the_evaluated_one() -> None:
+    assert QuestionConditionedLabeller().n_features == N_FEATURES == 2**24
+
+
+def test_from_results_takes_shared_settings_from_training_and_the_rest_from_config() -> None:
+    summary = {
+        "training": {"epochs": 15, "n_features": 2**24},
+        "models": {
+            "question_conditioned": {
+                "config": {"use_question": True, "prev_word_conjunctions": True, "alpha": 1e-6}
+            }
+        },
+    }
+    labeller = QuestionConditionedLabeller.from_results(summary, seed=2)
+    assert (labeller.epochs, labeller.n_features, labeller.alpha, labeller.seed) == (
+        15,
+        2**24,
+        1e-6,
+        2,
+    )
+    assert labeller.use_question and labeller.prev_word_conjunctions
+    # A results file that records them in the model's config too: config wins.
+    summary["models"]["question_conditioned"]["config"]["epochs"] = 20
+    assert QuestionConditionedLabeller.from_results(summary).epochs == 20
+
+
+def test_the_recorded_results_rebuild_the_evaluated_labellers() -> None:
+    summary = json.loads(RESULTS.read_text(encoding="utf-8"))
+    for model in ("question_conditioned", "context_only"):
+        labeller = QuestionConditionedLabeller.from_results(summary, model)
+        assert labeller.n_features == N_FEATURES
+        assert labeller.epochs == summary["training"]["epochs"]
+    assert QuestionConditionedLabeller.from_results(summary).prev_word_conjunctions
+    assert not QuestionConditionedLabeller.from_results(summary, "context_only").use_question

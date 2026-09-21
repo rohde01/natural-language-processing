@@ -81,13 +81,18 @@ def test_is_punctuation() -> None:
         "",
     ],
 )
-def test_offsets_agree_with_word_tokenize_and_slice_the_text(text: str) -> None:
-    with_offsets = word_tokenize_with_offsets(text)
-    assert [token for token, _, _ in with_offsets] == word_tokenize(text)
-    for token, start, end in with_offsets:
-        assert text[start:end] == token
-    starts = [start for _, start, _ in with_offsets]
-    assert starts == sorted(starts)
+def test_offsets_slice_the_text_and_cover_every_non_space_character_once(text: str) -> None:
+    # word_tokenize is defined as the tokens of word_tokenize_with_offsets, so comparing
+    # the two would prove nothing. Check what the offsets must satisfy instead: each
+    # slices out its token, tokens do not overlap and come in order, and only
+    # whitespace falls between them, so no character is dropped or counted twice.
+    previous_end = 0
+    for token, start, end in word_tokenize_with_offsets(text):
+        assert text[start:end] == token and token
+        assert start >= previous_end
+        assert not text[previous_end:start].strip(), (text, previous_end, start)
+        previous_end = end
+    assert not text[previous_end:].strip()
 
 
 def test_offsets_of_a_small_english_example() -> None:

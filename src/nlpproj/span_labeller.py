@@ -75,6 +75,10 @@ SENTENCE_END = frozenset({".", "!", "?"})
 POSITION_EDGES = (0, 1, 2, 3, 5, 10, 20, 50, 100)
 SENTENCE_EDGES = (0, 1, 2, 3, 5)
 LOG_PROB_FLOOR = np.log(1e-12)
+# Hashing dimension of the evaluated labeller: 2.3M distinct training features with the
+# previous-word conjunctions. It is the default, so a labeller built with the defaults
+# is the one in the report.
+N_FEATURES = 2**24
 
 
 def token_category(token: str) -> str:
@@ -137,11 +141,28 @@ class QuestionConditionedLabeller:
     alpha: float = 1e-6
     epochs: int = 15
     seed: int = 0
-    n_features: int = 2**22
+    n_features: int = N_FEATURES
 
     n_train_examples: int = field(default=0, init=False)
     n_train_tokens: int = field(default=0, init=False)
     train_seconds: float = field(default=0.0, init=False)
+
+    @classmethod
+    def from_results(
+        cls, summary: dict, model: str = "question_conditioned", *, seed: int = 0
+    ) -> QuestionConditionedLabeller:
+        """An unfitted labeller with a model's settings from ``part3-span-labelling.json``.
+
+        ``summary`` is the parsed results file and ``model`` a key of its ``models``.
+        The recorded run keeps the template and L2 strength under the model's
+        ``config``, and the epochs and hashing dimension, which the models share,
+        under ``training``. Later runs record all of them in ``config``. Use this, not
+        the defaults, to rebuild the frozen labeller for the challenge set.
+        """
+        training = summary["training"]
+        settings = {"epochs": training["epochs"], "n_features": training["n_features"]}
+        settings.update(summary["models"][model]["config"])
+        return cls(**settings, seed=seed)
 
     def __post_init__(self) -> None:
         self._hasher = FeatureHasher(

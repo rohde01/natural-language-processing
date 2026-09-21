@@ -11,10 +11,12 @@ import pytest
 from nlpproj.evaluation import (
     ANSWERABILITY_COLUMNS,
     SPAN_COLUMNS,
+    SPAN_METRIC_HEADERS,
     aggregate_reports,
     answerability_report,
     answerability_scores,
     answerability_table_latex,
+    grouped_table_latex,
     span_report,
     span_scores,
     span_table_latex,
@@ -169,3 +171,46 @@ def test_span_table_accepts_a_seed_mean_next_to_a_single_report() -> None:
         [("Empty", single, ["em"]), ("Mean", mean, ["tok_f1", "em"])], generated_by="tests"
     )
     assert r"\emph{all} & 5 & " in tex
+
+
+# --------------------------------------------------------------------------------------
+# Languages without examples (the challenge set need not cover all three)
+# --------------------------------------------------------------------------------------
+
+
+def test_scores_of_an_empty_set_are_zero_counts_and_nan_metrics() -> None:
+    empty = span_scores([], [])
+    assert (empty["n"], empty["n_ans"], empty["n_unans"]) == (0, 0, 0)
+    assert math.isnan(empty["em"]) and math.isnan(empty["tok_f1"])
+    assert answerability_scores([], [])["n"] == 0
+    assert math.isnan(answerability_scores([], [])["macro_f1"])
+
+
+def test_aggregating_reports_with_a_missing_language_keeps_its_row() -> None:
+    # No Korean examples: seeds are aggregated without IntCastingNaNError.
+    gold, langs = [(0, 2), None, (1, 3)], ["ar", "ar", "te"]
+    reports = [
+        span_report(gold, [(0, 2), None, None], langs),
+        span_report(gold, [(0, 2), (0, 1), (1, 3)], langs),
+    ]
+    mean, sd = aggregate_reports(reports)
+    korean = mean.set_index("lang").loc["ko"]
+    assert (korean["n"], korean["n_ans"], korean["n_unans"]) == (0, 0, 0)
+    assert math.isnan(korean["em"])
+    # Each run gets two of the three examples exactly right (a different two).
+    assert mean.set_index("lang").loc["all", "em"] == pytest.approx(2 / 3)
+    assert sd.set_index("lang").loc["all", "em"] == pytest.approx(0.0)
+    table = span_table_latex([("Labeller", mean, ["tok_f1", "em"])], generated_by="t")
+    assert "Korean & 0 & -- & -- \\\\" in table
+
+
+def test_a_column_missing_for_every_language_renders_as_dashes() -> None:
+    # Such a column holds None, not NaN, and float(None) raises.
+    report = pd.DataFrame([{"lang": "ar", "n": 2, "em": None}, {"lang": "all", "n": 2, "em": None}])
+    table = grouped_table_latex(
+        [("M", report, ["em"])], headers=SPAN_METRIC_HEADERS, generated_by="t"
+    )
+    assert "Arabic & 2 & -- \\\\" in table
+    unscored = pd.DataFrame([{"lang": "all", "n": 1, **dict.fromkeys(ANSWERABILITY_COLUMNS[2:])}])
+    stacked = answerability_table_latex({"M": unscored}, generated_by="t")
+    assert "\\emph{all} & 1 & -- & -- & -- & -- & -- & -- & -- \\\\" in stacked
