@@ -28,8 +28,21 @@ and Korean it is always \emph{no} (318 training and 71 validation rows): These a
 and 93 validation rows carry an answer that the passage does not support, as in
 XOR-AttriQA.
 
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{1.7pt}
+\input{tables/question-tokens}
+\caption{The five most frequent training question tokens per language (case-folded,
+without punctuation), with English glosses and counts.}
+\label{tab:tokens}
+\end{table}
+
 \paragraph{Tokens.}
 One tokeniser serves all languages. A token is a maximal run of one script's letters
 with their combining marks, a run of digits, or a punctuation character. Marks are kept
 because \verb|\w+| would split Telugu words at every vowel sign. Tokens split at script
-changes (\ko{30년}\,$\to$\,\ko{30}\,+\,\ko{년}), and Korean eojeol stay whole. The five most frequent training question tokens (case-folded, without punctuation) are, with counts: \input{tables/question-tokens}. In all 5{,}972 training and 991 validation answerable examples, \texttt{answer} equals the context substring at \texttt{answer\_start} (0 failures).
+changes (\ko{30년}\,$\to$\,\ko{30}\,+\,\ko{년}), and Korean eojeol stay whole.
+Table~\ref{tab:tokens} lists the most frequent question tokens. Most are interrogatives,
+which both the answerability rule and the span labeller rely on. In all 5{,}972 training
+and 991 validation answerable examples, \texttt{answer} equals the context substring at
+\texttt{answer\_start} (0 failures).

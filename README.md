@@ -74,7 +74,7 @@ uv run nbstripout --install --attributes .gitattributes
 | `report/` | The joint report (ACL template, 5 pages for a pair); `main.pdf` is tracked |
 | `genai-logs/` | Required AI interaction logs — a graded deliverable |
 | `CONTRIBUTIONS.md` | Contribution log — **untracked**, see below |
-| `docs/` | The project description PDF |
+| `docs/` | The project description PDF, and the TA feedback from each checkpoint (`docs/feedback/`) |
 
 ## Commands
 

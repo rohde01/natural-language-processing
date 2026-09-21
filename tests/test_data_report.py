@@ -14,7 +14,7 @@ from nlpproj.data_report import (
     split_language_stats,
     stats_table_latex,
     top_question_tokens,
-    top_tokens_inline_latex,
+    top_tokens_table_latex,
     unanswerable_polar_no,
     unanswerable_with_answer_text,
     verify_offsets,
@@ -131,12 +131,16 @@ def test_glosses_and_latex_rendering() -> None:
     assert tex.startswith("% GENERATED")
     assert "Arabic" in tex and r"\emph{all}" in tex
     assert "Miss." not in tex  # reported in the text and the JSON instead
-    top_tex = top_tokens_inline_latex(top_question_tokens(frames["train"]))
-    assert "Telugu \\te{ఫ్రాన్స్} `?' (3)" in top_tex
-    assert r"\te{ఏది} `which one' (2)" in top_tex and r"\ar{ما}" in top_tex
-    body = top_tex.split("\n", 1)[1]
-    assert "\n\n" not in top_tex and body.count("\n") == 1  # stays inside one paragraph
-    assert body.rstrip().endswith("%")
+    top_tex = top_tokens_table_latex(top_question_tokens(frames["train"]))
+    assert top_tex.startswith("% GENERATED")
+    assert r"\multicolumn{3}{c}{Arabic} & \multicolumn{3}{c}{Korean}" in top_tex
+    assert r"\te{ఫ్రాన్స్} & {\scriptsize\itshape ?} & {\scriptsize 3}" in top_tex
+    assert r"\te{ఏది} & {\scriptsize\itshape which one} & {\scriptsize 2}" in top_tex
+    rows = [line for line in top_tex.splitlines() if line.startswith(r"\ar{")]
+    assert len(rows) == 5  # one row per rank, most frequent first
+    assert rows[0].startswith(r"\ar{ما} & ")
+    # The Korean question has three tokens, so ranks 4 and 5 leave its block empty.
+    assert " &  &  &  & " in rows[3] and " &  &  &  & " in rows[4]
     summary = overall_summary(stats)
     assert summary["train"]["n"] == 6
 

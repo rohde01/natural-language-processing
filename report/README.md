@@ -33,6 +33,21 @@ From `../docs/project-description.pdf`:
 - Title states the group name and all members; contribution statement goes last.
 - English.
 
+## Structure
+
+The description asks for a coherent investigation rather than one section per week.
+The TA's feedback on Parts 2–3 ([`../docs/feedback/parts-2-3.md`](../docs/feedback/parts-2-3.md))
+asked for each method's results right after its description instead of all results at
+the end. So §3–§6 are organised by task, one file each, and each section gives its
+method first and then its validation results under a run-in **Results.** heading.
+Later parts extend the section for their task: Part 5 goes into §3 (answerability)
+next to the Part 2 baselines, and extends the same table.
+
+Put each `table` or `table*` at the top of its section's file. LaTeX never places a
+full-width `table*` on the page where it is defined, and a one-column table may not
+overtake an earlier `table*`. A table defined at the end of a section therefore lands a
+page after its results.
+
 ## Page budget
 
 Five pages have to hold eight parts. Each part gets a share of the body that roughly
@@ -46,23 +61,38 @@ squeeze for October.
 | Part | Where | Pages |
 | --- | --- | --- |
 | Title block + introduction | §1 | 0.35 |
-| 2 — data report | §2, Table 1 | 0.6 |
-| 2 — answerability baselines | §3.1, §4, Table 2 | 0.5 |
-| 3 — span labelling | §3.2, §4, Table 3 | 0.55 |
-| 4 — language models (two experiments) | §3, §4 | 0.45 |
-| 5 — learned answerability + error analysis | §3, §4 | 0.55 |
-| 6 — integrated QA + error analysis | §3, §4 | 0.7 |
-| 7 — extensions (two) | §6 | 0.55 |
-| 8 — challenge set | §5 | 0.45 |
-| Limitations + conclusion | §7, §8 | 0.3 |
+| 2 — data report | §2, Tables 1–2 | 0.6 |
+| 2 — answerability baselines | §3, Table 3 | 0.5 |
+| 3 — span labelling | §4, Table 4 | 0.55 |
+| 4 — language models (two experiments) | §5 | 0.45 |
+| 5 — learned answerability + error analysis | §3, Table 3 | 0.55 |
+| 6 — integrated QA + error analysis | §6 | 0.7 |
+| 7 — extensions (two) | §8 | 0.55 |
+| 8 — challenge set | §7 | 0.45 |
+| Limitations + conclusion | §9, §10 | 0.3 |
 | **Total** | | **5.0** |
 
 The shares are targets, not quotas: move space where the analysis is, but take it
-from somewhere explicit. Tables 2 and 3 are meant to be extended by Parts 5 and 6
-(same metrics, same splits) rather than duplicated. As of Part 3 (14 September 2026),
-§1–§4 take about 2.0 pages with Table 2 counted in full. Anything needed only for
+from somewhere explicit. Tables 3 and 4 are meant to be extended by Parts 5 and 6
+(same metrics, same splits) rather than duplicated. Anything needed only for
 reproducibility (hyperparameters, grids, timings) belongs in the appendix, which does
 not count.
+
+Measured on 21 September 2026, after the changes for the TA feedback on Parts 2–3, with
+each table counted in the section that defines it:
+
+| Part | Pages now | Budget |
+| --- | --- | --- |
+| Title block + §1 | 0.26 | 0.35 |
+| 2 — §2 (Tables 1–2) and §3 (Table 3) | 1.24 (0.67 + 0.57) | 1.1 |
+| 3 — §4 (Table 4) | 0.70 | 0.55 |
+| Headings of the empty §5–§10 | 0.12 | — |
+| **Body** | **2.32** | |
+
+Parts 2 and 3 are 0.29 page over their combined share. The TA's rule of thumb is under
+one page per week, and Part 2 is at 1.24. The draft PDF, which is what the TA reads, is
+2.72 pages: the red TODO placeholders add 0.4 page. Which parts to cut is deliberately
+left until Part 4 is in.
 
 ## Built-in guards
 
