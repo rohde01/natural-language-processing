@@ -67,3 +67,12 @@ Addressed on the branch `ta-feedback-parts-2-3`.
    Part 2 is over the TA's rule of thumb of under one page per week. Parts 2 and 3
    together are 0.29 page over their share of the budget in `report/README.md`. Which
    parts to drop will be decided once Part 4 is in.
+
+   **Update, 21 September (Part 4 PR, branch `part4-language-models`): cuts made.**
+   Part 2 is down from 1.24 to 1.05 pages and Part 3 from 0.70 to 0.58, measured without
+   TODO markers. That made room for Part 4 (0.52), and the draft PDF is still 2.71
+   pages. Table 3 is now one column, Table 1 lost its overall rows, the rule's word
+   lists and the labeller's features moved to the appendix, and four side results were
+   dropped. The TODO placeholders are one line each. Details are in `report/README.md`,
+   "Page budget". Part 2 remains just over one page because the Data section frames the
+   whole report.

@@ -8,7 +8,54 @@
 % hypothesis about what the model captures. No cross-language perplexity claim unless
 % the normalisation makes the comparison valid. Method first, then results.
 %
+% Numbers come from results/part4-language-model-<lang>.json, written by
+% scripts/run_language_model.py (one run per member); the table is generated from them.
+% Page budget (report/README.md): 0.45 page for both experiments, table included.
+%
+% The Arabic run and paragraph were drafted by the agent on kvb125's machine for
+% Mathilde (zpn710). She re-runs the command on her own clone and rewrites the
+% interpretation as her own; the description requires each member to run and
+% interpret their experiment.
+%
 % The position of this section is provisional: if Part 5 uses the language-model score
 % as a feature, it may read better before Section~\ref{sec:answerability}.
 
-\todo{per-member experiment: model family, tokenisation, unknown-token strategy}
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables/language-models}
+\caption{Per-token perplexity on distinct validation questions ($n$): unigram (1) and
+Kneser--Ney (2--4; bold: chosen by cross-validation). OOV: unknown tokens. Uniform
+model: $|V|$.}
+\label{tab:lm}
+\end{table}
+
+Each of us trained an n-gram model on one language's training questions: Telugu
+(Carl-Emil) and Arabic (Mathilde). Tokens are those of Section~\ref{sec:data} without
+zero-width characters, plus a predicted \texttt{</s>}. Training singletons become
+\texttt{<unk>}, as do unseen tokens, so the model learns how often a new word appears.
+The threshold is fixed, since perplexity falls whenever more types become
+\texttt{<unk>}. Interpolated Kneser--Ney smoothing \citep{chen-goodman-1998-empirical}
+has its order chosen by 5-fold cross-validation on the training questions. We score
+each distinct validation question once and compare perplexities only within a language.
+
+\paragraph{Results.}
+In both languages the trigram cuts unigram perplexity by three quarters
+(Table~\ref{tab:lm}). \emph{Telugu (Carl-Emil).} The lowest perplexities (2.1--3.2) go
+to templates such as \te{పింక్ చిత్ర దర్శకుడు ఎవరు?} `who directed the film
+\emph{Pink}?', the highest (up to 106) to questions spelled out in known but rarely
+combined words. Hypothesis: the model captures the template (a name, a relation noun, a
+final interrogative), not the content. Known words carry 83\% of the surprisal, but a
+rare first word is cheap: 42\% of training questions start with a singleton, so
+\texttt{<unk>} is the likeliest first token ($p=0.48$). The 34 questions seen in
+training score 5.2 against 14.3. As they hold 77 of the 93 unanswerable rows,
+unanswerable rows score lower (AUC 0.27), except among unseen questions (0.56).
+
+\emph{Arabic (Mathilde).} Questions open with the interrogative (\texttt{<unk>} first:
+$p=0.003$), and the lowest perplexities go to an interrogative plus rare words, such as
+`what is pessimistic philosophy?' (2.7).
+Hypothesis: the model captures the spelling of the frame, not its meaning. Written as one
+word, `what is' costs several times more than as two (\ar{ماهي} 30.6 vs.\
+\ar{ما}\,+\,\ar{هي} 6.6; \ar{ماهو} 26.5 vs.\ 13.5), and the one question without \ar{؟}
+scores worst (376). Polar questions (\ar{هل}) score 18.2 against 15.3, so perplexity
+hardly separates unanswerable rows (AUC 0.55).
