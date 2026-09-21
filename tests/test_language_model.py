@@ -166,6 +166,7 @@ def test_table_has_a_row_per_language_and_an_unseen_row_only_when_needed() -> No
     table = language_model_table_latex(
         [_summary("ar", seen=0), _summary("te", seen=4)], generated_by="test"
     )
+    assert r"Lang. & $n$ & $|V|$ & OOV\,\% & 1 & 2 & 3 & 4 \\" in table
     rows = [line for line in table.splitlines() if line.endswith(r"\\")][2:]
     assert rows == [
         r"Arabic & 10 & 700 & 25.0 & 50.0 & 12.0 & \textbf{11.0} & 11.5 \\",
