@@ -4,12 +4,17 @@
 Writes
     report/tables/data-stats.tex           item 1, word-level lengths
     report/tables/data-stats-subwords.tex  item 1, XLM-R subword lengths
-    report/tables/question-tokens.tex      item 2, as an inline sentence fragment
+    report/tables/question-tokens.tex      item 2, token / gloss / count per language
     results/part2-data-report.json         everything, plus the environment snapshot
 
 Run from the repository root:
 
     uv run python scripts/data_report.py
+
+To change only how the tables look, re-render them from the existing JSON (no
+dataset download, and the recorded run stays as it is):
+
+    uv run python scripts/data_report.py --table-only
 """
 
 from __future__ import annotations
@@ -17,17 +22,20 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
+import pandas as pd
 from transformers import AutoTokenizer
 
 from nlpproj.data import DATASET_ID, LANGS, SPLITS, load_frames
 from nlpproj.data_report import (
+    LengthStats,
     fraction_over_length,
     overall_summary,
     split_language_stats,
     stats_table_latex,
     top_question_tokens,
-    top_tokens_inline_latex,
+    top_tokens_table_latex,
     verify_offsets,
 )
 from nlpproj.repro import environment_info
@@ -41,10 +49,47 @@ RESULTS = ROOT / "results"
 SUBWORD_MODEL = "xlm-roberta-base"
 
 
+def write_tables(stats: pd.DataFrame, top: dict[str, list[tuple[str, int]]]) -> None:
+    TABLES.mkdir(exist_ok=True)
+    (TABLES / "data-stats.tex").write_text(stats_table_latex(stats), encoding="utf-8")
+    (TABLES / "data-stats-subwords.tex").write_text(
+        stats_table_latex(stats, length_unit="subwords"), encoding="utf-8"
+    )
+    (TABLES / "question-tokens.tex").write_text(top_tokens_table_latex(top), encoding="utf-8")
+
+
+def tables_from_json(
+    summary: dict[str, Any],
+) -> tuple[pd.DataFrame, dict[str, list[tuple[str, int]]]]:
+    """Rebuild the inputs of :func:`write_tables` from ``part2-data-report.json``."""
+    rows = [
+        {
+            key: LengthStats(**value) if isinstance(value, dict) else value
+            for key, value in row.items()
+        }
+        for row in summary["by_split_and_language"]
+    ]
+    top = {
+        lang: [(token, count) for token, count in tokens]
+        for lang, tokens in summary["top_question_tokens"].items()
+    }
+    return pd.DataFrame(rows), top
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument(
+        "--table-only",
+        action="store_true",
+        help="re-render report/tables/ from the existing results JSON",
+    )
     args = parser.parse_args()
+    if args.table_only:
+        summary = json.loads((RESULTS / "part2-data-report.json").read_text("utf-8"))
+        write_tables(*tables_from_json(summary))
+        print(f"Wrote {TABLES.relative_to(ROOT)}/ from results/part2-data-report.json")
+        return
 
     frames = load_frames(SPLITS, LANGS)
     subword = AutoTokenizer.from_pretrained(SUBWORD_MODEL)
@@ -60,13 +105,8 @@ def main() -> None:
         split: fraction_over_length(frame, subword_tokenize, 509) for split, frame in frames.items()
     }
 
-    TABLES.mkdir(exist_ok=True)
+    write_tables(stats, top)
     RESULTS.mkdir(exist_ok=True)
-    (TABLES / "data-stats.tex").write_text(stats_table_latex(stats), encoding="utf-8")
-    (TABLES / "data-stats-subwords.tex").write_text(
-        stats_table_latex(stats, length_unit="subwords"), encoding="utf-8"
-    )
-    (TABLES / "question-tokens.tex").write_text(top_tokens_inline_latex(top), encoding="utf-8")
 
     def row_to_json(row: dict[str, object]) -> dict[str, object]:
         out: dict[str, object] = {}

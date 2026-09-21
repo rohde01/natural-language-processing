@@ -201,7 +201,8 @@ def top_question_tokens(
 # Written by hand after inspecting the counts; anything not listed renders as "?"
 # so that a change in the data cannot silently produce an unglossed table. Checked on
 # 2026-09-14 against standard dictionary meanings; this was not a check by a speaker of
-# any of the three languages. Keep them short: the report quotes them inline.
+# any of the three languages. Keep them short: the report sets the three languages
+# side by side in one column.
 GLOSSES: dict[str, dict[str, str]] = {
     "ar": {
         "ما": "what",
@@ -360,24 +361,41 @@ def stats_table_latex(stats: pd.DataFrame, *, length_unit: str = "words") -> str
 SCRIPT_MACROS = {"ar": r"\ar", "ko": r"\ko", "te": r"\te"}
 
 
-def top_tokens_inline_latex(top: dict[str, list[tuple[str, int]]]) -> str:
-    """Render item 2 as a sentence fragment for running text, one clause per language.
+def top_tokens_table_latex(top: dict[str, list[tuple[str, int]]]) -> str:
+    """Render item 2 as a booktabs table body (no ``table`` environment).
 
-    ``Arabic \\ar{في} `in' (593), ...; Korean ...``. The report inputs it inside a
-    paragraph, so the file has no blank line (which would end the paragraph) and ends
-    with a comment marker instead of a newline.
+    One block of three columns per language -- token, English gloss, count -- and one
+    row per rank, most frequent first. Glosses and counts are set a size smaller than
+    the tokens, which is what lets three languages fit side by side in one column of
+    the ACL template. A language with fewer tokens gets empty cells.
     """
-    clauses = []
-    for lang, tokens in top.items():
-        macro = SCRIPT_MACROS.get(lang)
-        items = ", ".join(
-            f"{macro}{{{token}}} `{gloss(lang, token)}' ({count})"
-            if macro
-            else f"{token} `{gloss(lang, token)}' ({count})"
-            for token, count in tokens
-        )
-        clauses.append(f"{_lang_label(lang)} {items}")
-    return GENERATED_HEADER + "; ".join(clauses) + "%\n"
+    langs = list(top)
+    k = max((len(tokens) for tokens in top.values()), default=0)
+    spec = "@{}" + r"@{\hskip 6pt}".join("llr" for _ in langs) + "@{}"
+    header = " & ".join(rf"\multicolumn{{3}}{{c}}{{{_lang_label(lang)}}}" for lang in langs)
+    lines = [
+        GENERATED_HEADER,
+        rf"\begin{{tabular}}{{{spec}}}",
+        r"\toprule",
+        header + r" \\",
+        r"\midrule",
+    ]
+    for rank in range(k):
+        cells: list[str] = []
+        for lang in langs:
+            if rank >= len(top[lang]):
+                cells += ["", "", ""]
+                continue
+            token, count = top[lang][rank]
+            macro = SCRIPT_MACROS.get(lang)
+            cells += [
+                f"{macro}{{{token}}}" if macro else token,
+                rf"{{\scriptsize\itshape {gloss(lang, token)}}}",
+                rf"{{\scriptsize {count}}}",
+            ]
+        lines.append(" & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(lines) + "\n"
 
 
 def overall_summary(stats: pd.DataFrame) -> dict[str, dict[str, object]]:
@@ -409,7 +427,7 @@ __all__ = [
     "split_language_stats",
     "stats_table_latex",
     "top_question_tokens",
-    "top_tokens_inline_latex",
+    "top_tokens_table_latex",
     "unanswerable_polar_no",
     "unanswerable_with_answer_text",
     "verify_offsets",

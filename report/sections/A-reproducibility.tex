@@ -15,8 +15,8 @@
 All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, with a
 pytest suite that runs in seconds without a GPU or network access. Scripts under
 \texttt{scripts/} regenerate every table from the Hugging Face dataset:
-\texttt{data\_report.py} (Table~\ref{tab:data} and the question tokens in
-Section~\ref{sec:data}), \texttt{run\_baselines.py} (Table~\ref{tab:baselines}) and
+\texttt{data\_report.py} (Tables~\ref{tab:data} and~\ref{tab:tokens}),
+\texttt{run\_baselines.py} (Table~\ref{tab:baselines}) and
 \texttt{run\_span\_labelling.py} (Table~\ref{tab:span}). Each writes a JSON file under
 \texttt{results/} with the numbers, the hardware, the Python and library versions, the
 git commit and the device. The environment is pinned with \texttt{uv}
