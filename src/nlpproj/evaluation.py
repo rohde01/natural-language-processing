@@ -61,14 +61,15 @@ def answerability_scores(y_true: Sequence[bool], y_pred: Sequence[bool]) -> dict
 
     A class that is never predicted gets precision 0 (and hence F1 0) rather than an
     error: the majority-class baseline never predicts "unanswerable", and its
-    macro-F1 must reflect that.
+    macro-F1 must reflect that. An empty set gives ``n`` 0 and NaN scores, so a
+    report keeps its row for a language that has no examples.
     """
     true = np.asarray(y_true, dtype=bool)
     pred = np.asarray(y_pred, dtype=bool)
     if true.shape != pred.shape:
         raise ValueError(f"shape mismatch: {true.shape} vs {pred.shape}")
     if true.size == 0:
-        return {"n": 0}
+        return {"n": 0, **dict.fromkeys(ANSWERABILITY_COLUMNS[2:], math.nan)}
     precision, recall, f1, _ = precision_recall_fscore_support(
         true, pred, labels=[True, False], zero_division=0
     )
@@ -146,12 +147,13 @@ def span_scores(gold: Sequence[Span | None], pred: Sequence[Span | None]) -> dic
 
     See the module docstring for how unanswerable examples enter each metric. A
     system that never outputs a span gets precision 0 rather than an error. EM on an
-    empty subset is NaN.
+    empty subset is NaN. No examples at all (a language missing from the challenge
+    set, say) gives counts of 0 and NaN scores, rather than a row of missing counts.
     """
     if len(gold) != len(pred):
         raise ValueError(f"length mismatch: {len(gold)} vs {len(pred)}")
     if not gold:
-        return {"n": 0}
+        return {"n": 0, "n_ans": 0, "n_unans": 0, **dict.fromkeys(SPAN_COLUMNS[4:], math.nan)}
     tp = fp = fn = 0
     exact_ans = exact_unans = n_ans = 0
     for g, p in zip(gold, pred, strict=True):
@@ -206,6 +208,7 @@ def aggregate_reports(reports: Sequence[pd.DataFrame]) -> tuple[pd.DataFrame, pd
     """Mean and sample standard deviation of several same-shaped reports (e.g. seeds).
 
     Rows are matched on ``lang``. With a single report the standard deviation is NaN.
+    A language without examples keeps its row, with counts of 0 and NaN scores.
     """
     if not reports:
         raise ValueError("no reports to aggregate")
@@ -216,7 +219,7 @@ def aggregate_reports(reports: Sequence[pd.DataFrame]) -> tuple[pd.DataFrame, pd
     sd = grouped.std(ddof=1, numeric_only=True).reindex(order).reset_index()
     # Example counts are the same in every report; keep them integers.
     for column in ("n", "n_ans", "n_unans"):
-        if column in mean and (grouped[column].nunique() <= 1).all():
+        if column in mean and mean[column].notna().all() and (grouped[column].nunique() <= 1).all():
             mean[column] = mean[column].round().astype(int)
     return mean[list(reports[0].columns)], sd[list(reports[0].columns)]
 
@@ -246,10 +249,15 @@ ANSWERABILITY_TABLE_METRICS = (
 )
 
 
-def _cell(value: float) -> str:
-    if value is None or (isinstance(value, float) and math.isnan(value)):
+def _cell(value: object) -> str:
+    """Two decimals, or ``--`` for a missing value (``None``, NaN or ``pd.NA``).
+
+    Takes the raw cell: a column that is missing for every language holds ``None``
+    rather than NaN, and ``float(None)`` would raise.
+    """
+    if value is None or pd.isna(value):
         return "--"
-    return f"{value:.2f}"
+    return f"{float(value):.2f}"
 
 
 def grouped_table_latex(
@@ -301,7 +309,7 @@ def grouped_table_latex(
         cells = [label, str(int(first.loc[lang, "n"]))]
         for _, report, metrics in groups:
             row = report.set_index("lang").loc[lang]
-            cells.extend(_cell(float(row[m])) for m in metrics)
+            cells.extend(_cell(row[m]) for m in metrics)
         if lang == "all":
             lines.append(r"\midrule")
         lines.append(" & ".join(cells) + r" \\")
@@ -338,7 +346,7 @@ def stacked_table_latex(
             label = (
                 r"\emph{all}" if row["lang"] == "all" else LANG_NAMES.get(row["lang"], row["lang"])
             )
-            cells = [label, str(int(row["n"])), *(_cell(float(row[m])) for m in metrics)]
+            cells = [label, str(int(row["n"])), *(_cell(row[m]) for m in metrics)]
             lines.append(" & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
