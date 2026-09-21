@@ -372,15 +372,21 @@ def _pct(x: float) -> str:
     return f"{100 * x:.1f}"
 
 
-def stats_table_latex(stats: pd.DataFrame, *, length_unit: str = "words") -> str:
+def stats_table_latex(
+    stats: pd.DataFrame, *, length_unit: str = "words", include_all: bool = True
+) -> str:
     """Render item 1 as a booktabs table body (no ``table`` environment).
 
     ``length_unit`` selects the ``q_words``/``c_words`` or ``q_subwords``/``c_subwords``
     columns; the caption text in the report says which one is shown. Missing values
     and duplicate pairs are not columns: in this data they are zero everywhere except
     ten Korean training duplicates, so the report states them in the text, and
-    ``results/part2-data-report.json`` has them per split and language.
+    ``results/part2-data-report.json`` has them per split and language. With
+    ``include_all=False`` the per-split ``all`` rows are left out: the description asks
+    only for overall counts and answerable shares, which the report gives in the text.
     """
+    if not include_all:
+        stats = stats[stats["lang"] != "all"].reset_index(drop=True)
     q_col, c_col = f"q_{length_unit}", f"c_{length_unit}"
     lines = [
         GENERATED_HEADER,
@@ -391,6 +397,8 @@ def stats_table_latex(stats: pd.DataFrame, *, length_unit: str = "words") -> str
     ]
     for i, row in stats.iterrows():
         first_in_split = i == 0 or stats.loc[i - 1, "split"] != row["split"]
+        if first_in_split and i != 0:
+            lines.append(r"\midrule")
         split_label = row["split"].replace("validation", "valid.") if first_in_split else ""
         lang = _lang_label(row["lang"])
         if row["lang"] == "all":
@@ -399,8 +407,6 @@ def stats_table_latex(stats: pd.DataFrame, *, length_unit: str = "words") -> str
             f"{split_label} & {lang} & {row['n']} & {_pct(row['frac_answerable'])} & "
             f"{row[q_col].fmt()} & {row[c_col].fmt()} \\\\"
         )
-        if row["lang"] == "all" and i != len(stats) - 1:
-            lines.append(r"\midrule")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"
 

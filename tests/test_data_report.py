@@ -152,6 +152,18 @@ def test_stats_table_can_render_subword_lengths() -> None:
     assert "6 [6--6]" in stats_table_latex(stats, length_unit="subwords")
 
 
+def test_stats_table_can_leave_out_the_overall_rows() -> None:
+    frames = {"train": _frame(ROWS), "validation": _frame(ROWS[:3], split="validation")}
+    stats = split_language_stats(frames)
+    full = stats_table_latex(stats)
+    short = stats_table_latex(stats, include_all=False)
+    assert full.count(r"\emph{all}") == 2 and r"\emph{all}" not in short
+    # One rule between the two splits in both, and the validation block is labelled.
+    for tex in (full, short):
+        assert tex.count(r"\midrule") == 2
+        assert "valid. & Arabic & 2 & " in tex
+
+
 def test_fraction_over_length() -> None:
     frame = _frame(ROWS)
     # Whitespace tokens: every question + context is well under 100 and over 5.

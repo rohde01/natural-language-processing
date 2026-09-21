@@ -13,10 +13,16 @@ Fits the majority class on the training split, applies the rule-based classifier
 Run from the repository root:
 
     uv run python scripts/run_baselines.py
+
+To change only how the table looks, re-render it from the existing JSON (no dataset
+download, and the recorded run stays as it is):
+
+    uv run python scripts/run_baselines.py --table-only
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -65,7 +71,29 @@ def rule_diagnostics(rule: RuleBasedAnswerability, frame: pd.DataFrame) -> list[
     return rows
 
 
+def write_table(validation_reports: dict[str, pd.DataFrame]) -> None:
+    TABLES.mkdir(exist_ok=True)
+    (TABLES / "answerability-baselines.tex").write_text(
+        answerability_table_latex(validation_reports, generated_by="scripts/run_baselines.py"),
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument(
+        "--table-only",
+        action="store_true",
+        help="re-render the table from results/part2-baselines.json",
+    )
+    if parser.parse_args().table_only:
+        summary = json.loads((RESULTS / "part2-baselines.json").read_text("utf-8"))
+        write_table(
+            {name: pd.DataFrame(summary["results"][name]["validation"]) for name in TABLE_MODELS}
+        )
+        print("Wrote report/tables/answerability-baselines.tex from results/part2-baselines.json")
+        return
+
     frames = load_frames(SPLITS, LANGS)
     train, validation = frames["train"], frames["validation"]
 
@@ -86,15 +114,10 @@ def main() -> None:
                 frame["answerable"].astype(bool).tolist(), predictions, frame["lang"].tolist()
             )
 
-    TABLES.mkdir(exist_ok=True)
     RESULTS.mkdir(exist_ok=True)
-    # The lexical-cue variant changes four Korean predictions and nothing else; the
-    # report gives that in the text, so the table keeps two column groups and fits.
-    validation_reports = {name: reports[name]["validation"] for name in TABLE_MODELS}
-    (TABLES / "answerability-baselines.tex").write_text(
-        answerability_table_latex(validation_reports, generated_by="scripts/run_baselines.py"),
-        encoding="utf-8",
-    )
+    # The lexical-cue variant changes four Korean predictions and nothing else, so the
+    # table shows the majority class and the polar rule only.
+    write_table({name: reports[name]["validation"] for name in TABLE_MODELS})
 
     diagnostics = {
         name: {
