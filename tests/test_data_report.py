@@ -11,6 +11,7 @@ from nlpproj.data_report import (
     gloss,
     missing_values,
     overall_summary,
+    questions_seen_in_training,
     split_language_stats,
     stats_table_latex,
     top_question_tokens,
@@ -151,8 +152,50 @@ def test_stats_table_can_render_subword_lengths() -> None:
     assert "6 [6--6]" in stats_table_latex(stats, length_unit="subwords")
 
 
+def test_stats_table_can_leave_out_the_overall_rows() -> None:
+    frames = {"train": _frame(ROWS), "validation": _frame(ROWS[:3], split="validation")}
+    stats = split_language_stats(frames)
+    full = stats_table_latex(stats)
+    short = stats_table_latex(stats, include_all=False)
+    assert full.count(r"\emph{all}") == 2 and r"\emph{all}" not in short
+    # One rule between the two splits in both, and the validation block is labelled.
+    for tex in (full, short):
+        assert tex.count(r"\midrule") == 2
+        assert "valid. & Arabic & 2 & " in tex
+
+
 def test_fraction_over_length() -> None:
     frame = _frame(ROWS)
     # Whitespace tokens: every question + context is well under 100 and over 5.
     assert fraction_over_length(frame, str.split, 100) == {"ar": 0, "ko": 0, "te": 0, "all": 0}
     assert fraction_over_length(frame, str.split, 5) == {"ar": 1, "ko": 1, "te": 1, "all": 1}
+
+
+def test_questions_seen_in_training_counts_reuse_with_other_contexts() -> None:
+    train = _frame(ROWS)
+    # The Telugu training question comes back in validation with another context and
+    # unanswerable; the Korean one comes back with its own context (a shared pair).
+    reused = {
+        **ROWS[3],
+        "context": "Lyon is a city in France.",
+        "answerable": False,
+        "answer_start": -1,
+    }
+    new = {**ROWS[0], "question": "ما هي عاصمة ألمانيا؟", "answerable": True}
+    validation = _frame([reused, reused, ROWS[2], new], split="validation")
+    rows = {
+        r["lang"]: r for r in questions_seen_in_training({"train": train, "validation": validation})
+    }
+    assert rows["te"]["validation_rows"] == 2
+    assert rows["te"]["validation_questions"] == 1
+    assert rows["te"]["reused_rows"] == 2
+    assert rows["te"]["reused_questions"] == 1
+    assert rows["te"]["reused_unanswerable_rows"] == 2
+    assert rows["te"]["train_rows_of_reused_questions"] == 2  # the duplicated training row
+    assert rows["te"]["train_unanswerable_rows_of_reused_questions"] == 0
+    assert rows["ar"]["reused_rows"] == 0
+    assert rows["ar"]["other_rows_frac_answerable"] == 1.0
+    assert rows["ko"]["pairs_in_both_splits"] == 1
+    assert rows["all"]["reused_rows"] == 3
+    assert rows["all"]["validation_unanswerable_rows"] == 2
+    assert rows["all"]["train_unanswerable_rows"] == 2

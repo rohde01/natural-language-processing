@@ -374,6 +374,64 @@
       "all": 0.01645021645021645
     }
   },
+  "validation_questions_seen_in_training": [
+    {
+      "lang": "ar",
+      "validation_rows": 415,
+      "validation_questions": 341,
+      "reused_rows": 0,
+      "reused_questions": 0,
+      "reused_unanswerable_rows": 0,
+      "validation_unanswerable_rows": 52,
+      "other_rows_frac_answerable": 0.8746987951807229,
+      "train_rows_of_reused_questions": 0,
+      "train_unanswerable_rows_of_reused_questions": 0,
+      "train_unanswerable_rows": 255,
+      "pairs_in_both_splits": 0
+    },
+    {
+      "lang": "ko",
+      "validation_rows": 356,
+      "validation_questions": 292,
+      "reused_rows": 12,
+      "reused_questions": 10,
+      "reused_unanswerable_rows": 1,
+      "validation_unanswerable_rows": 19,
+      "other_rows_frac_answerable": 0.9476744186046512,
+      "train_rows_of_reused_questions": 16,
+      "train_unanswerable_rows_of_reused_questions": 2,
+      "train_unanswerable_rows": 63,
+      "pairs_in_both_splits": 0
+    },
+    {
+      "lang": "te",
+      "validation_rows": 384,
+      "validation_questions": 257,
+      "reused_rows": 104,
+      "reused_questions": 34,
+      "reused_unanswerable_rows": 77,
+      "validation_unanswerable_rows": 93,
+      "other_rows_frac_answerable": 0.9428571428571428,
+      "train_rows_of_reused_questions": 50,
+      "train_unanswerable_rows_of_reused_questions": 45,
+      "train_unanswerable_rows": 45,
+      "pairs_in_both_splits": 0
+    },
+    {
+      "lang": "all",
+      "validation_rows": 1155,
+      "validation_questions": 890,
+      "reused_rows": 116,
+      "reused_questions": 44,
+      "reused_unanswerable_rows": 78,
+      "validation_unanswerable_rows": 164,
+      "other_rows_frac_answerable": 0.917228103946102,
+      "train_rows_of_reused_questions": 66,
+      "train_unanswerable_rows_of_reused_questions": 47,
+      "train_unanswerable_rows": 363,
+      "pairs_in_both_splits": 0
+    }
+  ],
   "offset_verification": {
     "train": {
       "checked": 5972,
@@ -385,10 +443,10 @@
     }
   },
   "environment": {
-    "timestamp_utc": "2026-09-14T09:27:14+00:00",
-    "git_commit": "8ec0779",
+    "timestamp_utc": "2026-09-21T08:43:09+00:00",
+    "git_commit": "5d92e79",
     "python": "3.12.13",
-    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "platform": "macOS-27.0-arm64-arm-64bit",
     "machine": "arm64",
     "chip": "Apple M1 Pro",
     "device": "mps",

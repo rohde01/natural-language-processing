@@ -16,22 +16,35 @@ All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, wit
 pytest suite that runs in seconds without a GPU or network access. Scripts under
 \texttt{scripts/} regenerate every table from the Hugging Face dataset:
 \texttt{data\_report.py} (Tables~\ref{tab:data} and~\ref{tab:tokens}),
-\texttt{run\_baselines.py} (Table~\ref{tab:baselines}) and
-\texttt{run\_span\_labelling.py} (Table~\ref{tab:span}). Each writes a JSON file under
-\texttt{results/} with the numbers, the hardware, the Python and library versions, the
-git commit and the device. The environment is pinned with \texttt{uv}
-(\texttt{pyproject.toml}, \texttt{uv.lock}).
+\texttt{run\_baselines.py} (Table~\ref{tab:baselines}), \texttt{run\_span\_labelling.py}
+(Table~\ref{tab:span}) and \texttt{run\_language\_model.py} (Table~\ref{tab:lm}, one run
+per language). Each writes a JSON file under \texttt{results/} with the numbers, the
+hardware, the Python and library versions, the git commit and the device. The
+environment is pinned with \texttt{uv} (\texttt{pyproject.toml}, \texttt{uv.lock}). All
+code was written for this project. The span labeller and its BIO repair follow the token
+classifier of the course's Lab~2, and the language models' unknown-word threshold
+follows the Week~38 lecture on n-gram models.
 
 \paragraph{Environment.}
-All Part~2 and Part~3 results come from one machine: an Apple M1 Pro CPU (macOS~26.6,
-arm64), with no GPU used. Software: Python~3.12.13, PyTorch~2.14.0, transformers~5.16.1,
-datasets~4.8.5, scikit-learn~1.9.0, pandas~3.0.5 and NumPy~2.5.3. The dataset splits
-are used as released, without sampling. The Part~2 baselines and both span baselines
-are deterministic. The XLM-R subword lengths in Section~\ref{sec:data} use the
-\texttt{xlm-roberta-base} tokeniser.
+All Part~2--4 results come from one machine: an Apple M1 Pro CPU (arm64; macOS~26.6 for
+Parts~2 and~3, 27.0 for Part~4 and the re-run data report), with no GPU used. Software:
+Python~3.12.13, PyTorch~2.14.0, transformers~5.16.1, datasets~4.8.5,
+scikit-learn~1.9.0, pandas~3.0.5 and NumPy~2.5.3. The dataset splits are used as
+released, without sampling. The Part~2 baselines, both span baselines and the language
+models are deterministic.
+
+\paragraph{Rule.}
+Arabic polar questions contain the particle \ar{هل}. Korean ones have a verb-final
+interrogative ending (\ko{-는가}, \ko{-나요}, \ko{-ㄹ까}, \ldots) and none of 20
+interrogative words. Telugu ones have the polar suffix \te{-ా} and no e-series
+interrogative (\te{ఎవరు}, \ldots). The full lists are in \texttt{nlpproj.baselines}.
 
 \paragraph{Span labeller.}
-The classifier is scikit-learn's \texttt{SGDClassifier}: log-loss with an L2 penalty,
+Each context token's features are the token, its shape and class (year, number,
+capitalised, \ldots), its neighbours, its position and its sentence. The question's
+language and tokens are each conjoined with the token's class, position, sentence,
+neighbouring classes and preceding word. The classifier is scikit-learn's
+\texttt{SGDClassifier}: log-loss with an L2 penalty,
 15 epochs without early stopping, the default learning-rate schedule, and no class
 weights. Feature strings are hashed into $2^{24}$ dimensions, and decoding is exact. Every
 fit uses all 6{,}335 training examples (752{,}772 tokens) with seeds 0, 1 and 2. The
@@ -39,12 +52,32 @@ selection grid, chosen by mean validation EM over the three seeds, varied two
 settings. Question features came without or with the question\,$\times$\,previous-word
 conjunctions, and $\alpha$ took the values $10^{-6}$ and $10^{-5}$. The run selected
 the conjunctions with $\alpha=10^{-6}$: mean EM 0.228, against 0.227 without them, and
-0.207 and 0.199 at $\alpha=10^{-5}$. The choice between the two templates at
+0.207 and 0.199 at $\alpha=10^{-5}$. Across the three seeds, the standard deviations in
+Table~\ref{tab:span} are at most 0.02 for EM, 0.04 for F1 and EM$_\text{a}$, and 0.06
+for EM$_\text{u}$. The choice between the two templates at
 $\alpha=10^{-6}$ is within the variation across seeds (s.d.\ of EM 0.011). One fit takes
 about 22\,s on the CPU above (11\,s for the context-only model), and hashing the training
 features about 12\,s. The whole script runs in about 5 minutes. Per-seed results,
 standard deviations, the full grid and the diagnostics cited in
 Section~\ref{sec:span} are in \texttt{results/part3-span-labelling.json}.
+
+\paragraph{Language models.}
+The deleted zero-width characters are Unicode format characters (category Cf), mostly
+zero-width non-joiners inside Telugu words, which the tokeniser of
+Section~\ref{sec:data} would treat as punctuation. Our Kneser--Ney implementation
+(\texttt{nlpproj.language\_model}) is tested against probabilities worked out by hand.
+Each order $k$ has one discount $D_k = n_1/(n_1 + 2n_2)$, from the numbers of order-$k$
+n-grams seen once and twice; n-grams starting with \texttt{<s>} keep their raw counts at
+lower orders. Models are trained on the distinct training questions: 1{,}339 in Telugu
+(9{,}043 tokens, $|V| = 794$) and 2{,}558 in Arabic (18{,}917 tokens, $|V| = 1{,}720$).
+The five cross-validation folds shuffle them once with seed~0. Mean held-out perplexity
+for orders 1--4 is 54.9, 11.7, 10.8 and 11.0 in Telugu, and 57.7, 14.0, 13.2 and 13.3 in
+Arabic. The lowest order within 1\% of the best is chosen, the trigram in both. Fitting
+a model takes under 0.05\,s, and a whole run under 7\,s. Per-question scores and the
+diagnostics cited in Section~\ref{sec:lm} are in one JSON file per language under
+\texttt{results/}. The AUC in Section~\ref{sec:lm} is the ROC AUC of a question's
+perplexity as a score for an unanswerable row: below 0.5 when unanswerable rows score
+lower.
 
 \todo{Table: per model -- hardware, library versions, seeds, training time, number
 of training examples}

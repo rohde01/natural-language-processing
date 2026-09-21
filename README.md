@@ -112,6 +112,19 @@ needs no GPU:
 uv run python scripts/run_span_labelling.py
 ```
 
+Part 4: one n-gram language-model experiment per member, on that member's language.
+It trains on the training questions only, chooses the Kneser-Ney order by
+cross-validation, and writes `results/part4-language-model-<lang>.json` and the table
+row for that language. It takes seconds and needs no GPU:
+
+```bash
+uv run python scripts/run_language_model.py --lang te --member kvb125
+```
+
+```bash
+uv run python scripts/run_language_model.py --lang ar --member zpn710
+```
+
 Rebuild the report (XeLaTeX via tectonic; see `report/README.md` for the fonts) and commit the PDF (`report/main.pdf` is tracked and must stay
 current):
 

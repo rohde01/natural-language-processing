@@ -10,7 +10,7 @@ in weeks 36–41 — submit the report with whatever parts exist so far.
 | --- | --- |
 | `main.tex` | Preamble, title block, includes. Rarely edited. |
 | `sections/*.tex` | One file per section. **This is where you write.** |
-| `tables/*.tex` | **Generated** by `scripts/data_report.py`, `scripts/run_baselines.py` and `scripts/run_span_labelling.py`; never edited by hand |
+| `tables/*.tex` | **Generated** by `scripts/data_report.py`, `scripts/run_baselines.py`, `scripts/run_span_labelling.py` and `scripts/run_language_model.py`; never edited by hand |
 | `fonts/` | Vendored Noto fonts for the three scripts (see below) |
 | `custom.bib` | Bibliography |
 | `acl.sty`, `acl_natbib.bst` | Vendored ACL style files — see `STYLE-FILES.md`, do not edit |
@@ -73,26 +73,46 @@ squeeze for October.
 | **Total** | | **5.0** |
 
 The shares are targets, not quotas: move space where the analysis is, but take it
-from somewhere explicit. Tables 3 and 4 are meant to be extended by Parts 5 and 6
+from somewhere explicit. Measure in a `\draftfalse` build, by eye or with `zref-savepos`
+markers before each section. A column stretched to the page bottom (`\flushbottom`)
+makes the section that ends it look longer than it is. Tables 3 and 4 are meant to be
+extended by Parts 5 and 6
 (same metrics, same splits) rather than duplicated. Anything needed only for
 reproducibility (hyperparameters, grids, timings) belongs in the appendix, which does
 not count.
 
-Measured on 21 September 2026, after the changes for the TA feedback on Parts 2–3, with
-each table counted in the section that defines it:
+Measured on 21 September 2026 with Part 4 in. Each table is counted in the section
+that defines it, with `\draftfalse` and `\raggedbottom`, so neither TODO markers nor a
+stretched column inflate a section:
 
-| Part | Pages now | Budget |
-| --- | --- | --- |
-| Title block + §1 | 0.26 | 0.35 |
-| 2 — §2 (Tables 1–2) and §3 (Table 3) | 1.24 (0.67 + 0.57) | 1.1 |
-| 3 — §4 (Table 4) | 0.70 | 0.55 |
-| Headings of the empty §5–§10 | 0.12 | — |
-| **Body** | **2.32** | |
+| Part | Before Part 4 | Now | Budget |
+| --- | --- | --- | --- |
+| Title block + §1 | 0.26 | 0.26 | 0.35 |
+| 2 — §2 (Tables 1–2) and §3 (Table 3) | 1.24 (0.67 + 0.57) | 1.05 (0.66 + 0.39) | 1.1 |
+| 3 — §4 (Table 4) | 0.70 | 0.58 | 0.55 |
+| 4 — §5 (Table 5) | — | 0.52 | 0.45 |
+| Headings of the empty §6–§10, and slack | 0.12 | 0.2 | — |
+| **Body** | **2.32** | **2.60** | |
 
-Parts 2 and 3 are 0.29 page over their combined share. The TA's rule of thumb is under
-one page per week, and Part 2 is at 1.24. The draft PDF, which is what the TA reads, is
-2.72 pages: the red TODO placeholders add 0.4 page. Which parts to cut is deliberately
-left until Part 4 is in.
+Together, the written parts take 2.40 pages against a budget of 2.45. Part 4 went over
+its share, as did Part 3 by less. The introduction's unused share covers both. To make
+room for Part 4, the Part 4 PR cut about 0.4 page from Parts 2–3:
+
+- Table 3 went from a two-column `table*` to one column with a block of rows per model.
+  Part 5 extends it the same way.
+- Table 1 lost its per-split "all" rows. The overall counts are in the text.
+- Implementation detail moved to the appendix: the rule's word lists and the
+  labeller's features.
+- Side results the description does not ask for were dropped: the rule's lexical-cue
+  variant, the overlap span baseline, the invalid-BIO rate and the alternative-question
+  false positives. Their numbers stay in `results/`.
+- The TODO placeholders are one line each, so the draft the TA reads shows the real
+  length.
+
+Part 2 is still slightly over the TA's rule of thumb of under one page per week. It
+includes the Data section, which frames the whole report and now carries the Telugu
+finding that Parts 4–6 rely on. The draft PDF with TODO markers is 2.71 pages, against
+2.72 before Part 4.
 
 ## Built-in guards
 
