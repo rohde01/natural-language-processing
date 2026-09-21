@@ -41,3 +41,29 @@ Line breaks are ours; the wording and spelling are the TA's.
    inline list.
 3. **Length.** Five pages including tables, and the report is already at almost three.
    Each week should take less than one page, so start considering which parts to drop.
+
+## Response
+
+Addressed on the branch `ta-feedback-parts-2-3`.
+
+1. **Structure: done.** Sections 3–6 are organised by task: answerability, span
+   labelling, language modelling, integrated QA. Each section gives its method and then
+   its validation results under a run-in **Results.** heading. Part 5 goes into the
+   answerability section and extends its table, so its results will also sit next to
+   its method. Each table is at the top of its section's source file, so it floats next
+   to its results. See "Structure" in `report/README.md`.
+2. **Question tokens: done.** Table 2 gives the five most frequent training question
+   tokens per language, with English gloss and count. The three languages sit side by
+   side in one column. It replaces the inline list, and the body did not get longer.
+3. **Length: measured; the decision is deferred.** A draft build of the report as it
+   stood before these changes is 2.75 pages, the TA's "almost 3". About 0.45 page of
+   that is red TODO placeholders for later parts. Without them, the body is now 2.32
+   pages:
+   - title block and introduction: 0.26
+   - Part 2: 1.24 (data 0.67, answerability baselines 0.57)
+   - Part 3: 0.70
+   - headings of the sections still to be written: 0.12
+
+   Part 2 is over the TA's rule of thumb of under one page per week. Parts 2 and 3
+   together are 0.29 page over their share of the budget in `report/README.md`. Which
+   parts to drop will be decided once Part 4 is in.
