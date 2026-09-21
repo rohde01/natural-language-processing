@@ -11,6 +11,7 @@ from nlpproj.data_report import (
     gloss,
     missing_values,
     overall_summary,
+    questions_seen_in_training,
     split_language_stats,
     stats_table_latex,
     top_question_tokens,
@@ -156,3 +157,33 @@ def test_fraction_over_length() -> None:
     # Whitespace tokens: every question + context is well under 100 and over 5.
     assert fraction_over_length(frame, str.split, 100) == {"ar": 0, "ko": 0, "te": 0, "all": 0}
     assert fraction_over_length(frame, str.split, 5) == {"ar": 1, "ko": 1, "te": 1, "all": 1}
+
+
+def test_questions_seen_in_training_counts_reuse_with_other_contexts() -> None:
+    train = _frame(ROWS)
+    # The Telugu training question comes back in validation with another context and
+    # unanswerable; the Korean one comes back with its own context (a shared pair).
+    reused = {
+        **ROWS[3],
+        "context": "Lyon is a city in France.",
+        "answerable": False,
+        "answer_start": -1,
+    }
+    new = {**ROWS[0], "question": "ما هي عاصمة ألمانيا؟", "answerable": True}
+    validation = _frame([reused, reused, ROWS[2], new], split="validation")
+    rows = {
+        r["lang"]: r for r in questions_seen_in_training({"train": train, "validation": validation})
+    }
+    assert rows["te"]["validation_rows"] == 2
+    assert rows["te"]["validation_questions"] == 1
+    assert rows["te"]["reused_rows"] == 2
+    assert rows["te"]["reused_questions"] == 1
+    assert rows["te"]["reused_unanswerable_rows"] == 2
+    assert rows["te"]["train_rows_of_reused_questions"] == 2  # the duplicated training row
+    assert rows["te"]["train_unanswerable_rows_of_reused_questions"] == 0
+    assert rows["ar"]["reused_rows"] == 0
+    assert rows["ar"]["other_rows_frac_answerable"] == 1.0
+    assert rows["ko"]["pairs_in_both_splits"] == 1
+    assert rows["all"]["reused_rows"] == 3
+    assert rows["all"]["validation_unanswerable_rows"] == 2
+    assert rows["all"]["train_unanswerable_rows"] == 2

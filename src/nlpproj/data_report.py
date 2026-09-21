@@ -166,6 +166,55 @@ def fraction_over_length(
     return out
 
 
+def questions_seen_in_training(
+    frames: dict[str, pd.DataFrame], *, langs: Sequence[str] = LANGS
+) -> list[dict[str, object]]:
+    """Validation rows whose question occurs verbatim in the training split, per language.
+
+    No question--context pair occurs in both splits, but questions do, each paired with
+    other contexts. For Telugu this is where unanswerability comes from, which a model
+    that reads only the question can exploit by memorising question strings. Reported per
+    language, plus ``all``:
+
+    * validation rows and distinct questions, and how many of each reuse a training
+      question; how many of the reused rows are unanswerable, out of all unanswerable
+      validation rows; the answerable share of the other rows;
+    * the reused questions' training rows, and how many of them are unanswerable, out of
+      all unanswerable training rows;
+    * question--context pairs found in both splits (expected: none).
+    """
+    train, validation = frames["train"], frames["validation"]
+    pairs = set(zip(train["question"], train["context"], strict=True))
+    rows: list[dict[str, object]] = []
+    for lang in (*langs, "all"):
+        t = train if lang == "all" else train[train["lang"] == lang]
+        v = validation if lang == "all" else validation[validation["lang"] == lang]
+        reused = v["question"].isin(set(t["question"]))
+        v_unans = ~v["answerable"].astype(bool)
+        t_reused = t["question"].isin(set(v.loc[reused, "question"]))
+        t_unans = ~t["answerable"].astype(bool)
+        other = v.loc[~reused, "answerable"].astype(bool)
+        rows.append(
+            {
+                "lang": lang,
+                "validation_rows": len(v),
+                "validation_questions": int(v["question"].nunique()),
+                "reused_rows": int(reused.sum()),
+                "reused_questions": int(v.loc[reused, "question"].nunique()),
+                "reused_unanswerable_rows": int((reused & v_unans).sum()),
+                "validation_unanswerable_rows": int(v_unans.sum()),
+                "other_rows_frac_answerable": float(other.mean()) if len(other) else float("nan"),
+                "train_rows_of_reused_questions": int(t_reused.sum()),
+                "train_unanswerable_rows_of_reused_questions": int((t_reused & t_unans).sum()),
+                "train_unanswerable_rows": int(t_unans.sum()),
+                "pairs_in_both_splits": sum(
+                    pair in pairs for pair in zip(v["question"], v["context"], strict=True)
+                ),
+            }
+        )
+    return rows
+
+
 # --------------------------------------------------------------------------------------
 # Item 2: most common question tokens per language
 # --------------------------------------------------------------------------------------
@@ -424,6 +473,7 @@ __all__ = [
     "gloss",
     "missing_values",
     "overall_summary",
+    "questions_seen_in_training",
     "split_language_stats",
     "stats_table_latex",
     "top_question_tokens",

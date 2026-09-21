@@ -5,7 +5,8 @@ Writes
     report/tables/data-stats.tex           item 1, word-level lengths
     report/tables/data-stats-subwords.tex  item 1, XLM-R subword lengths
     report/tables/question-tokens.tex      item 2, token / gloss / count per language
-    results/part2-data-report.json         everything, plus the environment snapshot
+    results/part2-data-report.json         everything, plus validation questions seen
+                                           verbatim in training, and the environment
 
 Run from the repository root:
 
@@ -32,6 +33,7 @@ from nlpproj.data_report import (
     LengthStats,
     fraction_over_length,
     overall_summary,
+    questions_seen_in_training,
     split_language_stats,
     stats_table_latex,
     top_question_tokens,
@@ -100,6 +102,7 @@ def main() -> None:
     stats = split_language_stats(frames, subword_tokenizer=subword_tokenize)
     top = top_question_tokens(frames["train"], k=args.top_k)
     offsets = {split: verify_offsets(frame) for split, frame in frames.items()}
+    reuse = questions_seen_in_training(frames)
     # 512 minus room for special tokens; the exact budget depends on the Part 6 setup.
     over_limit = {
         split: fraction_over_length(frame, subword_tokenize, 509) for split, frame in frames.items()
@@ -127,6 +130,7 @@ def main() -> None:
         "by_split_and_language": [row_to_json(r) for r in stats.to_dict("records")],
         "top_question_tokens": {lang: [list(t) for t in toks] for lang, toks in top.items()},
         "fraction_over_509_subwords": over_limit,
+        "validation_questions_seen_in_training": reuse,
         "offset_verification": {
             split: {"checked": check.checked, "failures": list(check.failures)}
             for split, check in offsets.items()
@@ -146,6 +150,8 @@ def main() -> None:
         print(f"{split}: {check.checked} answerable offsets checked, {check.n_failures} failures")
     for split, fractions in over_limit.items():
         print(f"{split}: share of question+context over 509 subwords: {fractions}")
+    print()
+    print(pd.DataFrame(reuse).to_string(index=False))
     print(f"\nWrote {TABLES.relative_to(ROOT)}/ and {RESULTS.relative_to(ROOT)}/")
 
 
