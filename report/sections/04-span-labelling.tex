@@ -1,0 +1,62 @@
+\section{Span Labelling}
+\label{sec:span}
+
+% Part 3 (Week 37): character offsets -> BIO labels over context tokens, with automatic
+% checks; one question-conditioned sequence labeller, where the question representation
+% influences the label of every context token; a simple span baseline. Method first,
+% then validation results.
+%
+% Protocol: token-level answer-token F1 (B and I positive, O negative) and exact span
+% match, overall and per language with n. State how unanswerable examples enter each
+% metric. Part 6 compares its span predictions with the labeller in Table~\ref{tab:span}.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/span-labelling}
+\caption{Span labelling on validation with EM also on the
+answerable (a) and unanswerable (u) subsets. Learned models: mean of 3 seeds (s.d.\ of EM
+$\le$ 0.02).}
+\label{tab:span}
+\end{table}
+
+Context tokens that overlap the answer are labelled B (the first) and I (the rest), and
+all others O. Unanswerable examples are all O, whatever answer text they keep and no
+subword pieces are involved. Answer boundaries inside a token (76 in training, 5 in
+validation, mostly truncated annotations such as \emph{Narme}) widen the span to whole
+tokens. Tests cover an answer at character~0, multi-token answers, adjacent and internal
+punctuation, unanswerable examples and widening. Every aligned answer maps back exactly.
+
+The \emph{labeller} is a log-linear classifier trained with SGD on log-loss. It scores
+O, B and I for each context token from the token, its shape and class (year, number,
+capitalised, \ldots), its neighbours, its position and its sentence. The question's
+language and tokens are each conjoined with every context token's class, position,
+sentence, neighbouring classes and preceding word, so the question changes the score of
+every token. Exact decoding returns the most probable valid BIO sequence with at most
+one span. The output is empty unless some span outscores the all-O sequence. The feature
+template and the L2 strength are chosen on validation, and results are means over three
+seeds (Appendix~\ref{sec:reproducibility}). The baselines are the \emph{empty output} and
+the labeller without question features (\emph{context only}). An overlap baseline over question anchors outputs a span for only
+41 validation questions, none exactly right. Token F1 pools answer tokens over all
+contexts, so unanswerable examples can only add false positives. Exact match (EM)
+requires the predicted span to equal the gold span, which for an unanswerable example is
+empty.
+
+\paragraph{Results.}
+The EM of the empty output equals the share of unanswerable questions
+(Table~\ref{tab:span}). Without question features the labeller abstains on 97\% of
+questions, and when forced to answer, its best span is exact for only 12\% of answerable
+questions. With the question, token F1 rises to 0.15 (P 0.55, R 0.09), EM to 0.23 and
+forced EM to 0.22. Its strongest conjunctions pair \ar{متى}, \ko{언제} and \te{ఎప్పుడు}
+(`when') with years, and \ar{كم}, \ko{몇} and \te{ఎన్ని} (`how many') with numbers.
+
+The question supplies the answer type: forced spans of the wrong class fall from
+48\% to 18\%. It does not identify the candidate. Of the forced spans, 38\% pick a wrong
+candidate of the right class and 22\% miss the boundaries, and exact matches concentrate
+on years (45\%) and on first-sentence answers.
+
+The labeller memorises its training answers (EM 0.98), and it abstains out of
+uncertainty rather than evidence. Its empty outputs, for 73\% of validation questions,
+inflate EM$_\text{u}$ and Telugu's EM. As answerability decisions they score a macro-F1
+of only 0.37, below the majority class. Decoding each token independently would give
+invalid BIO for 17\% of contexts.

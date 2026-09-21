@@ -1,0 +1,60 @@
+\section{Answerability}
+\label{sec:answerability}
+
+% Sections 3-6 are organised by task, not by teaching week, and each method is followed
+% directly by its validation results (TA feedback on the Parts 2+3 checkpoint,
+% docs/feedback/parts-2-3.md). Page budgets per part are in report/README.md.
+%
+% Part 2 (Week 36): the majority-class baseline, and a deterministic rule-based
+% classifier that uses only the question and context (no labelled validation examples,
+% no trained model). Discuss what the rule can and cannot exploit cross-lingually.
+%
+% Part 5 (Week 39) extends this section: an interpretable learned classifier and a
+% recurrent one, both receiving question and context. Motivate the representations and
+% how question and context interact, add both models to Table~\ref{tab:baselines} (same
+% splits, same code) and compare them with the baselines. If the Part 4 language-model
+% score is used, explain why it should be informative. Error analysis: at least ten
+% validation errors, false positives and false negatives from all three languages,
+% grouped into categories with counts and representative examples.
+%
+% Protocol: macro-F1 plus P/R/F1 of both classes, overall and per language with n.
+% Accuracy alone is insufficient because the classes are imbalanced.
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\input{tables/answerability-baselines}
+\caption{Answerability baselines on validation: macro-F1, and P, R and F1 of the
+answerable (a) and unanswerable (u) classes.}
+\label{tab:baselines}
+\end{table*}
+
+The \emph{majority class} predicts \emph{answerable}, the most frequent training label in
+every language. The \emph{rule} uses only the question and the context, has no learned
+parameters, and was designed on training data. A polar (yes/no) question has no
+extractable answer, so the rule predicts polar questions unanswerable and all others
+answerable. Arabic polar questions contain the particle \ar{هل}. Korean ones have a
+verb-final interrogative ending (\ko{-는가}, \ko{-나요}, \ko{-ㄹ까}, \ldots) and none of
+20 interrogative words. Telugu ones have the polar suffix \te{-ా} and no e-series
+interrogative (\te{ఎవరు}, \ldots). The rule cannot exploit lexical overlap. Without
+translation, question and passage share only script-invariant anchors, and fewer than
+2\% of training questions contain a Latin-script word. A variant also predicts
+unanswerable when no Latin question word occurs in the context, or when a \emph{when} or
+\emph{how many} question meets a context without numbers.
+
+\paragraph{Results.}
+The majority class is 86\% accurate but has a macro-F1 of only 0.46
+(Table~\ref{tab:baselines}). The polar rule reaches 0.75 (0.96 Arabic, 0.91 Korean) and
+misses two unanswerable questions per language. Two of its eleven false positives are
+alternative questions (\ar{أم}, \ko{아니면} `or'). We left them unpatched to avoid tuning
+on validation. The rule never fires for Telugu, where only the passage reveals
+unanswerability. The anchor variant changes four Korean predictions, three of them
+wrongly. Arabic and Korean answerability is therefore mostly a matter of question form, and
+Telugu and the challenge set test real abstention.
+
+\todo{learned answerability (Part 5): an interpretable and a recurrent classifier in
+Table~\ref{tab:baselines}; motivate the representations and how question and context
+information interact}
+
+\todo{error analysis: categories with counts and representative examples, all three
+languages}

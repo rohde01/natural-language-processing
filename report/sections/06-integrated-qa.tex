@@ -1,0 +1,25 @@
+\section{Integrated Question Answering}
+\label{sec:qa}
+
+% Part 6 (Weeks 40-41). One fine-tuned multilingual Transformer, trained jointly on
+% Arabic, Korean and Telugu, predicting an English answer span or no answer. Define the
+% no-answer score (e.g. null/CLS-span score minus the best non-empty-span score), choose
+% the threshold on validation data only, and state which side of it means no answer.
+%
+% Protocol: SQuAD-v2 exact match and token F1, plus answerability macro-F1 at the chosen
+% threshold, overall and per language with n. Compare the span predictions with the
+% labeller (Table~\ref{tab:span}) and the abstention decisions with the Part 5
+% classifiers (Table~\ref{tab:baselines}): same splits, same evaluation code.
+%
+% Error analysis: at least ten more validation errors from all three languages, with a
+% linguistically or task-motivated taxonomy -- explicitly NOT just short/medium/long
+% input or low/medium/high confidence.
+
+\todo{multilingual Transformer, how it scores no-answer, and how the threshold was
+chosen on validation data only}
+
+\todo{results under the shared protocol, compared with the labeller and the
+answerability classifiers in the same tables}
+
+\todo{error taxonomy, category counts, representative examples across all three
+languages}
