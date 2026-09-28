@@ -98,8 +98,11 @@ Addressed on the branch `ta-feedback-parts-2-4`.
    so, and Table 5 puts both languages in the same columns. §5 now opens by saying so,
    and by saying that no perplexities are compared across languages.
 
-   **Open:** if the TA meant that both members must work on the same language, that
-   conflicts with the description. We have not asked the TA yet.
+   **Decided (28 September 2026):** we take the most plausible reading, the
+   description's within-language rule, and keep the design. Requiring both members to
+   work on one language would contradict "use different languages within a group
+   whenever possible". We have not asked the TA. If a later checkpoint repeats the
+   point, we will ask on Absalon.
 4. **Table 5: done.** The caption now says that bold marks the order chosen by
    cross-validation on the training questions. That is not always the lowest validation
    perplexity: Telugu's 4-gram scores 12.3 against the trigram's 12.5. The caption also
@@ -124,4 +127,5 @@ pages of body.
 The Arabic paragraph in §5 is Mathilde's experiment. Its wording changed and three
 supporting numbers were dropped: the second spelling pair (26.5 against 13.5), polar
 questions' 18.2 against 15.3, and the 2.7 of the low-perplexity example. None of its
-findings changed. It needs her review before merge.
+findings changed. It needed her review before merge. PR #7 was merged first, and
+Mathilde reviewed and approved the paragraph on 28 September 2026.
