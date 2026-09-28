@@ -52,14 +52,8 @@ def test_error_table_counts_categories_per_kind_and_language() -> None:
         }
     )
     notes = pd.DataFrame({"row": [0, 1, 2, 8, 9], "category": ["A", "B", "A", "C", "C"]})
-    counts = {
-        "ar": {FALSE_ANSWER: 0, FALSE_ABSTENTION: 0},
-        "ko": {FALSE_ANSWER: 8, FALSE_ABSTENTION: 0},
-        "te": {FALSE_ANSWER: 0, FALSE_ABSTENTION: 3},
-    }
-    tex = error_table_latex(sample, notes, counts)
-    assert r"\multicolumn{5}{l}{\emph{false answer}} \\" in tex
-    assert "A & -- & 2 & -- & 2 \\\\" in tex
-    assert "C & -- & -- & 2 & 2 \\\\" in tex
-    assert tex.index("A & ") < tex.index("B & ")  # more frequent first
-    assert r"\emph{inspected/errors} & 0/0 & 3/8 & 2/3 & 5/11 \\" in tex
+    tex = error_table_latex(sample, notes)
+    assert r"\emph{answered} & A & -- & 2 & -- & 2 \\" in tex  # more frequent first
+    assert " & B & -- & 1 & -- & 1 \\\\" in tex
+    assert r"\emph{abstained} & C & -- & -- & 2 & 2 \\" in tex
+    assert tex.index("& A &") < tex.index("& B &")
