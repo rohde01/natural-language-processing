@@ -114,6 +114,25 @@ includes the Data section, which frames the whole report and now carries the Tel
 finding that Parts 4–6 rely on. The draft PDF with TODO markers is 2.71 pages, against
 2.72 before Part 4.
 
+**Update, 28 September 2026 (TA feedback on Parts 2–4,
+[`../docs/feedback/parts-2-4.md`](../docs/feedback/parts-2-4.md)).** The Results
+paragraphs of §3–§5 now lead with the finding and explain it, instead of listing numbers.
+Measured the same way:
+
+| Part | 21 Sep | 28 Sep | Budget |
+| --- | --- | --- | --- |
+| Title block + §1 | 0.26 | 0.26 | 0.35 |
+| 2 — §2 and §3 | 1.05 | 1.06 (0.66 + 0.40) | 1.1 |
+| 3 — §4 | 0.58 | 0.60 | 0.55 |
+| 4 — §5 | 0.52 | 0.57 | 0.45 |
+| **Title, §1, Parts 2–4** | **2.40** | **2.48** | **2.45** |
+
+Title, §1 and Parts 2–4 are now 0.03 page over their combined budget. Most of the
+growth is in §5: the Table 5 caption now explains the bold and the "unseen" row, and the
+method states the within-language comparison. Both answer TA questions. Parts 5–8,
+limitations and conclusion have 2.52 pages left against their 2.55 budget, so they must
+come in 0.03 under. The draft PDF with TODO markers is 2.78 pages.
+
 ## Built-in guards
 
 Two checks run on every full build and write to the log:
