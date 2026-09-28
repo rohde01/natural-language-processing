@@ -34,17 +34,19 @@ every language. The \emph{rule} uses only the question and the context, has no l
 parameters, and was designed on training data. A polar (yes/no) question has no
 extractable answer, so the rule predicts polar questions unanswerable and all others
 answerable. Arabic ones contain the particle \ar{هل}, and Korean and Telugu ones have a
-polar ending and no interrogative word (Appendix~\ref{sec:reproducibility}). The rule
-cannot exploit lexical overlap. Without translation, question and passage share only
-script-invariant anchors, and fewer than 2\% of training questions contain a
-Latin-script word.
+polar ending and no interrogative word (Appendix~\ref{sec:reproducibility}). Without
+translation the rule cannot compare question and passage by overlap: they share only
+script-invariant anchors, and under 2\% of training questions contain a Latin-script
+word.
 
 \paragraph{Results.}
-The majority class is 86\% accurate but has a macro-F1 of only 0.46
-(Table~\ref{tab:baselines}). The polar rule reaches 0.75 (0.96 Arabic, 0.91 Korean) and
-misses two unanswerable questions each in Arabic and Korean. The rule never fires for
-Telugu, where only the passage reveals unanswerability. Arabic and Korean answerability
-is therefore mostly a matter of question form, and Telugu and the challenge set test
-real abstention.
+The rule nearly solves Arabic and Korean without reading the passage, because there
+unanswerability lies in the form of the question: nearly every unanswerable question is a
+yes/no question (Table~\ref{tab:baselines}). Its few errors are questions whose label
+ignores their form, such as `is gelatin a protein?', answered with \emph{protein}.
+Telugu's unanswerable questions are ordinary wh-questions (Section~\ref{sec:data}), so
+the rule never fires and only the passage could tell. The majority class shows why
+accuracy misleads: it is 86\% accurate, but it never predicts \emph{unanswerable}, so its
+macro-F1 is 0.46.
 
 \todo{Part 5: learned classifiers and their error analysis}
