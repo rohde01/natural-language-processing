@@ -48,6 +48,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter
@@ -57,7 +58,12 @@ import pandas as pd
 import torch
 
 from nlpproj.answerability import ContextSummary, LogisticAnswerability
-from nlpproj.baselines import MajorityClassAnswerability, RuleBasedAnswerability
+from nlpproj.baselines import (
+    KOREAN_POLAR_ENDINGS,
+    KOREAN_WH,
+    MajorityClassAnswerability,
+    RuleBasedAnswerability,
+)
 from nlpproj.data import DATASET_ID, LANGS, SPLITS, load_frames, seen_questions
 from nlpproj.evaluation import (
     TE_UNSEEN,
@@ -78,6 +84,7 @@ from nlpproj.recurrent import (
 )
 from nlpproj.recurrent import train as train_recurrent
 from nlpproj.repro import environment_info, pick_device
+from nlpproj.tokenization import PUNCT, token_class, word_tokenize
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLES = ROOT / "report" / "tables"
@@ -268,6 +275,39 @@ def embedding_probe(embeddings: torch.Tensor, tokenizer) -> list[dict[str, objec
             }
         )
     return out
+
+
+def korean_question_forms(train: pd.DataFrame) -> dict[str, int]:
+    """Korean training questions by final interrogative ending, interrogative word and label.
+
+    Uses the Part 2 rule's lists (:data:`nlpproj.baselines.KOREAN_POLAR_ENDINGS` and
+    :data:`nlpproj.baselines.KOREAN_WH`). Keys read ``<ending|no_ending>_<wh|no_wh>_
+    <answerable|unanswerable>``.
+    """
+    ko = train[train["lang"] == "ko"]
+    counts: Counter[str] = Counter()
+    for question, answerable in zip(ko["question"], ko["answerable"].astype(bool), strict=True):
+        content = [token for token in word_tokenize(question) if token_class(token) != PUNCT]
+        ending = bool(content) and content[-1].endswith(KOREAN_POLAR_ENDINGS)
+        wh = any(marker in question for marker in KOREAN_WH)
+        label = "answerable" if answerable else "unanswerable"
+        counts[f"{'ending' if ending else 'no_ending'}_{'wh' if wh else 'no_wh'}_{label}"] += 1
+    return {"questions": len(ko), **dict(sorted(counts.items()))}
+
+
+def unseen_unanswerable(
+    validation: pd.DataFrame, mask: np.ndarray, probs: dict[str, np.ndarray]
+) -> dict[str, object]:
+    """The unanswerable rows of a subset: how many questions they come from, and how many
+    of them each model flags."""
+    unanswerable = mask & ~validation["answerable"].astype(bool).to_numpy()
+    per_question = validation.loc[unanswerable, "question"].value_counts()
+    return {
+        "rows": int(unanswerable.sum()),
+        "distinct_questions": int(len(per_question)),
+        "rows_per_question": [int(n) for n in per_question],
+        "flagged": {name: int((prob[unanswerable] >= 0.5).sum()) for name, prob in probs.items()},
+    }
 
 
 # --------------------------------------------------------------------------------------
@@ -515,6 +555,8 @@ def main(device: str, smoke: bool) -> None:
 
     te_seen = (validation["lang"] == "te").to_numpy() & seen
     diagnostics = {
+        "korean_training_question_forms": korean_question_forms(train_frame),
+        "te_unseen_unanswerable": unseen_unanswerable(validation, subsets[TE_UNSEEN], probs),
         "te_seen_question_rows": {
             name: answerability_scores(y_val[te_seen], (prob < 0.5)[te_seen])
             for name, prob in probs.items()
