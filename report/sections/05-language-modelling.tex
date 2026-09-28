@@ -51,7 +51,7 @@ Both models find the shape of a question easier than its words: \texttt{</s>} an
 \texttt{<unk>}, about half the predicted tokens, are cheap, and known words carry 83\% of
 the surprisal.
 
-\emph{Telugu (Carl-Emil).} Hypothesis: the model captures the template (a name, a relation noun, a
+\emph{Telugu.} Hypothesis: the model captures the template (a name, a relation noun, a
 final interrogative), not the content. The lowest perplexities go to templates
 such as \te{పింక్ చిత్ర దర్శకుడు ఎవరు?} `who directed the film \emph{Pink}?', the
 highest to questions spelled out in known but rarely combined words. As Telugu
@@ -60,7 +60,7 @@ is the likeliest first token ($p=0.48$), so an unseen name costs little. Perplex
 validation questions seen in training score 5.2 and hold 77 of the 93 unanswerable rows,
 so unanswerable rows look predictable (AUC 0.27), except among unseen questions (0.56).
 
-\emph{Arabic (Mathilde).} Hypothesis: the model captures how the frame is spelled, not what it means.
+\emph{Arabic.} Hypothesis: the model captures how the frame is spelled, not what it means.
 Questions open with an interrogative (\texttt{<unk>} first: $p=0.003$), and the lowest
 perplexities go to a frame plus rare words, such as `what is pessimistic philosophy?'.
 Written as one word, `what is' costs several times more than as two (\ar{ماهي}

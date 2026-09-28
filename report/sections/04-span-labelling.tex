@@ -10,16 +10,6 @@
 % match, overall and per language with n. State how unanswerable examples enter each
 % metric. Part 6 compares its span predictions with the labeller in Table~\ref{tab:span}.
 
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\input{tables/span-labelling}
-\caption{Span labelling on validation with EM also on the
-answerable (a) and unanswerable (u) subsets. Learned models: mean of 3 seeds (s.d.\ in
-Appendix~\ref{sec:reproducibility}).}
-\label{tab:span}
-\end{table}
-
 Context tokens that overlap the answer are labelled B (the first) and I (the rest), and
 all others O. Unanswerable examples are all O, whatever answer text they keep. Labels are
 over words, not subword pieces, and answer boundaries inside a word (76 in training, 5 in
@@ -39,6 +29,16 @@ output} and the labeller without question features (\emph{context only}). Token 
 answer tokens over all contexts, so unanswerable examples can only add false positives.
 Exact match (EM) requires the predicted span to equal the gold span, which is empty for an
 unanswerable example, so the empty output's EM is the unanswerable share.
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/span-labelling}
+\caption{Span labelling on validation with EM also on the
+answerable (a) and unanswerable (u) subsets. Learned models: mean of 3 seeds (s.d.\ in
+Appendix~\ref{sec:reproducibility}).}
+\label{tab:span}
+\end{table}
 
 \paragraph{Results.}
 The question tells the labeller what kind of answer to look for, but not which one
