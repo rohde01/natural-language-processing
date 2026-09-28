@@ -9,8 +9,9 @@ dataset directly.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
+import numpy as np
 import pandas as pd
 from datasets import Dataset, load_dataset
 
@@ -49,3 +50,16 @@ def load_frames(
         frame.insert(0, "split", split)
         frames[split] = frame.reset_index(drop=True)
     return frames
+
+
+def seen_questions(questions: Sequence[str], reference: Iterable[str]) -> np.ndarray:
+    """Whether each question occurs verbatim in ``reference``, e.g. the training questions.
+
+    No question--context pair occurs in both splits, but some questions do, paired with
+    other contexts, and most Telugu unanswerable validation rows are among them (see
+    :func:`nlpproj.data_report.questions_seen_in_training`). A model that reads the
+    question can score those rows by memorising the question, so the evaluation also
+    reports the rows whose question is unseen.
+    """
+    known = frozenset(reference)
+    return np.fromiter((q in known for q in questions), dtype=bool, count=len(questions))
