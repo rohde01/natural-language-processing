@@ -33,7 +33,7 @@ answerable and unanswerable subsets, whose sizes are reported too.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -92,16 +92,28 @@ def answerability_report(
     langs: Sequence[str],
     *,
     lang_order: Sequence[str] = LANGS,
+    subsets: Mapping[str, Sequence[bool]] | None = None,
 ) -> pd.DataFrame:
-    """One row per language plus an ``all`` row, in the column order of the protocol."""
+    """One row per language plus an ``all`` row, in the column order of the protocol.
+
+    ``subsets`` adds a row for each named boolean mask over the examples, placed after
+    the languages and before ``all`` -- for example :data:`TE_UNSEEN`, the Telugu rows
+    whose question does not occur in training.
+    """
     true = np.asarray(y_true, dtype=bool)
     pred = np.asarray(y_pred, dtype=bool)
     lang_arr = np.asarray(langs)
-    rows = []
-    for lang in (*lang_order, "all"):
-        mask = np.ones_like(true, dtype=bool) if lang == "all" else lang_arr == lang
-        scores = answerability_scores(true[mask], pred[mask])
-        rows.append({"lang": lang, **scores})
+    masks = {lang: lang_arr == lang for lang in lang_order}
+    for name, mask in (subsets or {}).items():
+        mask = np.asarray(mask, dtype=bool)
+        if mask.shape != true.shape:
+            raise ValueError(f"subset {name}: shape {mask.shape} vs {true.shape}")
+        masks[name] = mask
+    masks["all"] = np.ones_like(true, dtype=bool)
+    rows = [
+        {"lang": name, **answerability_scores(true[mask], pred[mask])}
+        for name, mask in masks.items()
+    ]
     return pd.DataFrame(rows, columns=ANSWERABILITY_COLUMNS)
 
 
@@ -249,6 +261,16 @@ ANSWERABILITY_TABLE_METRICS = (
 )
 
 
+# Report rows that are not a language. The Telugu rows whose question does not occur in
+# the training split; see nlpproj.data.seen_questions.
+TE_UNSEEN = "te_unseen"
+ROW_LABELS = {**LANG_NAMES, "all": r"\emph{all}", TE_UNSEEN: r"\quad unseen Q"}
+
+
+def _row_label(lang: str) -> str:
+    return ROW_LABELS.get(lang, lang)
+
+
 def _cell(value: object) -> str:
     """Two decimals, or ``--`` for a missing value (``None``, NaN or ``pd.NA``).
 
@@ -305,8 +327,7 @@ def grouped_table_latex(
         r"\midrule",
     ]
     for lang in first.index:
-        label = r"\emph{all}" if lang == "all" else LANG_NAMES.get(lang, lang)
-        cells = [label, str(int(first.loc[lang, "n"]))]
+        cells = [_row_label(lang), str(int(first.loc[lang, "n"]))]
         for _, report, metrics in groups:
             row = report.set_index("lang").loc[lang]
             cells.extend(_cell(row[m]) for m in metrics)
@@ -343,10 +364,7 @@ def stacked_table_latex(
     for name, report in reports.items():
         lines += [r"\midrule", f"\\multicolumn{{{width}}}{{l}}{{\\emph{{{name}}}}} \\\\"]
         for row in report.to_dict("records"):
-            label = (
-                r"\emph{all}" if row["lang"] == "all" else LANG_NAMES.get(row["lang"], row["lang"])
-            )
-            cells = [label, str(int(row["n"])), *(_cell(row[m]) for m in metrics)]
+            cells = [_row_label(row["lang"]), str(int(row["n"])), *(_cell(row[m]) for m in metrics)]
             lines.append(" & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines) + "\n"

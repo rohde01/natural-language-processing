@@ -12,6 +12,7 @@ from nlpproj.evaluation import (
     ANSWERABILITY_COLUMNS,
     SPAN_COLUMNS,
     SPAN_METRIC_HEADERS,
+    TE_UNSEEN,
     aggregate_reports,
     answerability_report,
     answerability_scores,
@@ -67,6 +68,20 @@ def test_report_handles_missing_language_without_crashing() -> None:
     te_row = report.set_index("lang").loc["te"]
     assert te_row["n"] == 0
     assert pd.isna(te_row["macro_f1"])
+
+
+def test_report_adds_subset_rows_before_all() -> None:
+    langs = ["ar", "ar", "ko", "ko", "te", "te", "ar", "te"]
+    unseen_te = [False, False, False, False, True, True, False, False]
+    report = answerability_report(Y_TRUE, Y_PRED, langs, subsets={TE_UNSEEN: unseen_te})
+    assert report["lang"].tolist() == ["ar", "ko", "te", TE_UNSEEN, "all"]
+    row = report.set_index("lang").loc[TE_UNSEEN]
+    # Rows 4 (answerable, predicted answerable) and 5 (answerable, predicted not).
+    assert row["n"] == 2 and math.isclose(row["accuracy"], 0.5)
+    tex = answerability_table_latex({"M": report}, generated_by="tests")
+    assert r"\quad unseen Q & 2 & " in tex
+    with pytest.raises(ValueError, match="subset"):
+        answerability_report(Y_TRUE, Y_PRED, langs, subsets={TE_UNSEEN: [True]})
 
 
 def test_answerability_table_has_a_block_of_rows_per_model() -> None:

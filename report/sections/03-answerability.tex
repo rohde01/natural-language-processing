@@ -9,24 +9,37 @@
 % classifier that uses only the question and context (no labelled validation examples,
 % no trained model). Discuss what the rule can and cannot exploit cross-lingually.
 %
-% Part 5 (Week 39) extends this section: an interpretable learned classifier and a
-% recurrent one, both receiving question and context. Motivate the representations and
-% how question and context interact, add both models to Table~\ref{tab:baselines} (same
-% splits, same code) and compare them with the baselines. If the Part 4 language-model
-% score is used, explain why it should be informative. Error analysis: at least ten
-% validation errors, false positives and false negatives from all three languages,
-% grouped into categories with counts and representative examples.
+% Part 5 (Week 39): an interpretable learned classifier and a recurrent one, both
+% receiving question and context, added to Table~\ref{tab:baselines} (same splits, same
+% code) and compared with the baselines. Error analysis: at least ten validation errors,
+% false positives and false negatives from all three languages, grouped into categories
+% with counts and representative examples.
+%
+% Numbers come from results/part5-learned-answerability.json, written by
+% scripts/run_learned_answerability.py, which also generates both tables. The error
+% categories are in results/part5-error-annotations.csv: drafted by the agent from
+% reading every sampled error, to be checked by both members (column checked_by).
 %
 % Protocol: macro-F1 plus P/R/F1 of both classes, overall and per language with n.
 % Accuracy alone is insufficient because the classes are imbalanced.
 
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\input{tables/answerability}
+\caption{Answerability on validation: macro-F1 (M-F1), and P, R, F1 of the answerable (a)
+and unanswerable (u) classes. Unseen Q: Telugu rows whose question is not in training. The
+majority class (not shown) never predicts u; its M-F1 is 0.47, 0.49, 0.43, 0.49, 0.46.}
+\label{tab:baselines}
+\end{table*}
+
 \begin{table}[t]
 \centering\footnotesize
-\setlength{\tabcolsep}{2.3pt}
-\input{tables/answerability-baselines}
-\caption{Answerability on validation: macro-F1, and P, R and F1 of the answerable (a)
-and unanswerable (u) classes.}
-\label{tab:baselines}
+\setlength{\tabcolsep}{3pt}
+\input{tables/answerability-errors}
+\caption{Inspected validation errors of the BiLSTM (seed 0) by category, at most five
+per language and kind.}
+\label{tab:errors}
 \end{table}
 
 The \emph{majority class} predicts \emph{answerable}, the most frequent training label in
@@ -34,17 +47,45 @@ every language. The \emph{rule} uses only the question and the context, has no l
 parameters, and was designed on training data. A polar (yes/no) question has no
 extractable answer, so the rule predicts polar questions unanswerable and all others
 answerable. Arabic ones contain the particle \ar{هل}, and Korean and Telugu ones have a
-polar ending and no interrogative word (Appendix~\ref{sec:reproducibility}). The rule
-cannot exploit lexical overlap. Without translation, question and passage share only
-script-invariant anchors, and fewer than 2\% of training questions contain a
-Latin-script word.
+polar ending and no interrogative word (Appendix~\ref{sec:reproducibility}). Without
+translation the rule cannot compare question and passage by overlap: they share only
+script-invariant anchors, and under 2\% of training questions contain a Latin-script
+word.
 
 \paragraph{Results.}
-The majority class is 86\% accurate but has a macro-F1 of only 0.46
-(Table~\ref{tab:baselines}). The polar rule reaches 0.75 (0.96 Arabic, 0.91 Korean) and
-misses two unanswerable questions each in Arabic and Korean. The rule never fires for
-Telugu, where only the passage reveals unanswerability. Arabic and Korean answerability
-is therefore mostly a matter of question form, and Telugu and the challenge set test
-real abstention.
+The rule nearly solves Arabic and Korean without reading the passage, because there
+unanswerability lies in the form of the question: nearly every unanswerable question is a
+yes/no question (Table~\ref{tab:baselines}). Telugu's unanswerable questions are ordinary
+wh-questions (Section~\ref{sec:data}), so the rule never fires and only the passage could
+tell. Accuracy misleads: the majority class is 86\% accurate, with macro-F1 0.46.
 
-\todo{Part 5: learned classifiers and their error analysis}
+\paragraph{Learned classifiers.}
+Both read question and passage, weight the classes inversely to their frequency, and
+abstain above probability 0.5. The \emph{logistic regression} has named binary features of
+the question (words, final characters), the passage (length, answer types) and both
+(shared anchors, question words paired with answer types; Appendix~\ref{sec:reproducibility}).
+The \emph{BiLSTM} reads subwords through XLM-R's frozen input embeddings
+\citep{conneau-etal-2020-unsupervised}, the only pretrained space shared by all four
+languages. The question's encoding is appended to every passage subword read by
+a second BiLSTM, so it conditions every passage position. Question-only versions, and
+Telugu questions unseen in training, test whether the passage is read.
+
+\paragraph{Results.}
+Learning helps only where the rule is blind, and mostly by memory
+(Table~\ref{tab:baselines}). On Arabic every model reproduces the rule, with \ar{هل} the
+regression's strongest feature. Korean marks a yes/no question only by lacking an
+interrogative word (2{,}403 of 2{,}422 training questions have an interrogative ending),
+and from 63 examples neither model learns that absence: the regression
+weights topic words of single questions (\ko{베이컨은} `bacon'). On Telugu the
+question-only regression matches the full one, and on unseen questions both question-only
+models and the regression fall to the majority class. Only the BiLSTM uses the passage,
+flagging 13, 8 and 6 of these 16 unanswerable rows across seeds; half come from two
+questions, so the evidence is thin.
+
+\paragraph{Error analysis.}
+False abstentions all come from the question (Table~\ref{tab:errors}): Arabic yes/no
+questions annotated with a span, the rule's errors too (`is Paul one of Christ's
+disciples?': \emph{apostle}), and Telugu questions memorised as unanswerable. Seven of
+twelve false answers need the passage, which is off topic or lacks the answer (`who
+produced \emph{Bharat Ane Nenu}?' over a passage on other films): the
+attribution problem of XOR-AttriQA.

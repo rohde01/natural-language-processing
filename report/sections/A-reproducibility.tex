@@ -16,18 +16,21 @@ All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, wit
 pytest suite that runs in seconds without a GPU or network access. Scripts under
 \texttt{scripts/} regenerate every table from the Hugging Face dataset:
 \texttt{data\_report.py} (Tables~\ref{tab:data} and~\ref{tab:tokens}),
-\texttt{run\_baselines.py} (Table~\ref{tab:baselines}), \texttt{run\_span\_labelling.py}
-(Table~\ref{tab:span}) and \texttt{run\_language\_model.py} (Table~\ref{tab:lm}, one run
-per language). Each writes a JSON file under \texttt{results/} with the numbers, the
+\texttt{run\_learned\_answerability.py} (Tables~\ref{tab:baselines}
+and~\ref{tab:errors}, recomputing the Part~2 baselines of \texttt{run\_baselines.py}),
+\texttt{run\_span\_labelling.py} (Table~\ref{tab:span}) and \texttt{run\_language\_model.py}
+(Table~\ref{tab:lm}, one run per language). Each writes a JSON file under \texttt{results/} with the numbers, the
 hardware, the Python and library versions, the git commit and the device. The
 environment is pinned with \texttt{uv} (\texttt{pyproject.toml}, \texttt{uv.lock}). All
 code was written for this project. The span labeller and its BIO repair follow the token
 classifier of the course's Lab~2, and the language models' unknown-word threshold
-follows the Week~38 lecture on n-gram models.
+follows the Week~38 lecture on n-gram models. The logistic regression and its weight
+inspection follow Lab~3, the error analysis Lab~4, and the BiLSTM's packed sequences
+and gradient clipping Lab~5.
 
 \paragraph{Environment.}
-All Part~2--4 results come from one machine: an Apple M1 Pro CPU (arm64; macOS~26.6 for
-Parts~2 and~3, 27.0 for Part~4 and the re-run data report), with no GPU used. Software:
+All Part~2--5 results come from one machine: an Apple M1 Pro CPU (arm64; macOS~26.6 for
+Parts~2 and~3, 27.0 for Parts~4 and~5 and the re-run data report), with no GPU used. Software:
 Python~3.12.13, PyTorch~2.14.0, transformers~5.16.1, datasets~4.8.5,
 scikit-learn~1.9.0, pandas~3.0.5 and NumPy~2.5.3. The dataset splits are used as
 released, without sampling. The Part~2 baselines, both span baselines and the language
@@ -60,6 +63,39 @@ about 22\,s on the CPU above (11\,s for the context-only model), and hashing the
 features about 12\,s. The whole script runs in about 5 minutes. Per-seed results,
 standard deviations, the full grid and the diagnostics cited in
 Section~\ref{sec:span} are in \texttt{results/part3-span-labelling.json}.
+
+\paragraph{Learned answerability.}
+Both classifiers are trained on all 6{,}335 training examples (363 unanswerable) and
+predict \emph{unanswerable} when its probability exceeds 0.5. Validation macro-F1 selects
+the regression's L2 strength and the BiLSTM's epoch. The logistic regression is
+scikit-learn's L2-regularised \texttt{LogisticRegression} (lbfgs, deterministic) with
+balanced class weights over binary features from a \texttt{DictVectorizer} (45{,}413
+features; 18{,}267 for the question-only version). Question tokens are those of the
+language models (Section~\ref{sec:lm}); anchors are Latin-script words of two or more
+letters and digit strings. $C$ was chosen from $\{0.01, 0.03, 0.1, 0.3, 1, 3, 10\}$ by
+validation macro-F1: 10 for the full model, whose scores for $C \ge 0.1$ lie between
+0.836 and 0.840, and 0.1 for the question-only one. A fit takes under a second. The BiLSTM
+reads subwords from the \texttt{xlm-roberta-base} tokenizer (revision \texttt{e73636d}),
+at most 64 per question and 512 per passage (71 training and 16 validation passages are
+cut). Only the $250{,}002 \times 768$ input embedding matrix is read from the checkpoint,
+frozen, and projected to 128 dimensions with dropout 0.3. Each BiLSTM
+\citep{hochreiter-schmidhuber-1997-long} has 64 units per direction, and the whole model 362{,}881 trainable parameters (197{,}889 without the
+passage). Training uses binary cross-entropy with the unanswerable class weighted
+$5{,}972/363$, Adam at $10^{-3}$, batches of 32 grouped by passage length, gradient
+clipping at 1.0, and up to 10 epochs, keeping the epoch with the best validation
+macro-F1: 7, 8 and 9 for seeds 0--2 (10 for all three question-only runs). A seed takes
+about 6 minutes on the CPU with 6 threads (25\,s without the passage), and the whole
+script 19 minutes. Training on the CPU is deterministic: rerunning the script reproduced
+every score, probability and the error sample. We ran on the CPU because in a timing test before the run a BiLSTM
+twice this size trained 2.5 times slower on the Apple GPU (MPS). Across seeds, the s.d.\ of macro-F1 is 0.01 overall, 0.06 for Korean and
+0.08 for unseen Telugu questions. The error sample draws, with seed 0, up to five errors
+per language and kind (answered unanswerable, abstained answerable) from the 64 errors of
+seed 0: 7 of 8 in Arabic, 6 of 14 in Korean and 10 of 42 in Telugu. The categories were
+assigned by reading each question, passage and gold answer. The Part~4 perplexity is not a feature: it
+exists for two languages only, the scores of training questions are in-sample, and it
+barely separates unanswerable unseen questions (Section~\ref{sec:lm}). Weights, per-seed
+histories, per-example probabilities and the counts cited in
+Section~\ref{sec:answerability} are in \texttt{results/part5-learned-answerability.json}.
 
 \paragraph{Language models.}
 The deleted zero-width characters are Unicode format characters (category Cf), mostly

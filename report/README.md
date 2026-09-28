@@ -10,7 +10,7 @@ in weeks 36–41 — submit the report with whatever parts exist so far.
 | --- | --- |
 | `main.tex` | Preamble, title block, includes. Rarely edited. |
 | `sections/*.tex` | One file per section. **This is where you write.** |
-| `tables/*.tex` | **Generated** by `scripts/data_report.py`, `scripts/run_baselines.py`, `scripts/run_span_labelling.py` and `scripts/run_language_model.py`; never edited by hand |
+| `tables/*.tex` | **Generated** by `scripts/data_report.py`, `scripts/run_learned_answerability.py` (Table 3, with the Part 2 baselines, and the error-category table), `scripts/run_span_labelling.py` and `scripts/run_language_model.py`; never edited by hand |
 | `fonts/` | Vendored Noto fonts for the three scripts (see below) |
 | `custom.bib` | Bibliography |
 | `acl.sty`, `acl_natbib.bst` | Vendored ACL style files — see `STYLE-FILES.md`, do not edit |
@@ -99,7 +99,7 @@ its share, as did Part 3 by less. The introduction's unused share covers both. T
 room for Part 4, the Part 4 PR cut about 0.4 page from Parts 2–3:
 
 - Table 3 went from a two-column `table*` to one column with a block of rows per model.
-  Part 5 extends it the same way.
+  (Part 5 made it a `table*` again; see the update below.)
 - Table 1 lost its per-split "all" rows. The overall counts are in the text.
 - Implementation detail moved to the appendix: the rule's word lists and the
   labeller's features.
@@ -113,6 +113,52 @@ Part 2 is still slightly over the TA's rule of thumb of under one page per week.
 includes the Data section, which frames the whole report and now carries the Telugu
 finding that Parts 4–6 rely on. The draft PDF with TODO markers is 2.71 pages, against
 2.72 before Part 4.
+
+**Update, 28 September 2026 (TA feedback on Parts 2–4,
+[`../docs/feedback/parts-2-4.md`](../docs/feedback/parts-2-4.md)).** The Results
+paragraphs of §3–§5 now lead with the finding and explain it, instead of listing numbers.
+Measured the same way:
+
+| Part | 21 Sep | 28 Sep | Budget |
+| --- | --- | --- | --- |
+| Title block + §1 | 0.26 | 0.26 | 0.35 |
+| 2 — §2 and §3 | 1.05 | 1.06 (0.66 + 0.40) | 1.1 |
+| 3 — §4 | 0.58 | 0.60 | 0.55 |
+| 4 — §5 | 0.52 | 0.57 | 0.45 |
+| **Title, §1, Parts 2–4** | **2.40** | **2.48** | **2.45** |
+
+Title, §1 and Parts 2–4 are now 0.03 page over their combined budget. Most of the
+growth is in §5: the Table 5 caption now explains the bold and the "unseen" row, and the
+method states the within-language comparison. Both answer TA questions. Parts 5–8,
+limitations and conclusion have 2.52 pages left against their 2.55 budget, so they must
+come in 0.03 under. The draft PDF with TODO markers is 2.78 pages.
+
+**Update, 28 September 2026 (Part 5: learned answerability).** Part 5 extends §3. A
+marker at "Learned classifiers" splits §3's text between Parts 2 and 5, and Table 3's
+growth over its Part 2 size is charged to Part 5.
+
+| Part | Before Part 5 | With Part 5 | Budget |
+| --- | --- | --- | --- |
+| Title block + §1 | 0.26 | 0.26 | 0.35 |
+| 2 — §2 and §3 (text, and Table 3 at its Part 2 size) | 1.06 | 1.04 (0.66 + 0.24 + 0.14) | 1.1 |
+| 3 — §4 | 0.60 | 0.60 | 0.55 |
+| 4 — §5 | 0.57 | 0.57 | 0.45 |
+| 5 — §3 (text, Table 3's growth, Table 4) | — | 0.61 (0.40 + 0.10 + 0.11) | 0.55 |
+| **Title, §1, Parts 2–5** | **2.48** | **3.07** | **3.0** |
+
+Parts 2 and 5, which share §3, take 1.65 pages together, exactly their combined budget.
+Part 5 is 0.06 over its own share, and the Part 2 text in §3 was cut to pay for it. The
+Part 2 example of a rule error moved into Part 5's error analysis, and the majority
+class left Table 3: its scores follow from Table 1's answerable shares, so the caption
+gives its macro-F1. Table 3 is a full-width `table*` again. With three models side by
+side it takes the same area as three stacked blocks, and each language's row compares the
+models directly. The feature list and the reason the Part 4 perplexity is not a feature
+are in the appendix.
+
+The 0.07 page by which Title, §1 and Parts 2–5 exceed their 3.0 is the Part 3–4 overrun
+recorded above, less the introduction's slack. Parts 6–8, limitations and conclusion
+have 1.93 pages against their 2.0 budget. The draft PDF with TODO markers, as the TA reads
+it, goes from 2.78 to 3.34 pages of body.
 
 ## Built-in guards
 

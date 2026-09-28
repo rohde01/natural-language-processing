@@ -4,25 +4,21 @@
 Fits the majority class on the training split, applies the rule-based classifier
 (and its lexical-cue variant) to the validation split, and writes
 
-    report/tables/answerability-baselines.tex   validation results of the majority class
-                                                 and the polar rule, per language + all
-    results/part2-baselines.json                the same numbers, training-split
-                                                 numbers for reference, per-rule firing
-                                                 diagnostics and the environment
+    results/part2-baselines.json    validation and training-split results per language
+                                    + all, per-rule firing diagnostics and the
+                                    environment
+
+The report's answerability table (Table 3) is written by
+``scripts/run_learned_answerability.py``, which recomputes these deterministic baselines
+next to the Part 5 classifiers so that the whole table comes from one run.
 
 Run from the repository root:
 
     uv run python scripts/run_baselines.py
-
-To change only how the table looks, re-render it from the existing JSON (no dataset
-download, and the recorded run stays as it is):
-
-    uv run python scripts/run_baselines.py --table-only
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -31,11 +27,10 @@ import pandas as pd
 
 from nlpproj.baselines import MajorityClassAnswerability, RuleBasedAnswerability
 from nlpproj.data import LANGS, SPLITS, load_frames
-from nlpproj.evaluation import answerability_report, answerability_table_latex
+from nlpproj.evaluation import answerability_report
 from nlpproj.repro import environment_info
 
 ROOT = Path(__file__).resolve().parent.parent
-TABLES = ROOT / "report" / "tables"
 RESULTS = ROOT / "results"
 
 MODELS = {
@@ -43,7 +38,6 @@ MODELS = {
     "Rule (polar)": RuleBasedAnswerability(lexical_cues=False),
     "Rule (polar + lexical)": RuleBasedAnswerability(lexical_cues=True),
 }
-TABLE_MODELS = ("Majority", "Rule (polar)")
 
 
 def rule_diagnostics(rule: RuleBasedAnswerability, frame: pd.DataFrame) -> list[dict[str, object]]:
@@ -71,29 +65,7 @@ def rule_diagnostics(rule: RuleBasedAnswerability, frame: pd.DataFrame) -> list[
     return rows
 
 
-def write_table(validation_reports: dict[str, pd.DataFrame]) -> None:
-    TABLES.mkdir(exist_ok=True)
-    (TABLES / "answerability-baselines.tex").write_text(
-        answerability_table_latex(validation_reports, generated_by="scripts/run_baselines.py"),
-        encoding="utf-8",
-    )
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument(
-        "--table-only",
-        action="store_true",
-        help="re-render the table from results/part2-baselines.json",
-    )
-    if parser.parse_args().table_only:
-        summary = json.loads((RESULTS / "part2-baselines.json").read_text("utf-8"))
-        write_table(
-            {name: pd.DataFrame(summary["results"][name]["validation"]) for name in TABLE_MODELS}
-        )
-        print("Wrote report/tables/answerability-baselines.tex from results/part2-baselines.json")
-        return
-
     frames = load_frames(SPLITS, LANGS)
     train, validation = frames["train"], frames["validation"]
 
@@ -116,8 +88,7 @@ def main() -> None:
 
     RESULTS.mkdir(exist_ok=True)
     # The lexical-cue variant changes four Korean predictions and nothing else, so the
-    # table shows the majority class and the polar rule only.
-    write_table({name: reports[name]["validation"] for name in TABLE_MODELS})
+    # report's table shows the majority class and the polar rule only.
 
     diagnostics = {
         name: {
@@ -147,7 +118,7 @@ def main() -> None:
     for name, by_split in diagnostics.items():
         print(f"\n== {name}: rule firing on validation")
         print(pd.DataFrame(by_split["validation"]).to_string(index=False))
-    print(f"\nWrote {TABLES.relative_to(ROOT)}/ and {RESULTS.relative_to(ROOT)}/")
+    print(f"\nWrote {RESULTS.relative_to(ROOT)}/part2-baselines.json")
 
 
 if __name__ == "__main__":
