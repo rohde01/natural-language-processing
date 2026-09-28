@@ -10,15 +10,7 @@
 % match, overall and per language with n. State how unanswerable examples enter each
 % metric. Part 6 compares its span predictions with the labeller in Table~\ref{tab:span}.
 
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\input{tables/span-labelling}
-\caption{Span labelling on validation with EM also on the
-answerable (a) and unanswerable (u) subsets. Learned models: mean of 3 seeds (s.d.\ in
-Appendix~\ref{sec:reproducibility}).}
-\label{tab:span}
-\end{table}
+
 
 Context tokens that overlap the answer are labelled B (the first) and I (the rest), and
 all others O. Unanswerable examples are all O, whatever answer text they keep and no
@@ -38,6 +30,16 @@ baselines are the \emph{empty output} and the labeller without question features
 examples can only add false positives. Exact match (EM) requires the predicted span to
 equal the gold span, which for an unanswerable example is empty.
 
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/span-labelling}
+\caption{Span labelling on validation with EM also on the
+answerable (a) and unanswerable (u) subsets. Learned models: mean of 3 seeds (s.d.\ in
+Appendix~\ref{sec:reproducibility}).}
+\label{tab:span}
+\end{table}
+
 \paragraph{Results.}
 The EM of the empty output equals the share of unanswerable questions
 (Table~\ref{tab:span}). Without question features the labeller abstains on 97\% of
@@ -46,7 +48,7 @@ question, token F1 rises to 0.15 (P 0.55, R 0.09), EM to 0.23 and forced EM to 0
 Its strongest conjunctions pair \ar{متى}, \ko{언제} and \te{ఎప్పుడు} (`when') with years,
 and \ar{كم}, \ko{몇} and \te{ఎన్ని} (`how many') with numbers.
 
-The question supplies the answer type: forced spans of the wrong class fall from
+The question supplies the answer type where forced spans of the wrong class fall from
 48\% to 18\%. It does not identify the candidate. Of the forced spans, 38\% pick a wrong
 candidate of the right class and 22\% miss the boundaries.
 
