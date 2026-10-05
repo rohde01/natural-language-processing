@@ -382,8 +382,7 @@ def stats_table_latex(
     and duplicate pairs are not columns: in this data they are zero everywhere except
     ten Korean training duplicates, so the report states them in the text, and
     ``results/part2-data-report.json`` has them per split and language. With
-    ``include_all=False`` the per-split ``all`` rows are left out: the description asks
-    only for overall counts and answerable shares, which the report gives in the text.
+    ``include_all=False`` the per-split ``all`` rows are left out.
     """
     if not include_all:
         stats = stats[stats["lang"] != "all"].reset_index(drop=True)
