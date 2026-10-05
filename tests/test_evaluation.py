@@ -10,6 +10,7 @@ import pytest
 
 from nlpproj.evaluation import (
     ANSWERABILITY_COLUMNS,
+    QA_COLUMNS,
     SPAN_COLUMNS,
     SPAN_METRIC_HEADERS,
     TE_UNSEEN,
@@ -17,10 +18,20 @@ from nlpproj.evaluation import (
     answerability_report,
     answerability_scores,
     answerability_table_latex,
+    apply_threshold,
+    best_threshold,
+    cross_fitted_predictions,
     grouped_table_latex,
+    normalize_answer,
+    qa_report,
+    qa_scores,
     span_report,
     span_scores,
     span_table_latex,
+    squad_exact,
+    squad_f1,
+    squad_gold,
+    threshold_candidates,
 )
 
 # 6 answerable, 2 unanswerable; predictions get 5 of the answerable and 1 of the
@@ -229,3 +240,190 @@ def test_a_column_missing_for_every_language_renders_as_dashes() -> None:
     unscored = pd.DataFrame([{"lang": "all", "n": 1, **dict.fromkeys(ANSWERABILITY_COLUMNS[2:])}])
     stacked = answerability_table_latex({"M": unscored}, generated_by="t")
     assert "\\emph{all} & 1 & -- & -- & -- & -- & -- & -- & -- \\\\" in stacked
+
+
+# --------------------------------------------------------------------------------------
+# Integrated extractive QA (SQuAD v2)
+# --------------------------------------------------------------------------------------
+
+
+def test_normalisation_follows_the_official_script() -> None:
+    assert normalize_answer("The  Eiffel Tower.") == "eiffel tower"
+    assert normalize_answer("(an) apple, a pear") == "apple pear"
+    assert normalize_answer("theatre") == "theatre"  # articles only as whole words
+    assert normalize_answer("2,000") == "2000"
+
+
+def test_exact_match_and_f1_by_hand() -> None:
+    assert squad_exact("the Eiffel Tower", "Eiffel tower!") == 1
+    assert squad_exact("Eiffel Tower", "Tower") == 0
+    # gold {eiffel, tower}, prediction {tower, in, paris}: P = 1/3, R = 1/2
+    assert math.isclose(squad_f1("Eiffel Tower", "Tower in Paris"), 0.4)
+    assert math.isclose(squad_f1("Eiffel Tower", "tower paris"), 0.5)
+    assert squad_f1("Eiffel Tower", "Louvre") == 0.0
+
+
+def test_empty_strings_mean_no_answer_on_either_side() -> None:
+    assert squad_exact("", "") == 1 and squad_f1("", "") == 1.0
+    assert squad_exact("", "Paris") == 0 and squad_f1("", "Paris") == 0.0
+    assert squad_exact("Paris", "") == 0 and squad_f1("Paris", "") == 0.0
+    # A string that normalises to nothing is no answer.
+    assert squad_f1("", "the") == 1.0
+
+
+def test_gold_is_keyed_on_answerable_not_on_the_answer_text() -> None:
+    # Every unanswerable row of the dataset keeps a string with answer_start -1.
+    gold = squad_gold([True, False, False, True], ["Paris", "no", "1889", "the"])
+    assert gold == ["Paris", "", "", ""]
+
+
+def test_qa_scores_by_hand() -> None:
+    gold = ["Paris", "Eiffel Tower", "", ""]
+    pred = ["Paris", "Tower", "", "Lyon"]
+    s = qa_scores(gold, pred)
+    assert (s["n"], s["n_ans"], s["n_unans"]) == (4, 2, 2)
+    assert math.isclose(s["em"], 2 / 4)
+    assert math.isclose(s["f1"], (1 + 2 / 3 + 1 + 0) / 4)
+    assert math.isclose(s["em_ans"], 1 / 2) and math.isclose(s["f1_ans"], (1 + 2 / 3) / 2)
+    assert math.isclose(s["em_unans"], 1 / 2)
+    # Answerability read off the output: 3 answered (2 right), 1 abstained (right).
+    assert math.isclose(s["ans_precision"], 2 / 3) and s["ans_recall"] == 1.0
+    assert s["unans_precision"] == 1.0 and math.isclose(s["unans_recall"], 0.5)
+
+
+def test_answerability_classes_come_from_the_dataset_flag_when_given() -> None:
+    # "A" (vitamin A) normalises to nothing: SQuAD scoring treats it as no answer.
+    answerable = [True, True, False]
+    gold = squad_gold(answerable, ["Paris", "A", "no"])
+    assert gold == ["Paris", "", ""]
+    pred = ["Paris", "", ""]
+    by_gold = qa_scores(gold, pred)
+    by_flag = qa_scores(gold, pred, answerable)
+    assert (by_gold["n_ans"], by_flag["n_ans"]) == (1, 2)
+    assert by_gold["em"] == by_flag["em"] == 1.0  # EM and F1 do not change
+    # Abstaining on the answerable "A" row is a missed answerable example.
+    assert by_flag["ans_recall"] == 0.5 and by_gold["ans_recall"] == 1.0
+    report = qa_report(gold, pred, ["te", "te", "te"], answerable=answerable)
+    assert report.set_index("lang").loc["te", "n_unans"] == 1
+
+
+def test_qa_report_rows_and_empty_language() -> None:
+    gold = ["Paris", "", "Tower", ""]
+    pred = ["Paris", "", "", "x"]
+    langs = ["ar", "ar", "te", "te"]
+    report = qa_report(gold, pred, langs, subsets={TE_UNSEEN: [False, False, True, False]})
+    assert list(report.columns) == list(QA_COLUMNS)
+    assert report["lang"].tolist() == ["ar", "ko", "te", TE_UNSEEN, "all"]
+    rows = report.set_index("lang")
+    assert rows.loc["ar", "em"] == 1.0 and rows.loc["te", "em"] == 0.0
+    assert rows.loc["ko", "n"] == 0 and pd.isna(rows.loc["ko", "f1"])
+    assert rows.loc[TE_UNSEEN, "n"] == 1 and rows.loc["all", "n"] == 4
+
+
+def test_threshold_side_empty_above_tau() -> None:
+    assert apply_threshold([-1.0, 0.0, 2.0], ["a", "b", "c"], 0.0) == ["a", "b", ""]
+
+
+def brute_force_threshold(d, spans, gold):
+    best = None
+    for tau in threshold_candidates(d):
+        f1 = float(
+            np.mean(
+                [squad_f1(g, p) for g, p in zip(gold, apply_threshold(d, spans, tau), strict=True)]
+            )
+        )
+        if best is None or f1 > best[1] + 1e-12:
+            best = (float(tau), f1)
+    return best
+
+
+def test_best_threshold_matches_brute_force() -> None:
+    rng = np.random.default_rng(0)
+    for _ in range(20):
+        n = 15
+        d = np.round(rng.normal(size=n), 1)  # rounding makes ties
+        answers = rng.choice(["Paris", "Lyon", "the Tower"], size=n).tolist()
+        gold = [a if keep else "" for a, keep in zip(answers, rng.random(n) < 0.6, strict=True)]
+        spans = rng.choice(["Paris", "Lyon", "Tower", "x"], size=n).tolist()
+        tau, f1 = best_threshold(d, spans, gold)
+        expected_tau, expected_f1 = brute_force_threshold(d, spans, gold)
+        assert math.isclose(f1, expected_f1)
+        assert math.isclose(tau, expected_tau)
+
+
+def test_best_threshold_by_hand() -> None:
+    # Answering is right on the two lowest scores and wrong on the two highest.
+    d = [-2.0, -1.0, 1.0, 3.0]
+    gold = ["a", "b", "", ""]
+    spans = ["a", "b", "c", "d"]
+    tau, f1 = best_threshold(d, spans, gold)
+    assert f1 == 1.0 and tau == 0.0  # midway between -1 and 1
+    assert threshold_candidates(d)[0] == -3.0 and threshold_candidates(d)[-1] == 4.0
+
+
+def test_cross_fitting_never_tunes_on_the_predicted_fold() -> None:
+    d = [-2.0, -1.0, 1.0, 3.0, -0.5, 0.5]
+    gold = ["a", "b", "", "", "c", ""]
+    spans = ["a", "b", "c", "d", "c", "x"]
+    groups = ["q1", "q2", "q3", "q4", "q1", "q3"]
+    predictions, taus = cross_fitted_predictions(d, spans, gold, groups, folds=2, seed=0)
+    assert len(taus) == 2 and len(predictions) == 6
+    again, _ = cross_fitted_predictions(d, spans, gold, groups, folds=2, seed=0)
+    assert again == predictions
+
+
+def test_cross_fitting_keeps_a_question_in_one_fold() -> None:
+    # Within each fold the threshold separates perfectly, so a fold tuned only on the
+    # other one predicts exactly when both folds hold the same kind of rows.
+    d = [-1.0, -1.0, 1.0, 1.0]
+    gold = ["a", "a", "", ""]
+    spans = ["a", "a", "b", "b"]
+    groups = ["q1", "q2", "q1", "q2"]  # each question has one answerable, one not
+    predictions, taus = cross_fitted_predictions(d, spans, gold, groups, folds=2, seed=0)
+    assert predictions == ["a", "a", "", ""]
+    assert all(-1.0 < tau < 1.0 for tau in taus)
+
+
+def official_squad_v2(monkeypatch):
+    """The official metric from the local cache only: a test never downloads it."""
+    evaluate = pytest.importorskip("evaluate")
+    monkeypatch.setattr(evaluate.config, "HF_EVALUATE_OFFLINE", True)
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    try:
+        return evaluate.load("squad_v2")
+    except Exception as error:  # not in the cache
+        pytest.skip(f"official squad_v2 metric not cached: {error}")
+
+
+def test_agrees_with_the_official_squad_v2_metric(monkeypatch) -> None:
+    metric = official_squad_v2(monkeypatch)
+    rng = np.random.default_rng(1)
+    words = ["the", "Eiffel", "Tower", "Paris", "1889", "a", "French", "engineer", ","]
+    n = 60
+    gold, pred, d = [], [], []
+    for k in range(n):
+        answer = " ".join(rng.choice(words, size=rng.integers(1, 4)))
+        gold.append(answer if k % 4 else "")
+        pred.append(" ".join(rng.choice(words, size=rng.integers(1, 4))) if k % 5 else "")
+        d.append(float(np.round(rng.normal(), 2)))
+    gold = squad_gold([bool(g) for g in gold], gold)
+    references = [
+        {"id": str(k), "answers": {"text": [g] if g else [], "answer_start": [0] if g else []}}
+        for k, g in enumerate(gold)
+    ]
+    predictions = [
+        {"id": str(k), "prediction_text": p, "no_answer_probability": 0.0}
+        for k, p in enumerate(pred)
+    ]
+    official = metric.compute(predictions=predictions, references=references)
+    ours = qa_scores(gold, pred)
+    assert math.isclose(ours["em"] * 100, official["exact"])
+    assert math.isclose(ours["f1"] * 100, official["f1"])
+    assert math.isclose(ours["f1_ans"] * 100, official["HasAns_f1"])
+    assert math.isclose(ours["em_unans"] * 100, official["NoAns_exact"])
+    # The threshold search: the official script answers when the no-answer score is at
+    # most its threshold, as apply_threshold does.
+    scored = [dict(p, no_answer_probability=s) for p, s in zip(predictions, d, strict=True)]
+    official = metric.compute(predictions=scored, references=references)
+    _, best_f1 = best_threshold(d, [p or "" for p in pred], gold)
+    assert math.isclose(best_f1 * 100, official["best_f1"])

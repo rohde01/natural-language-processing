@@ -28,11 +28,39 @@ or I, and nothing if the output is empty.
 equals the gold span. The gold span of an unanswerable example is empty, so only an
 empty prediction is correct. EM is reported over all examples and separately over the
 answerable and unanswerable subsets, whose sizes are reported too.
+
+Integrated extractive QA (SQuAD v2)
+-----------------------------------
+A system returns an answer string, or the empty string for *no answer*. The gold answer
+of an unanswerable example is the empty string; its ``answer`` field is ignored, since
+every unanswerable row of this dataset keeps a string with ``answer_start == -1``.
+Exact match and token F1 are the official SQuAD v2.0 definitions (Rajpurkar et al.,
+2018): both strings are lower-cased and stripped of punctuation, the articles *a*, *an*
+and *the*, and extra whitespace. EM compares the normalised strings, and F1 is the
+harmonic mean of token precision and recall over the normalised whitespace tokens. If
+either side is empty, F1 is 1 when both are and 0 otherwise, so an unanswerable example
+scores 1 on both metrics exactly when the system abstains. A gold answer that normalises
+to nothing counts as no answer, as in the official script. Each example has one gold
+answer. Scores are per example and averaged; ``em_ans``/``f1_ans`` average over the
+answerable examples and ``em_unans`` over the unanswerable ones (on them, F1 equals
+EM). Answerability is read off the output (non-empty means *answerable*) and scored with
+:func:`answerability_scores`. Which examples are answerable comes from the dataset's
+``answerable`` field when it is given, so that the classes are those of the answerability
+tables: one Telugu validation answer, "A" (vitamin A), normalises to nothing, so SQuAD
+scoring treats it as no answer, but it remains an answerable example.
+
+A model that scores *no answer* by a number ``d`` (higher means more confident there is
+no answer) returns the empty string when ``d > tau`` and its best span otherwise.
+:func:`best_threshold` chooses ``tau`` on validation data by maximising the summed F1,
+as the official script's ``best_f1_thresh`` does.
 """
 
 from __future__ import annotations
 
 import math
+import re
+import string
+from collections import Counter
 from collections.abc import Mapping, Sequence
 
 import numpy as np
@@ -234,6 +262,238 @@ def aggregate_reports(reports: Sequence[pd.DataFrame]) -> tuple[pd.DataFrame, pd
         if column in mean and mean[column].notna().all() and (grouped[column].nunique() <= 1).all():
             mean[column] = mean[column].round().astype(int)
     return mean[list(reports[0].columns)], sd[list(reports[0].columns)]
+
+
+# --------------------------------------------------------------------------------------
+# Integrated extractive QA (SQuAD v2)
+# --------------------------------------------------------------------------------------
+
+_ARTICLES = re.compile(r"\b(a|an|the)\b", re.UNICODE)
+_PUNCTUATION = frozenset(string.punctuation)
+
+
+def normalize_answer(text: str) -> str:
+    """The official SQuAD normalisation: lower case, no punctuation, articles or extra
+    whitespace."""
+    text = "".join(ch for ch in text.lower() if ch not in _PUNCTUATION)
+    return " ".join(_ARTICLES.sub(" ", text).split())
+
+
+def _answer_tokens(text: str) -> list[str]:
+    return normalize_answer(text).split() if text else []
+
+
+def squad_exact(gold: str, prediction: str) -> int:
+    """1 if the normalised strings are equal (the empty string is *no answer*)."""
+    return int(normalize_answer(gold) == normalize_answer(prediction))
+
+
+def squad_f1(gold: str, prediction: str) -> float:
+    """Token F1 of the normalised strings; 1 or 0 if either is empty (see module)."""
+    gold_tokens, pred_tokens = _answer_tokens(gold), _answer_tokens(prediction)
+    if not gold_tokens or not pred_tokens:
+        return float(gold_tokens == pred_tokens)
+    same = sum((Counter(gold_tokens) & Counter(pred_tokens)).values())
+    if same == 0:
+        return 0.0
+    precision, recall = same / len(pred_tokens), same / len(gold_tokens)
+    return 2 * precision * recall / (precision + recall)
+
+
+def squad_gold(answerable: Sequence[bool], answers: Sequence[str]) -> list[str]:
+    """Gold answer strings keyed on ``answerable``: the empty string for unanswerable rows,
+    whatever their ``answer`` field holds; an answer that normalises to nothing counts as
+    no answer, as in the official script."""
+    if len(answerable) != len(answers):
+        raise ValueError(f"length mismatch: {len(answerable)} vs {len(answers)}")
+    return [
+        answer if ok and normalize_answer(answer) else ""
+        for ok, answer in zip(answerable, answers, strict=True)
+    ]
+
+
+def squad_example_scores(
+    gold: Sequence[str], predictions: Sequence[str]
+) -> tuple[np.ndarray, np.ndarray]:
+    """Per-example exact match and F1 of ``predictions`` against :func:`squad_gold` strings."""
+    if len(gold) != len(predictions):
+        raise ValueError(f"length mismatch: {len(gold)} vs {len(predictions)}")
+    em = np.array([squad_exact(g, p) for g, p in zip(gold, predictions, strict=True)], float)
+    f1 = np.array([squad_f1(g, p) for g, p in zip(gold, predictions, strict=True)], float)
+    return em, f1
+
+
+QA_COLUMNS = (
+    "lang",
+    "n",
+    "n_ans",
+    "n_unans",
+    "em",
+    "f1",
+    "em_ans",
+    "f1_ans",
+    "em_unans",
+    *ANSWERABILITY_COLUMNS[2:],
+)
+
+QA_METRIC_HEADERS = {
+    "em": "EM",
+    "f1": "F1",
+    "em_ans": r"EM$_\text{a}$",
+    "f1_ans": r"F1$_\text{a}$",
+    "em_unans": r"EM$_\text{u}$",
+    "macro_f1": "M-F1",
+}
+
+
+def qa_scores(
+    gold: Sequence[str],
+    predictions: Sequence[str],
+    answerable: Sequence[bool] | None = None,
+) -> dict[str, float]:
+    """SQuAD-v2 EM and F1 (overall, answerable, unanswerable) and answerability scores.
+
+    ``gold`` comes from :func:`squad_gold`. ``answerable`` gives the classes; without
+    it, an empty gold string marks an unanswerable example. No examples give counts of
+    0 and NaN scores.
+    """
+    if len(gold) != len(predictions):
+        raise ValueError(f"length mismatch: {len(gold)} vs {len(predictions)}")
+    if answerable is not None and len(answerable) != len(gold):
+        raise ValueError(f"length mismatch: {len(answerable)} vs {len(gold)}")
+    if not gold:
+        return {"n": 0, "n_ans": 0, "n_unans": 0, **dict.fromkeys(QA_COLUMNS[4:], math.nan)}
+    em, f1 = squad_example_scores(gold, predictions)
+    if answerable is None:
+        has_answer = np.array([bool(g) for g in gold])
+    else:
+        has_answer = np.asarray(answerable, dtype=bool)
+    n_ans = int(has_answer.sum())
+    n_unans = len(gold) - n_ans
+    answerability = answerability_scores(has_answer, [bool(p) for p in predictions])
+    del answerability["n"]
+    return {
+        "n": len(gold),
+        "n_ans": n_ans,
+        "n_unans": n_unans,
+        "em": float(em.mean()),
+        "f1": float(f1.mean()),
+        "em_ans": float(em[has_answer].mean()) if n_ans else math.nan,
+        "f1_ans": float(f1[has_answer].mean()) if n_ans else math.nan,
+        "em_unans": float(em[~has_answer].mean()) if n_unans else math.nan,
+        **answerability,
+    }
+
+
+def qa_report(
+    gold: Sequence[str],
+    predictions: Sequence[str],
+    langs: Sequence[str],
+    *,
+    lang_order: Sequence[str] = LANGS,
+    subsets: Mapping[str, Sequence[bool]] | None = None,
+    answerable: Sequence[bool] | None = None,
+) -> pd.DataFrame:
+    """One row per language, then any named subset, then ``all``; columns :data:`QA_COLUMNS`.
+
+    ``answerable`` is passed on to :func:`qa_scores`.
+    """
+    if not (len(gold) == len(predictions) == len(langs)):
+        raise ValueError("gold, predictions and langs must have the same length")
+    lang_arr = np.asarray(langs)
+    masks = {lang: lang_arr == lang for lang in lang_order}
+    for name, mask in (subsets or {}).items():
+        mask = np.asarray(mask, dtype=bool)
+        if mask.shape != lang_arr.shape:
+            raise ValueError(f"subset {name}: shape {mask.shape} vs {lang_arr.shape}")
+        masks[name] = mask
+    masks["all"] = np.ones(len(gold), dtype=bool)
+    rows = []
+    for name, mask in masks.items():
+        index = np.flatnonzero(mask)
+        classes = None if answerable is None else [bool(answerable[k]) for k in index]
+        scores = qa_scores([gold[k] for k in index], [predictions[k] for k in index], classes)
+        rows.append({"lang": name, **scores})
+    return pd.DataFrame(rows, columns=QA_COLUMNS)
+
+
+def apply_threshold(
+    no_answer_score: Sequence[float], best_spans: Sequence[str], tau: float
+) -> list[str]:
+    """The empty string where ``no_answer_score > tau``, else the best span."""
+    if len(no_answer_score) != len(best_spans):
+        raise ValueError("no_answer_score and best_spans must have the same length")
+    return ["" if d > tau else span for d, span in zip(no_answer_score, best_spans, strict=True)]
+
+
+def threshold_candidates(no_answer_score: Sequence[float]) -> np.ndarray:
+    """Every distinct decision: below all scores, midway between neighbours, above all."""
+    values = np.unique(np.asarray(no_answer_score, dtype=float))
+    values = values[np.isfinite(values)]
+    if values.size == 0:
+        return np.array([0.0])
+    return np.concatenate([[values[0] - 1.0], (values[1:] + values[:-1]) / 2, [values[-1] + 1.0]])
+
+
+def best_threshold(
+    no_answer_score: Sequence[float], best_spans: Sequence[str], gold: Sequence[str]
+) -> tuple[float, float]:
+    """The ``tau`` that maximises mean SQuAD-v2 F1, and that F1.
+
+    Every distinct decision is tried (:func:`threshold_candidates`). Ties go to the lower
+    threshold, i.e. to more abstention, as in the official script's search.
+    """
+    d = np.asarray(no_answer_score, dtype=float)
+    if not (len(d) == len(best_spans) == len(gold)):
+        raise ValueError("no_answer_score, best_spans and gold must have the same length")
+    if d.size == 0:
+        raise ValueError("no examples to choose a threshold on")
+    # F1 of each example if the system answers with its best span, and if it abstains.
+    _, f1_answer = squad_example_scores(gold, best_spans)
+    f1_abstain = np.array([float(not g) for g in gold])
+    candidates = threshold_candidates(d)
+    order = np.argsort(d, kind="stable")
+    sorted_d = d[order]
+    # Answering on the k lowest scores and abstaining on the rest, for every k.
+    gain = np.concatenate([[0.0], np.cumsum(f1_answer[order] - f1_abstain[order])])
+    answered = np.searchsorted(sorted_d, candidates, side="right")
+    totals = f1_abstain.sum() + gain[answered]
+    best = int(np.argmax(totals))  # the first maximum: the lowest threshold
+    return float(candidates[best]), float(totals[best] / d.size)
+
+
+def cross_fitted_predictions(
+    no_answer_score: Sequence[float],
+    best_spans: Sequence[str],
+    gold: Sequence[str],
+    groups: Sequence[str],
+    *,
+    folds: int = 2,
+    seed: int = 0,
+) -> tuple[list[str], list[float]]:
+    """Predictions whose threshold was chosen on the other folds only.
+
+    Examples are split into ``folds`` folds by group (e.g. the question string, so that
+    a question that recurs with several passages is never on both sides), with a fixed
+    random assignment of groups. Each fold is predicted with the :func:`best_threshold`
+    of the remaining folds. Returns the predictions and the threshold of each fold. This
+    measures how much choosing ``tau`` on the evaluated examples flatters the score.
+    """
+    d = np.asarray(no_answer_score, dtype=float)
+    unique = sorted(set(groups))
+    assignment = dict(
+        zip(unique, np.random.default_rng(seed).permutation(len(unique)) % folds, strict=True)
+    )
+    fold_of = np.array([assignment[g] for g in groups])
+    predictions = [""] * len(d)
+    taus = []
+    for fold in range(folds):
+        fit = np.flatnonzero(fold_of != fold)
+        tau, _ = best_threshold(d[fit], [best_spans[k] for k in fit], [gold[k] for k in fit])
+        taus.append(tau)
+        for k in np.flatnonzero(fold_of == fold):
+            predictions[k] = "" if d[k] > tau else best_spans[k]
+    return predictions, taus
 
 
 # --------------------------------------------------------------------------------------

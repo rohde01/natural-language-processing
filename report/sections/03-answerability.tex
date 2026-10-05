@@ -27,9 +27,9 @@
 \centering\footnotesize
 \setlength{\tabcolsep}{2.2pt}
 \input{tables/answerability}
-\caption{Answerability on validation: macro-F1 (M-F1), and P, R, F1 of the answerable (a)
-and unanswerable (u) classes. Unseen Q: Telugu rows whose question is not in training. The
-majority class (not shown) never predicts u; its M-F1 is 0.47, 0.49, 0.43, 0.49, 0.46.}
+\caption{Validation macro-F1 (M-F1) and P, R, F1 of the answerable (a) and unanswerable
+(u) class. Unseen Q: Telugu rows whose question is not in training.
+Majority class (never predicts u): M-F1 0.47, 0.49, 0.43, 0.49, 0.46.}
 \label{tab:baselines}
 \end{table*}
 
@@ -43,44 +43,43 @@ per language and kind.}
 \end{table}
 
 The \emph{majority class} predicts \emph{answerable}, the most frequent training label in
-every language. The \emph{rule} uses only the question and the context, has no learned
-parameters, and was designed on training data. A polar (yes/no) question has no
-extractable answer, so the rule predicts polar questions unanswerable and all others
-answerable. Arabic ones contain the particle \ar{هل}, and Korean and Telugu ones have a
-polar ending and no interrogative word (Appendix~\ref{sec:reproducibility}). Without
-translation the rule cannot compare question and passage by overlap: they share only
-script-invariant anchors, and under 2\% of training questions contain a Latin-script
-word.
+every language. The deterministic \emph{rule}, designed on training data, predicts polar
+(yes/no) questions unanswerable, as they have no extractable answer, and all others
+answerable. Arabic polar questions contain the particle \ar{هل}; Korean and Telugu ones
+have a polar ending and no interrogative word (Appendix~\ref{sec:reproducibility}).
+Without translation the rule cannot compare question and passage by overlap: they share
+only script-invariant anchors, and under 2\% of training questions contain a
+Latin-script word.
 
 \paragraph{Results.}
 The rule nearly solves Arabic and Korean without reading the passage, because there
-unanswerability lies in the form of the question: nearly every unanswerable question is a
-yes/no question (Table~\ref{tab:baselines}). Telugu's unanswerable questions are ordinary
-wh-questions (Section~\ref{sec:data}), so the rule never fires and only the passage could
-tell. Accuracy misleads: the majority class is 86\% accurate, with macro-F1 0.46.
+unanswerability lies in the form of the question: nearly every unanswerable question is
+yes/no (Table~\ref{tab:baselines}). Telugu's unanswerable questions are ordinary
+wh-questions, so the rule never fires and only the passage could tell. Accuracy misleads:
+the majority class is 86\% accurate, with macro-F1 0.46.
 
 \paragraph{Learned classifiers.}
 Both read question and passage, weight the classes inversely to their frequency, and
-abstain above probability 0.5. The \emph{logistic regression} has named binary features of
-the question (words, final characters), the passage (length, answer types) and both
-(shared anchors, question words paired with answer types; Appendix~\ref{sec:reproducibility}).
+abstain above probability 0.5. The \emph{logistic regression} has binary features of the
+question (words, final characters), the passage (length, answer types) and both (shared
+anchors, question words paired with answer types; Appendix~\ref{sec:reproducibility}).
 The \emph{BiLSTM} reads subwords through XLM-R's frozen input embeddings
 \citep{conneau-etal-2020-unsupervised}, the only pretrained space shared by all four
-languages. The question's encoding is appended to every passage subword read by
-a second BiLSTM, so it conditions every passage position. Question-only versions, and
-Telugu questions unseen in training, test whether the passage is read.
+languages; the question's encoding is appended to every passage subword before a second
+BiLSTM, so it conditions every passage position. Question-only versions, and Telugu
+questions unseen in training, test whether the passage is read.
 
 \paragraph{Results.}
 Learning helps only where the rule is blind, and mostly by memory
-(Table~\ref{tab:baselines}). On Arabic every model reproduces the rule, with \ar{هل} the
+(Table~\ref{tab:baselines}). On Arabic every model reproduces the rule; \ar{هل} is the
 regression's strongest feature. Korean marks a yes/no question only by lacking an
-interrogative word (2{,}403 of 2{,}422 training questions have an interrogative ending),
-and from 63 examples neither model learns that absence: the regression
+interrogative word (nearly all questions have an interrogative ending), and from 63
+examples neither model learns that absence: the regression
 weights topic words of single questions (\ko{베이컨은} `bacon'). On Telugu the
 question-only regression matches the full one, and on unseen questions both question-only
 models and the regression fall to the majority class. Only the BiLSTM uses the passage,
-flagging 13, 8 and 6 of these 16 unanswerable rows across seeds; half come from two
-questions, so the evidence is thin.
+flagging 13, 8 and 6 of these 16 unanswerable rows across seeds: thin evidence, as half
+come from two questions.
 
 \paragraph{Error analysis.}
 False abstentions all come from the question (Table~\ref{tab:errors}): Arabic yes/no

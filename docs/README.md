@@ -3,6 +3,7 @@
 | File | Notes |
 | --- | --- |
 | `project-description.pdf` | The Absalon project description. Original filename `Multilingual_machine_reading____DIKU_NLP_2026_2027_project-2.pdf`, marked "Last updated September 1, 2026". |
+| `part6-predictions.md` | What we expected of the Part 6 model, with refutation criteria, committed before the GPU run. |
 | `feedback/` | TA feedback from the weekly Absalon checkpoints, one file per checkpoint: the feedback verbatim, then what we did about each point. |
 
 The description says it "may be slightly adapted throughout the course", with

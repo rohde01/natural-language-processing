@@ -31,3 +31,21 @@ the repository is private, and a Colab clone would need a personal access token.
 Anything a TA suggests goes back into `src/` as a normal edit, reviewed through a
 pull request like any other change. Do not let the Colab copy become the source of
 truth.
+
+## The Part 6 GPU run
+
+Fine-tuning XLM-R (Part 6) is the one step that needs a GPU, so it runs on Colab from
+`part6_colab.ipynb`. The code still comes from this repository: it travels as a wheel
+built from a commit, never as a clone. Build the upload folder locally from a clean
+working tree:
+
+```bash
+bash scripts/build_colab_bundle.sh
+```
+
+This writes `dist/colab-part6/` with the wheel, `run_integrated_qa.py` and
+`BUILD_COMMIT`. Upload those three files and the notebook to Colab and run it. Each
+seed's results file records that commit and a SHA-256 of the installed package
+(`nlpproj.repro.package_digest`). `scripts/run_integrated_qa.py evaluate` checks the
+digest against the commit's sources. Copy the downloaded `part6-seed<S>.json` files to
+`results/part6-colab/`. The models stay on Drive.
