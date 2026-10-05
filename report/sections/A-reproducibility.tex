@@ -14,20 +14,21 @@
 \paragraph{Code.}
 % Keep the test count current: `uv run pytest` prints it.
 All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, with a
-pytest suite of 171 tests, all passing, that runs in seconds without a GPU or network
+pytest suite of 220 tests, all passing, that runs in seconds without a GPU or network
 access. Scripts under \texttt{scripts/} regenerate every table from the Hugging Face dataset:
 \texttt{data\_report.py} (Tables~\ref{tab:data} and~\ref{tab:tokens}),
 \texttt{run\_learned\_answerability.py} (Tables~\ref{tab:baselines}
 and~\ref{tab:errors}, recomputing the Part~2 baselines of \texttt{run\_baselines.py}),
-\texttt{run\_span\_labelling.py} (Table~\ref{tab:span}) and \texttt{run\_language\_model.py}
-(Table~\ref{tab:lm}, one run per language). Each writes a JSON file under \texttt{results/} with the numbers, the
+\texttt{run\_span\_labelling.py} (Table~\ref{tab:span}), \texttt{run\_language\_model.py}
+(Table~\ref{tab:lm}, one run per language) and \texttt{run\_integrated\_qa.py}
+(Table~\ref{tab:qa}, from the saved outputs of its GPU step). Each writes a JSON file under \texttt{results/} with the numbers, the
 hardware, the Python and library versions, the git commit and the device. The
 environment is pinned with \texttt{uv} (\texttt{pyproject.toml}, \texttt{uv.lock}). All
 code was written for this project. The span labeller and its BIO repair follow the token
 classifier of the course's Lab~2, and the language models' unknown-word threshold
 follows the Week~38 lecture on n-gram models. The logistic regression and its weight
-inspection follow Lab~3, the error analysis Lab~4, and the BiLSTM's packed sequences
-and gradient clipping Lab~5.
+inspection follow Lab~3, the error analysis Lab~4, the BiLSTM's packed sequences
+and gradient clipping Lab~5, and the QA model's training and decoding Lab~6.
 
 \paragraph{Environment.}
 All Part~2--5 results come from one machine: an Apple M1 Pro CPU (arm64; macOS~26.6 for
@@ -117,6 +118,49 @@ diagnostics cited in Section~\ref{sec:lm} are in one JSON file per language unde
 \texttt{results/}. The AUC in Section~\ref{sec:lm} is the ROC AUC of a question's
 perplexity as a score for an unanswerable row: below 0.5 when unanswerable rows score
 lower.
+
+\paragraph{Integrated QA.}
+The model is \texttt{xlm-roberta-base} (revision \texttt{e73636d}, the tokenizer of
+Parts~2 and~5) with a new start/end head: 277{,}454{,}594 parameters, all fine-tuned, of
+which 1{,}538 are the head's. Questions are cut at 64 subwords (the longest has 63). A
+passage that does not fit beside its question in 512 subwords is split into windows that
+overlap by 128 subwords: 6{,}417 training windows (76 passages split, at most into 4)
+and 1{,}175 validation windows (19 split). With transformers~5.16.1 and tokenizers~0.23.2,
+the tokenizer's built-in windowing (\texttt{return\_overflowing\_tokens} with
+\texttt{truncation="only\_second"}, as in Lab~6) stops short of the end of 71 training
+and 15 validation passages at these settings, and 6 training answers lie in the tail no
+window covers. Our windows cover every passage subword, which a test checks. Every
+training answer lies whole in some window. For 5{,}601 of its 5{,}975 labelled windows
+the subwords give back the exact answer string; the others add attached punctuation or
+are Part~3's widened in-word boundaries. Training follows Lab~6: AdamW at $2\cdot10^{-5}$
+with weight decay 0.01 (none on biases and LayerNorm weights), linear warm-up over the
+first 10\% of 1{,}206 updates and linear decay, and labels at \texttt{<s>} for windows
+without the answer. Updates use 16 windows (batches of 8 grouped by length, gradients
+accumulated over 2), clipping at 1.0, fp16 autocast with loss scaling, and 3 epochs. The
+span head is initialised after seeding with seeds 0, 1 and 2. Decoding searches the 20
+highest start and end logits of each window. Training ran on Google Colab on one NVIDIA
+Tesla T4 (15\,GB; CUDA~13.0, cuDNN~9.27) with Python~3.13.15, PyTorch~2.11.0,
+transformers~5.16.1, tokenizers~0.23.2 and datasets~4.8.5, from a wheel of the package
+built at commit \texttt{e714027}. Each run records the SHA-256 of the installed package,
+which matches that commit's sources. An epoch takes about 130\,s and a seed 7.3 minutes
+in all (6.5 of them training), with at most 6.0\,GB of GPU memory. PyTorch's
+deterministic algorithms were requested, but some GPU kernels have none, so a rerun may
+differ slightly. Every run therefore saves each validation example's null score and five
+best spans after every epoch (\texttt{results/part6-colab/}), and thresholds, scores and
+tables are recomputed from these on a CPU in under 2 minutes. All three seeds select
+epoch 3, with $\tau = -2.63$, $-4.10$ and $-2.51$ (validation F1 0.601, 0.599, 0.607).
+Across seeds the s.d.\ is 0.004 for F1, 0.008 for EM and 0.02 for macro-F1 (0.07 on
+unseen Telugu questions). The half-split check assigns distinct validation questions to
+two folds (seed 0), so a recurring question stays in one fold. SQuAD scoring follows the
+official script, against which a test checks our code, so the Telugu answer `A' (vitamin
+A) normalises to nothing and counts as no answer; answerability keeps it answerable. The
+retrained labeller of the pipeline reproduces Part~3's EM for every seed. The error
+sample draws, with seed 0, up to three errors per language and kind from the errors of
+seed 0 at its $\tau$ (Arabic 0, 27 and 162 false answers, false abstentions and inexact
+spans; Korean 2, 22, 140; Telugu 71, 9, 141). The categories were assigned by reading
+each question, passage, gold answer and prediction, and are in
+\texttt{results/part6-error-annotations.csv}. Predictions were committed before the GPU
+run (\texttt{docs/part6-predictions.md}).
 
 \todo{Table: per model -- hardware, library versions, seeds, training time, number
 of training examples}

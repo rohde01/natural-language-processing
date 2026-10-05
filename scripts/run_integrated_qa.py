@@ -119,8 +119,8 @@ ERROR_KINDS = (FALSE_ANSWER, FALSE_ABSTENTION, WRONG_SPAN)
 # Table 7: model name -> metric columns. The empty output (always abstain) is in the
 # caption: its EM and F1 equal the unanswerable share of Table 1.
 TABLE_GROUPS = {
-    "pipeline": ("Rule + labeller", ("em", "f1", "f1_ans")),
-    "xlmr": ("XLM-R (mean of 3 seeds)", ("em", "f1", "f1_ans", "em_unans", "macro_f1")),
+    "pipeline": ("Pipeline", ("em", "f1")),
+    "xlmr": ("XLM-R", ("em", "f1", "f1_ans", "em_unans", "macro_f1")),
 }
 
 
@@ -529,7 +529,7 @@ def write_tables(summary: dict) -> None:
             [(name, reports[key], metrics) for key, (name, metrics) in TABLE_GROUPS.items()],
             headers=QA_METRIC_HEADERS,
             generated_by="scripts/run_integrated_qa.py",
-            group_gap="6pt",
+            group_gap="5pt",
         ),
         encoding="utf-8",
     )
