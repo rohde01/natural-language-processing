@@ -18,7 +18,7 @@ row,lang,error,category,gloss,note,checked_by
 1120,te,false answer,"Right type, wrong referent",Who is the producer of the film Bharat Ane Nenu?,"The passage is about another film, Ala Modalaindi, directed by Nandini Reddy; the model returns her name. Question seen in training.",
 72,te,false abstention,Needs inference,"Of the 70% of the world that is water, what share do people use for daily needs?",The passage gives '2.8% fresh'; linking fresh water to daily use is left to the reader. The model abstains (d = 4.16).,
 220,te,false abstention,Year not in passage,What was Kerala's literacy rate in 2018?,The passage gives 93.91% 'in the 2011 census'; abstaining on the 2018 question is defensible.,
-1074,te,false abstention,Needs inference,Which heaven did Vishvamitra build?,The narrative never says he built it; 'Trishanku heaven' is the runner-up span. Question seen in training.,
+1074,te,false abstention,Memorised question,Which heaven did Vishvamitra build?,"The passage says he 'creates the Trishanku heaven'; the question's one training row is unanswerable, and the model abstains (d = -1.93, near tau), as the BiLSTM does (Part 5).",
 5,te,wrong span,Wrong answer type,Which government passed the Information Act 2005?,Answers when ('11 May 2005') instead of which government ('India').,
 20,te,wrong span,Debatable gold,Where was the Christian mission first established in India?,A where-question whose gold is a time ('6th century AD'); the long predicted span contains both Kerala and the gold.,
 233,te,wrong span,Span too long,What is water flow measured with?,The span adds 'two common approaches to flow measurement' and 'each making use of a variety of technologies' around the gold.,
