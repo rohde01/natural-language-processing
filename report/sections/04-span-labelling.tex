@@ -16,7 +16,7 @@ over words, not subword pieces, and answer boundaries inside a word (76 in train
 validation) widen the span to whole words. Tests cover an answer at
 character~0, multi-token answers, adjacent punctuation, unanswerable examples and
 widening, and every aligned answer maps back exactly.
-
+\newline
 The \emph{labeller}, a log-linear classifier trained with SGD on log-loss, scores O, B
 and I for each context token. As question and passage share almost no words, the question
 can signal only the kind of answer sought. The question's language and tokens are each
