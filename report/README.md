@@ -78,9 +78,10 @@ builds a `\draftfalse` copy with `zref-savepos` markers around each section and 
 each table, and prints each section's and each table's pages and the body end (`--draft`
 measures the PDF the TA reads). A column stretched to the page bottom (`\flushbottom`)
 makes the section that ends it look longer than it is, so the script adds
-`\raggedbottom`. Tables 3 and 5 are meant to be
-extended by Parts 5 and 6
-(same metrics, same splits) rather than duplicated. Anything needed only for
+`\raggedbottom`. Part 5 extended Table 3 rather than duplicating it. Part 6 has a
+table of its own (Table 7), because SQuAD-v2 metrics are not those of Tables 3 or 5 and
+neither table has room for another column group; it compares abstention with Table 3
+and spans with Table 5 in the text. Anything needed only for
 reproducibility (hyperparameters, grids, timings) belongs in the appendix, which does
 not count.
 
@@ -193,9 +194,29 @@ and 5 in the same proportion as before.
 Without TODO markers, Part 5 now ends at the foot of page 3, so Parts 6–8, limitations
 and conclusion have 2.01 pages against their 2.0 budget. §4 stays at 0.60 because
 the additions it gained (test results, the F1 definition in the caption) cost as much
-as its cuts. Part 6 should extend Tables 3 and 5 with the integrated model rather than
-add tables of its own. The draft PDF with TODO markers goes from 3.34 to 3.24 pages of
+as its cuts. (This update said Part 6 should extend Tables 3 and 5; the Part 6 plan
+replaced that with a one-column Table 7, see above.) The draft PDF with TODO markers goes from 3.34 to 3.24 pages of
 body.
+
+**Update, 5 October 2026 (Part 6: integrated QA).** §6 holds the method, Table 7 and
+the takeaway-first results. The error analysis gives its category counts in the text
+rather than in a second table: a 12-row table of categories cost 0.17 page, and the
+section came to 0.97 with it. The script still writes `tables/integrated-qa-errors.tex`
+(per language) from the annotations, for the record. Measured the same way:
+
+| Part | Budget | 5 Oct (Part 6) |
+| --- | --- | --- |
+| Title block + §1 | 0.35 | 0.26 |
+| 2 — §2 and §3 | 1.1 | 1.01 |
+| 3 — §4 | 0.55 | 0.60 |
+| 4 — §5 | 0.45 | 0.53 |
+| 5 — §3 | 0.55 | 0.60 |
+| 6 — §6 (text and Table 7) | 0.7 | 0.71 |
+| **Title, §1, Parts 2–6** | **3.7** | **3.70** (rows rounded) |
+
+Parts 7–8, limitations and conclusion have 1.30 pages against their 1.3 budget. Without
+TODO markers, the body ends at 3.79 pages, including the stack of empty §7–§10 headings.
+The draft PDF with TODO markers, as the TA reads it, has 3.91 pages of body (was 3.24).
 
 ## Built-in guards
 

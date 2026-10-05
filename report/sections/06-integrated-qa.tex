@@ -14,5 +14,60 @@
 % Error analysis: at least ten more validation errors from all three languages, with a
 % linguistically or task-motivated taxonomy -- explicitly NOT just short/medium/long
 % input or low/medium/high confidence.
+%
+% Numbers come from results/part6-integrated-qa.json, written by
+% `scripts/run_integrated_qa.py evaluate` from the per-seed Colab outputs in
+% results/part6-colab/; the same command generates Table 7 (tables/integrated-qa.tex).
+% Predictions made before the GPU run: docs/part6-predictions.md.
 
-\todo{Part 6: fine-tuned multilingual QA model, no-answer threshold, error taxonomy}
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\input{tables/integrated-qa}
+\caption{Validation SQuAD-v2 EM and F1, F1 on answerable (a) and EM on unanswerable (u)
+questions, and answerability macro-F1 (M-F1) at the chosen $\tau$. Pipeline: Rule +
+labeller. Means of 3 seeds. Always abstaining: EM = F1 = 0.13, 0.05, 0.24, 0.06, 0.14.}
+\label{tab:qa}
+\end{table}
+
+As in Lab~6, we fine-tune \texttt{xlm-roberta-base}
+\citep{conneau-etal-2020-unsupervised} with a head that scores each subword as the
+answer's start and end, here jointly on all 6{,}335 training rows. The input is the question, then the passage; the 76 inputs longer than
+512 subwords are split into overlapping windows, which we build ourselves because the
+tokenizer's own drop some passage tails (Appendix~\ref{sec:reproducibility}).
+Unanswerable rows and windows without the whole answer point to the start token
+\texttt{<s>}.
+
+The \emph{no-answer score} is $d = s_\text{null} - s_\text{span}$: the start plus end
+score of \texttt{<s>} (lowest over windows) minus that of the best span within the
+passage (at most 64 subwords). The model returns no answer when $d > \tau$. Per seed,
+$\tau$ and the epoch maximise validation SQuAD-v2 F1, as in the official script. The
+baseline, \emph{Rule + labeller}, chains the earlier parts without new training: the
+polar rule abstains, otherwise the labeller's forced span is the answer.
+
+\paragraph{Results.}
+One fine-tuned model answers far better than the earlier parts chained together, but
+abstains worse than the Part~5 classifiers (Table~\ref{tab:qa}). Its best span is exact
+for 46\% of answerable questions under the Part~3 code, twice the labeller's 22\%
+(Table~\ref{tab:span}): reading question and passage together, it finds which candidate
+of the right class is asked for, the labeller's main failure. Many spans are right but
+too long, so F1$_\text{a}$ exceeds EM$_\text{a}$ by 0.11.
+
+As only 7\% of training windows point to \texttt{<s>}, the model abstains on just 43\%
+of unanswerable questions at $\tau = 0$; the tuned $\tau$ ($-2.5$ to $-4.1$) lowers the
+bar. In Arabic and Korean it then catches nearly every yes/no question, but also abstains
+on 5--6\% of answerable ones, which costs the small unanswerable class its precision:
+macro-F1 is 0.89 and 0.80, below the rule (0.96, 0.91) and our predicted 0.90. In Telugu, whose unanswerable questions are ordinary wh-questions, it abstains
+on only 29\% of them, and on 10\% where the question is unseen (macro-F1 0.54, against
+the BiLSTM's 0.79). Exact McNemar tests find the BiLSTM right more often than XLM-R in
+every seed ($p \le 0.0003$), and the logistic regression in two of three ($p < 0.05$).
+Taking $\tau$ from the other half of the questions lowers F1 only from 0.602 to 0.597.
+
+\paragraph{Errors.}
+Of 23 errors of seed 0 (at most three per language and kind), three of five false
+answers are of the right type but for a different referent: how
+malaria is transmitted, for who found its cure (Telugu). Five of nine false abstentions
+are descriptions (Hitler's `original occupation', Korean) or must be inferred, two are
+yes/no questions labelled answerable, and one is a memorised question (Table~\ref{tab:errors}). Five of nine inexact spans are too long or have
+debatable gold (a full date for `in which year', Arabic); three have a wrong candidate or
+type.

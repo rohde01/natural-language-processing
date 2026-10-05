@@ -8,15 +8,27 @@ result writes :func:`environment_info` next to the numbers.
 
 from __future__ import annotations
 
+import hashlib
 import platform
 import random
 import subprocess
 from datetime import UTC, datetime
 from importlib import metadata
+from pathlib import Path
 
 import numpy as np
 
-PACKAGES = ("torch", "transformers", "datasets", "evaluate", "scikit-learn", "pandas", "numpy")
+PACKAGES = (
+    "torch",
+    "transformers",
+    "tokenizers",
+    "datasets",
+    "evaluate",
+    "accelerate",
+    "scikit-learn",
+    "pandas",
+    "numpy",
+)
 
 
 def _mac_chip() -> str | None:
@@ -42,6 +54,43 @@ def _git_commit() -> str | None:
     except (OSError, subprocess.CalledProcessError):
         return None
     return out.stdout.strip() or None
+
+
+def _gpu() -> dict[str, object] | None:
+    """The CUDA device, its memory and the CUDA/cuDNN versions, if there is one."""
+    try:
+        import torch
+    except ImportError:  # pragma: no cover
+        return None
+    if not torch.cuda.is_available():
+        return None
+    props = torch.cuda.get_device_properties(0)
+    return {
+        "name": props.name,
+        "memory_gib": round(props.total_memory / 2**30, 1),
+        "count": torch.cuda.device_count(),
+        "cuda": torch.version.cuda,
+        "cudnn": torch.backends.cudnn.version(),
+    }
+
+
+def package_digest() -> str:
+    """SHA-256 of the ``nlpproj`` source files as imported, in name order.
+
+    Identifies the code a run used where there is no git checkout, e.g. a Colab runtime
+    with the package installed from a wheel. :func:`source_digest` computes the same
+    over a commit's files, to check which commit that was.
+    """
+    root = Path(__file__).resolve().parent
+    return source_digest({path.name: path.read_bytes() for path in root.glob("*.py")})
+
+
+def source_digest(files: dict[str, bytes]) -> str:
+    """SHA-256 over ``{file name: contents}``, in name order (see :func:`package_digest`)."""
+    digest = hashlib.sha256()
+    for name in sorted(files):
+        digest.update(name.encode() + b"\0" + files[name] + b"\0")
+    return digest.hexdigest()
 
 
 def pick_device() -> str:
@@ -82,5 +131,7 @@ def environment_info() -> dict[str, object]:
         "machine": platform.machine(),
         "chip": _mac_chip(),
         "device": pick_device(),
+        "gpu": _gpu(),
+        "package_sha256": package_digest(),
         "versions": versions,
     }
