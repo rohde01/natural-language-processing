@@ -44,7 +44,10 @@ to nothing counts as no answer, as in the official script. Each example has one 
 answer. Scores are per example and averaged; ``em_ans``/``f1_ans`` average over the
 answerable examples and ``em_unans`` over the unanswerable ones (on them, F1 equals
 EM). Answerability is read off the output (non-empty means *answerable*) and scored with
-:func:`answerability_scores`.
+:func:`answerability_scores`. Which examples are answerable comes from the dataset's
+``answerable`` field when it is given, so that the classes are those of the answerability
+tables: one Telugu validation answer, "A" (vitamin A), normalises to nothing, so SQuAD
+scoring treats it as no answer, but it remains an answerable example.
 
 A model that scores *no answer* by a number ``d`` (higher means more confident there is
 no answer) returns the empty string when ``d > tau`` and its best span otherwise.
@@ -343,18 +346,28 @@ QA_METRIC_HEADERS = {
 }
 
 
-def qa_scores(gold: Sequence[str], predictions: Sequence[str]) -> dict[str, float]:
+def qa_scores(
+    gold: Sequence[str],
+    predictions: Sequence[str],
+    answerable: Sequence[bool] | None = None,
+) -> dict[str, float]:
     """SQuAD-v2 EM and F1 (overall, answerable, unanswerable) and answerability scores.
 
-    ``gold`` comes from :func:`squad_gold`, so an empty gold string is an unanswerable
-    example. No examples give counts of 0 and NaN scores.
+    ``gold`` comes from :func:`squad_gold`. ``answerable`` gives the classes; without
+    it, an empty gold string marks an unanswerable example. No examples give counts of
+    0 and NaN scores.
     """
     if len(gold) != len(predictions):
         raise ValueError(f"length mismatch: {len(gold)} vs {len(predictions)}")
+    if answerable is not None and len(answerable) != len(gold):
+        raise ValueError(f"length mismatch: {len(answerable)} vs {len(gold)}")
     if not gold:
         return {"n": 0, "n_ans": 0, "n_unans": 0, **dict.fromkeys(QA_COLUMNS[4:], math.nan)}
     em, f1 = squad_example_scores(gold, predictions)
-    has_answer = np.array([bool(g) for g in gold])
+    if answerable is None:
+        has_answer = np.array([bool(g) for g in gold])
+    else:
+        has_answer = np.asarray(answerable, dtype=bool)
     n_ans = int(has_answer.sum())
     n_unans = len(gold) - n_ans
     answerability = answerability_scores(has_answer, [bool(p) for p in predictions])
@@ -379,8 +392,12 @@ def qa_report(
     *,
     lang_order: Sequence[str] = LANGS,
     subsets: Mapping[str, Sequence[bool]] | None = None,
+    answerable: Sequence[bool] | None = None,
 ) -> pd.DataFrame:
-    """One row per language, then any named subset, then ``all``; columns :data:`QA_COLUMNS`."""
+    """One row per language, then any named subset, then ``all``; columns :data:`QA_COLUMNS`.
+
+    ``answerable`` is passed on to :func:`qa_scores`.
+    """
     if not (len(gold) == len(predictions) == len(langs)):
         raise ValueError("gold, predictions and langs must have the same length")
     lang_arr = np.asarray(langs)
@@ -394,7 +411,8 @@ def qa_report(
     rows = []
     for name, mask in masks.items():
         index = np.flatnonzero(mask)
-        scores = qa_scores([gold[k] for k in index], [predictions[k] for k in index])
+        classes = None if answerable is None else [bool(answerable[k]) for k in index]
+        scores = qa_scores([gold[k] for k in index], [predictions[k] for k in index], classes)
         rows.append({"lang": name, **scores})
     return pd.DataFrame(rows, columns=QA_COLUMNS)
 

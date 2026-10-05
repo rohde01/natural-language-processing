@@ -427,11 +427,11 @@ def pipeline_spans(train_frame: pd.DataFrame, validation: pd.DataFrame) -> dict[
 
 
 def error_sample(
-    validation: pd.DataFrame, predictions: list[str], gold: list[str]
+    validation: pd.DataFrame, predictions: list[str], gold: list[str], answerable: np.ndarray
 ) -> tuple[list[int], dict[str, dict[str, int]], dict[int, str]]:
     """Up to :data:`ERRORS_PER_CELL` errors per language and kind, drawn with a fixed seed."""
     em, _ = squad_example_scores(gold, predictions)
-    has_gold = np.array([bool(g) for g in gold])
+    has_gold = np.asarray(answerable, dtype=bool)
     answered = np.array([bool(p) for p in predictions])
     kinds = {
         FALSE_ANSWER: ~has_gold & answered,
@@ -551,12 +551,12 @@ def evaluate() -> None:
     contexts = validation["context"].tolist()
     questions = validation["question"].tolist()
     langs = validation["lang"].tolist()
-    gold_answerable = np.array([bool(g) for g in gold])
+    gold_answerable = validation["answerable"].astype(bool).to_numpy()
     seen = seen_questions(questions, train_frame["question"].tolist())
     subsets = {TE_UNSEEN: (validation["lang"] == "te").to_numpy() & ~seen}
 
     def report(predictions):
-        return qa_report(gold, predictions, langs, subsets=subsets)
+        return qa_report(gold, predictions, langs, subsets=subsets, answerable=gold_answerable)
 
     runs = load_runs(validation)
     per_seed, selected = {}, {}
@@ -664,7 +664,9 @@ def evaluate() -> None:
             }
 
     # Errors of seed 0 at its own threshold.
-    rows, error_counts, kind_of = error_sample(validation, selected[0]["predictions"], gold)
+    rows, error_counts, kind_of = error_sample(
+        validation, selected[0]["predictions"], gold, gold_answerable
+    )
     says = {True: "answer", False: "abstain"}
     columns = {
         "rule": [says[bool(v)] for v in rule],

@@ -291,6 +291,22 @@ def test_qa_scores_by_hand() -> None:
     assert s["unans_precision"] == 1.0 and math.isclose(s["unans_recall"], 0.5)
 
 
+def test_answerability_classes_come_from_the_dataset_flag_when_given() -> None:
+    # "A" (vitamin A) normalises to nothing: SQuAD scoring treats it as no answer.
+    answerable = [True, True, False]
+    gold = squad_gold(answerable, ["Paris", "A", "no"])
+    assert gold == ["Paris", "", ""]
+    pred = ["Paris", "", ""]
+    by_gold = qa_scores(gold, pred)
+    by_flag = qa_scores(gold, pred, answerable)
+    assert (by_gold["n_ans"], by_flag["n_ans"]) == (1, 2)
+    assert by_gold["em"] == by_flag["em"] == 1.0  # EM and F1 do not change
+    # Abstaining on the answerable "A" row is a missed answerable example.
+    assert by_flag["ans_recall"] == 0.5 and by_gold["ans_recall"] == 1.0
+    report = qa_report(gold, pred, ["te", "te", "te"], answerable=answerable)
+    assert report.set_index("lang").loc["te", "n_unans"] == 1
+
+
 def test_qa_report_rows_and_empty_language() -> None:
     gold = ["Paris", "", "Tower", ""]
     pred = ["Paris", "", "", "x"]
