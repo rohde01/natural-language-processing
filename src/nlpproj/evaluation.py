@@ -531,15 +531,17 @@ def _row_label(lang: str) -> str:
     return ROW_LABELS.get(lang, lang)
 
 
-def _cell(value: object) -> str:
+def _cell(value: object, *, leading_zero: bool = True) -> str:
     """Two decimals, or ``--`` for a missing value (``None``, NaN or ``pd.NA``).
 
     Takes the raw cell: a column that is missing for every language holds ``None``
-    rather than NaN, and ``float(None)`` would raise.
+    rather than NaN, and ``float(None)`` would raise. Without ``leading_zero``, a value
+    below 1 drops its leading zero (``.96``), which narrows a wide table.
     """
     if value is None or pd.isna(value):
         return "--"
-    return f"{float(value):.2f}"
+    text = f"{float(value):.2f}"
+    return text[1:] if not leading_zero and text.startswith("0.") else text
 
 
 def grouped_table_latex(
@@ -548,12 +550,14 @@ def grouped_table_latex(
     headers: dict[str, str],
     generated_by: str,
     group_gap: str = "10pt",
+    leading_zero: bool = True,
 ) -> str:
     """Render reports as one booktabs table: a row per language, a column group per model.
 
     ``groups`` holds ``(model name, report, metric columns)``, and ``headers`` maps each
     metric column to its header cell. All reports must have the same per-language
-    ``n``, which is printed once. ``group_gap`` is the space before each model group.
+    ``n``, which is printed once. ``group_gap`` is the space before each model group;
+    ``leading_zero`` is passed on to the cell format.
     """
     if not groups:
         raise ValueError("no models to render")
@@ -590,7 +594,7 @@ def grouped_table_latex(
         cells = [_row_label(lang), str(int(first.loc[lang, "n"]))]
         for _, report, metrics in groups:
             row = report.set_index("lang").loc[lang]
-            cells.extend(_cell(row[m]) for m in metrics)
+            cells.extend(_cell(row[m], leading_zero=leading_zero) for m in metrics)
         if lang == "all":
             lines.append(r"\midrule")
         lines.append(" & ".join(cells) + r" \\")

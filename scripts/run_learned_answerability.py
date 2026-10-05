@@ -436,12 +436,15 @@ def write_tables(summary: dict) -> None:
         TABLE_NAMES["recurrent"]: pd.DataFrame(summary["recurrent"]["full"]["validation_mean"]),
     }
     # Full width (table*): a column group per model, so that each language is one row.
+    # 23 columns fit the text width only without leading zeros (and with the section's
+    # \tabcolsep of 2pt).
     (TABLES / "answerability.tex").write_text(
         grouped_table_latex(
             [(name, report, ANSWERABILITY_TABLE_METRICS) for name, report in reports.items()],
             headers={**ANSWERABILITY_METRIC_HEADERS, "macro_f1": "M-F1"},
             generated_by="scripts/run_learned_answerability.py",
-            group_gap="8pt",
+            group_gap="7pt",
+            leading_zero=False,
         ),
         encoding="utf-8",
     )

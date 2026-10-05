@@ -291,6 +291,19 @@ def test_qa_scores_by_hand() -> None:
     assert s["unans_precision"] == 1.0 and math.isclose(s["unans_recall"], 0.5)
 
 
+def test_grouped_table_can_drop_leading_zeros() -> None:
+    report = pd.DataFrame(
+        [{"lang": "ar", "n": 2, "macro_f1": 0.957}, {"lang": "all", "n": 2, "macro_f1": 1.0}]
+    )
+    groups = [("Rule", report, ["macro_f1"])]
+    narrow = grouped_table_latex(
+        groups, headers={"macro_f1": "M-F1"}, generated_by="t", leading_zero=False
+    )
+    assert "& .96 \\\\" in narrow and "& 1.00 \\\\" in narrow
+    wide = grouped_table_latex(groups, headers={"macro_f1": "M-F1"}, generated_by="t")
+    assert "& 0.96 \\\\" in wide
+
+
 def test_answerability_classes_come_from_the_dataset_flag_when_given() -> None:
     # "A" (vitamin A) normalises to nothing: SQuAD scoring treats it as no answer.
     answerable = [True, True, False]
