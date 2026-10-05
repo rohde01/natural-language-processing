@@ -63,9 +63,9 @@ squeeze for October.
 | Title block + introduction | §1 | 0.35 |
 | 2 — data report | §2, Tables 1–2 | 0.6 |
 | 2 — answerability baselines | §3, Table 3 | 0.5 |
-| 3 — span labelling | §4, Table 4 | 0.55 |
-| 4 — language models (two experiments) | §5 | 0.45 |
-| 5 — learned answerability + error analysis | §3, Table 3 | 0.55 |
+| 3 — span labelling | §4, Table 5 | 0.55 |
+| 4 — language models (two experiments) | §5, Table 6 | 0.45 |
+| 5 — learned answerability + error analysis | §3, Tables 3–4 | 0.55 |
 | 6 — integrated QA + error analysis | §6 | 0.7 |
 | 7 — extensions (two) | §8 | 0.55 |
 | 8 — challenge set | §7 | 0.45 |
@@ -73,9 +73,12 @@ squeeze for October.
 | **Total** | | **5.0** |
 
 The shares are targets, not quotas: move space where the analysis is, but take it
-from somewhere explicit. Measure in a `\draftfalse` build, by eye or with `zref-savepos`
-markers before each section. A column stretched to the page bottom (`\flushbottom`)
-makes the section that ends it look longer than it is. Tables 3 and 4 are meant to be
+from somewhere explicit. Measure with `uv run python scripts/measure_pages.py`, which
+builds a `\draftfalse` copy with `zref-savepos` markers around each section and inside
+each table, and prints each section's and each table's pages and the body end (`--draft`
+measures the PDF the TA reads). A column stretched to the page bottom (`\flushbottom`)
+makes the section that ends it look longer than it is, so the script adds
+`\raggedbottom`. Tables 3 and 5 are meant to be
 extended by Parts 5 and 6
 (same metrics, same splits) rather than duplicated. Anything needed only for
 reproducibility (hyperparameters, grids, timings) belongs in the appendix, which does
@@ -159,6 +162,40 @@ The 0.07 page by which Title, §1 and Parts 2–5 exceed their 3.0 is the Part 3
 recorded above, less the introduction's slack. Parts 6–8, limitations and conclusion
 have 1.93 pages against their 2.0 budget. The draft PDF with TODO markers, as the TA reads
 it, goes from 2.78 to 3.34 pages of body.
+
+**Update, 5 October 2026 (TA feedback on Parts 2–5,
+[`../docs/feedback/parts-2-5.md`](../docs/feedback/parts-2-5.md)).** The TA asked for
+three additions and again named length as the main problem. The additions went in:
+
+- Table 1 has its per-split overall rows back.
+- Table 5 gives the empty output's answer-token F1, and its caption names the metric.
+- §4 says that the BIO tests pass, and the appendix gives the suite's size.
+
+Cuts across §2–§5 paid for them and for the 0.07-page overrun. Every caption was
+shortened. Details moved to the appendix (the `<unk>` threshold's rationale, the
+zero-width characters) or were dropped where the report already gives them elsewhere:
+the overall counts (now in Table 1), the labeller's settings selection (appendix), and
+the script tokens for `when` and `how many` (five of the six are in Table 2). Measured
+the same way, with the measurement script rebuilt and now kept in the repository as
+`scripts/measure_pages.py`. It credits a `table*` with both columns, and before any edit
+it reproduced the 28 September shares. Table 3's 0.22 page is split between Parts 2
+and 5 in the same proportion as before.
+
+| Part | 28 Sep | 5 Oct | Budget |
+| --- | --- | --- | --- |
+| Title block + §1 | 0.26 | 0.26 | 0.35 |
+| 2 — §2 and §3 (text, and Table 3 at its Part 2 size) | 1.04 | 1.01 (0.66 + 0.22 + 0.13) | 1.1 |
+| 3 — §4 | 0.60 | 0.60 | 0.55 |
+| 4 — §5 | 0.57 | 0.53 | 0.45 |
+| 5 — §3 (text, Table 3's growth, Table 4) | 0.61 | 0.60 (0.40 + 0.09 + 0.11) | 0.55 |
+| **Title, §1, Parts 2–5** | **3.07** | **2.99** (rows rounded) | **3.0** |
+
+Without TODO markers, Part 5 now ends at the foot of page 3, so Parts 6–8, limitations
+and conclusion have 2.01 pages against their 2.0 budget. §4 stays at 0.60 because
+the additions it gained (test results, the F1 definition in the caption) cost as much
+as its cuts. Part 6 should extend Tables 3 and 5 with the integrated model rather than
+add tables of its own. The draft PDF with TODO markers goes from 3.34 to 3.24 pages of
+body.
 
 ## Built-in guards
 

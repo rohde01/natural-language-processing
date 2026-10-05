@@ -132,6 +132,13 @@ current):
 ./scripts/build_report.sh
 ```
 
+Measure each section's share of the 5-page body against the budget in
+`report/README.md`:
+
+```bash
+uv run python scripts/measure_pages.py
+```
+
 Export a generative-AI interaction log at a milestone:
 
 ```bash

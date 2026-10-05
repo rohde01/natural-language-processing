@@ -464,7 +464,11 @@ def write_span_table(summary: dict) -> None:
     (TABLES / "span-labelling.tex").write_text(
         span_table_latex(
             [
-                ("Empty", pd.DataFrame(summary["baselines"]["empty"]["validation"]), ["em"]),
+                (
+                    "Empty",
+                    pd.DataFrame(summary["baselines"]["empty"]["validation"]),
+                    ["tok_f1", "em"],
+                ),
                 (
                     r"Ctx.\ only",
                     pd.DataFrame(models["context_only"]["validation_mean"]),

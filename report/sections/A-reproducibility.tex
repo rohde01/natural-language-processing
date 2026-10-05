@@ -12,9 +12,10 @@
 % new results or arguments needed to support the report's main claims.
 
 \paragraph{Code.}
+% Keep the test count current: `uv run pytest` prints it.
 All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, with a
-pytest suite that runs in seconds without a GPU or network access. Scripts under
-\texttt{scripts/} regenerate every table from the Hugging Face dataset:
+pytest suite of 171 tests, all passing, that runs in seconds without a GPU or network
+access. Scripts under \texttt{scripts/} regenerate every table from the Hugging Face dataset:
 \texttt{data\_report.py} (Tables~\ref{tab:data} and~\ref{tab:tokens}),
 \texttt{run\_learned\_answerability.py} (Tables~\ref{tab:baselines}
 and~\ref{tab:errors}, recomputing the Part~2 baselines of \texttt{run\_baselines.py}),
@@ -98,9 +99,11 @@ histories, per-example probabilities and the counts cited in
 Section~\ref{sec:answerability} are in \texttt{results/part5-learned-answerability.json}.
 
 \paragraph{Language models.}
-The deleted zero-width characters are Unicode format characters (category Cf), mostly
-zero-width non-joiners inside Telugu words, which the tokeniser of
-Section~\ref{sec:data} would treat as punctuation. Our Kneser--Ney implementation
+Zero-width characters are deleted from the tokens. They are Unicode format characters
+(category Cf), mostly zero-width non-joiners inside Telugu words, which the tokeniser of
+Section~\ref{sec:data} would treat as punctuation. The \texttt{<unk>} threshold (training
+singletons) is fixed rather than tuned, as perplexity falls when more types become
+\texttt{<unk>}. Our Kneser--Ney implementation
 (\texttt{nlpproj.language\_model}) is tested against probabilities worked out by hand.
 Each order $k$ has one discount $D_k = n_1/(n_1 + 2n_2)$, from the numbers of order-$k$
 n-grams seen once and twice; n-grams starting with \texttt{<s>} keep their raw counts at

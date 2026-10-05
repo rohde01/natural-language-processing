@@ -53,11 +53,9 @@ SUBWORD_MODEL = "xlm-roberta-base"
 
 def write_tables(stats: pd.DataFrame, top: dict[str, list[tuple[str, int]]]) -> None:
     TABLES.mkdir(exist_ok=True)
-    # Overall counts and answerable shares are in the report text, so Table 1 has only
-    # the per-language rows (the subword table, not in the report, keeps them).
-    (TABLES / "data-stats.tex").write_text(
-        stats_table_latex(stats, include_all=False), encoding="utf-8"
-    )
+    # Table 1 has an overall row per split: the TA asked for it at the Parts 2-5
+    # checkpoint (docs/feedback/parts-2-5.md).
+    (TABLES / "data-stats.tex").write_text(stats_table_latex(stats), encoding="utf-8")
     (TABLES / "data-stats-subwords.tex").write_text(
         stats_table_latex(stats, length_unit="subwords"), encoding="utf-8"
     )

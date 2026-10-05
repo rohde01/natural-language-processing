@@ -11,31 +11,30 @@
 % metric. Part 6 compares its span predictions with the labeller in Table~\ref{tab:span}.
 
 Context tokens that overlap the answer are labelled B (the first) and I (the rest), and
-all others O. Unanswerable examples are all O, whatever answer text they keep. Labels are
+all others O; unanswerable examples are all O, whatever answer text they keep. Labels are
 over words, not subword pieces, and answer boundaries inside a word (76 in training, 5 in
-validation) widen the span to whole words. Tests cover an answer at
-character~0, multi-token answers, adjacent punctuation, unanswerable examples and
-widening, and every aligned answer maps back exactly.
+validation) widen the span to whole words. All unit tests pass, covering an answer at
+character~0, a multi-token answer, adjacent punctuation, an unanswerable example and
+widening. On the data, every answer that is not widened maps back to its exact characters.
 
-The \emph{labeller}, a log-linear classifier trained with SGD on log-loss, scores O, B
-and I for each context token. As question and passage share almost no words, the question
-can signal only the kind of answer sought. The question's language and tokens are each
-conjoined with every context token's features (Appendix~\ref{sec:reproducibility}), so it changes the
-score of every token. Exact decoding returns the most probable valid BIO sequence with at
-most one span, which is empty unless some span outscores the all-O sequence; the best
-non-empty span is the \emph{forced} span. The feature
-template and the L2 strength are chosen on validation. The baselines are the \emph{empty
-output} and the labeller without question features (\emph{context only}). Token F1 pools
-answer tokens over all contexts, so unanswerable examples can only add false positives.
-Exact match (EM) requires the predicted span to equal the gold span, which is empty for an
-unanswerable example, so the empty output's EM is the unanswerable share.
+The \emph{labeller}, a log-linear classifier trained with SGD, scores O, B and I for each
+context token. As question and passage share almost no words, the question can signal
+only the kind of answer sought: its language and tokens are each conjoined with every
+context token's features (Appendix~\ref{sec:reproducibility}), so it changes every token's
+score. Exact decoding returns the most probable valid BIO sequence with at most one span,
+empty unless some span outscores all-O; the best non-empty span is the \emph{forced}
+span. The baselines are the \emph{empty output} and the labeller without question
+features (\emph{context only}). Answer-token F1 treats B and I as positive and pools
+tokens over all contexts, so unanswerable examples can only add false positives. Exact
+match (EM) requires the predicted span to equal the gold one, which is empty when
+unanswerable. So the empty output's F1 is 0 and its EM the unanswerable share.
 
 \begin{table}[h]
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \input{tables/span-labelling}
-\caption{Span labelling on validation with EM also on the
-answerable (a) and unanswerable (u) subsets. Learned models: mean of 3 seeds (s.d.\ in
+\caption{Validation answer-token F1 and exact match (EM), also on answerable (a) and
+unanswerable (u) examples. Learned: mean of 3 seeds (s.d.\ in
 Appendix~\ref{sec:reproducibility}).}
 \label{tab:span}
 \end{table}
@@ -43,14 +42,13 @@ Appendix~\ref{sec:reproducibility}).}
 \paragraph{Results.}
 The question tells the labeller what kind of answer to look for, but not which one
 (Table~\ref{tab:span}). Without it, the labeller abstains on 97\% of questions. With it,
-its strongest question features pair `when' (\ar{متى}, \ko{언제}, \te{ఎప్పుడు}) with
-years and `how many' (\ar{كم}, \ko{몇}, \te{ఎన్ని}) with numbers, and forced spans of the
-wrong class fall from 48\% to 18\%. But with no words in common with the passage, the
-question cannot single out a candidate of that class: 38\% of forced spans pick the wrong
-one.
+the strongest question features pair `when' with years and `how many' with numbers in all
+three languages, and forced spans of the wrong class fall from 48\% to 18\%. But sharing
+no words with the passage, the question cannot pick out a candidate of that class: 38\%
+of forced spans pick the wrong one.
 
 The labeller's empty outputs signal uncertainty, not a missing answer. It fits its
 training answers (EM 0.98), but on validation abstains on 70\% of answerable and 91\% of
-unanswerable questions. These abstentions produce its high EM$_\text{u}$ and
-Telugu's EM, yet halve its exact answers: forced spans are exact for 22\% of answerable questions,
-outputs for 12\%.
+unanswerable questions. This yields its high EM$_\text{u}$ and Telugu's EM, but also its
+low F1 (precision 0.55, recall 0.09), and halves its exact answers: forced spans are exact
+for 22\% of answerable questions, outputs for 12\%.
