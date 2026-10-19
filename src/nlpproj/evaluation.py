@@ -480,11 +480,7 @@ def cross_fitted_predictions(
     measures how much choosing ``tau`` on the evaluated examples flatters the score.
     """
     d = np.asarray(no_answer_score, dtype=float)
-    unique = sorted(set(groups))
-    assignment = dict(
-        zip(unique, np.random.default_rng(seed).permutation(len(unique)) % folds, strict=True)
-    )
-    fold_of = np.array([assignment[g] for g in groups])
+    fold_of = _group_folds(groups, folds, seed)
     predictions = [""] * len(d)
     taus = []
     for fold in range(folds):
@@ -494,6 +490,65 @@ def cross_fitted_predictions(
         for k in np.flatnonzero(fold_of == fold):
             predictions[k] = "" if d[k] > tau else best_spans[k]
     return predictions, taus
+
+
+def _group_folds(groups: Sequence[str], folds: int, seed: int) -> np.ndarray:
+    """Each example's fold, assigning whole groups at random with a fixed seed."""
+    unique = sorted(set(groups))
+    assignment = dict(
+        zip(unique, np.random.default_rng(seed).permutation(len(unique)) % folds, strict=True)
+    )
+    return np.array([assignment[g] for g in groups])
+
+
+def best_macro_f1_threshold(
+    abstain_score: Sequence[float], answerable: Sequence[bool]
+) -> tuple[float, float]:
+    """The threshold that maximises answerability macro-F1, and that macro-F1.
+
+    The system abstains where ``abstain_score > threshold``: XLM-R's no-answer score, or a
+    classifier's probability of *unanswerable*. Every distinct decision is tried
+    (:func:`threshold_candidates`); ties go to the lower threshold, as in
+    :func:`best_threshold`. This puts a model whose threshold serves SQuAD-v2 F1 and one
+    with a fixed threshold on the same footing for comparing abstention.
+    """
+    score = np.asarray(abstain_score, dtype=float)
+    true = np.asarray(answerable, dtype=bool)
+    if score.shape != true.shape:
+        raise ValueError(f"shape mismatch: {score.shape} vs {true.shape}")
+    if score.size == 0:
+        raise ValueError("no examples to choose a threshold on")
+    candidates = threshold_candidates(score)
+    values = [answerability_scores(true, ~(score > t))["macro_f1"] for t in candidates]
+    best = int(np.argmax(values))  # the first maximum: the lowest threshold
+    return float(candidates[best]), float(values[best])
+
+
+def cross_fitted_abstentions(
+    abstain_score: Sequence[float],
+    answerable: Sequence[bool],
+    groups: Sequence[str],
+    *,
+    folds: int = 2,
+    seed: int = 0,
+) -> tuple[np.ndarray, list[float]]:
+    """Abstention decisions whose macro-F1 threshold was chosen on the other folds only.
+
+    The folds are those of :func:`cross_fitted_predictions` for the same ``groups``,
+    ``folds`` and ``seed``. Returns a boolean array (True: abstain) and each fold's
+    threshold.
+    """
+    score = np.asarray(abstain_score, dtype=float)
+    true = np.asarray(answerable, dtype=bool)
+    fold_of = _group_folds(groups, folds, seed)
+    abstain = np.zeros(score.size, dtype=bool)
+    thresholds = []
+    for fold in range(folds):
+        fit = fold_of != fold
+        threshold, _ = best_macro_f1_threshold(score[fit], true[fit])
+        thresholds.append(threshold)
+        abstain[~fit] = score[~fit] > threshold
+    return abstain, thresholds
 
 
 # --------------------------------------------------------------------------------------

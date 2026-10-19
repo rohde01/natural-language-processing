@@ -14,7 +14,7 @@
 \paragraph{Code.}
 % Keep the test count current: `uv run pytest` prints it.
 All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, with a
-pytest suite of 222 tests, all passing, that runs in seconds without a GPU or network
+pytest suite of 225 tests, all passing, that runs in seconds without a GPU or network
 access. Scripts under \texttt{scripts/} regenerate every table from the Hugging Face dataset:
 \texttt{data\_report.py} (Tables~\ref{tab:data} and~\ref{tab:tokens}),
 \texttt{run\_learned\_answerability.py} (Tables~\ref{tab:baselines}
@@ -151,10 +151,15 @@ tables are recomputed from these on a CPU in under 2 minutes. All three seeds se
 epoch 3, with $\tau = -2.63$, $-4.10$ and $-2.51$ (validation F1 0.601, 0.599, 0.607).
 Across seeds the s.d.\ is 0.004 for F1, 0.008 for EM and 0.02 for macro-F1 (0.07 on
 unseen Telugu questions). The half-split check assigns distinct validation questions to
-two folds (seed 0), so a recurring question stays in one fold. SQuAD scoring follows the
+two folds (seed 0), so a recurring question stays in one fold; taking each fold's $\tau$
+from the other lowers F1 only from 0.602 to 0.597. The same folds give the
+macro-F1 comparison of abstention: each model's threshold (XLM-R's $d$, the Part~5
+probability of \emph{unanswerable}) is the one that maximises macro-F1 on the other fold
+(\texttt{cross\_fitted\_abstentions}). SQuAD scoring follows the
 official script, against which a test checks our code, so the Telugu answer `A' (vitamin
 A) normalises to nothing and counts as no answer; answerability keeps it answerable. The
-retrained labeller of the pipeline reproduces Part~3's EM for every seed. The error
+retrained labeller of the pipeline reproduces Part~3's EM for every seed on the Apple
+M1 Pro; on a Windows x86 CPU it differs by up to 0.004. The error
 sample draws, with seed 0, up to three errors per language and kind from the errors of
 seed 0 at its $\tau$ (Arabic 0, 27 and 162 false answers, false abstentions and inexact
 spans; Korean 2, 22, 140; Telugu 71, 9, 141). The categories were assigned by reading

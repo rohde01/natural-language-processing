@@ -218,6 +218,14 @@ Parts 7–8, limitations and conclusion have 1.30 pages against their 1.3 budget
 TODO markers, the body ends at 3.79 pages, including the stack of empty §7–§10 headings.
 The draft PDF with TODO markers, as the TA reads it, has 3.91 pages of body (was 3.24).
 
+**Update, 19 October 2026 (Parts 2–6 TA feedback).** §6 gained the macro-F1-tuned
+threshold comparison, both exact-match figures (46% Part 3 code, 50% SQuAD-v2) and the
+two uncounted errors (`docs/feedback/parts-2-6.md`). That cost about 0.12 page. Tightening
+§6, and moving the cross-fitted F1 figure to the appendix, won most of it back: §6 is
+**0.74** (was 0.71, budget 0.7). Title, §1 and Parts 2–6 now take 3.73 pages, so
+Parts 7–8, limitations and conclusion have 1.27 against their 1.3 budget. Without TODO
+markers the body ends at 3.82 pages (was 3.79), including the empty §7–§10 headings.
+
 ## Built-in guards
 
 Two checks run on every full build and write to the log:

@@ -19,7 +19,9 @@ from nlpproj.evaluation import (
     answerability_scores,
     answerability_table_latex,
     apply_threshold,
+    best_macro_f1_threshold,
     best_threshold,
+    cross_fitted_abstentions,
     cross_fitted_predictions,
     grouped_table_latex,
     normalize_answer,
@@ -395,6 +397,34 @@ def test_cross_fitting_keeps_a_question_in_one_fold() -> None:
     predictions, taus = cross_fitted_predictions(d, spans, gold, groups, folds=2, seed=0)
     assert predictions == ["a", "a", "", ""]
     assert all(-1.0 < tau < 1.0 for tau in taus)
+
+
+def test_best_macro_f1_threshold_matches_brute_force() -> None:
+    rng = np.random.default_rng(0)
+    for _ in range(20):
+        score = np.round(rng.normal(size=15), 1)  # rounding makes ties
+        answerable = rng.random(15) < 0.7
+        threshold, value = best_macro_f1_threshold(score, answerable)
+        candidates = threshold_candidates(score)
+        values = [answerability_scores(answerable, ~(score > t))["macro_f1"] for t in candidates]
+        assert math.isclose(value, max(values))
+        assert math.isclose(threshold, candidates[values.index(max(values))])  # lowest wins
+
+
+def test_best_macro_f1_threshold_by_hand() -> None:
+    # Unanswerable rows have the two highest scores: abstaining above 0.5 is perfect.
+    threshold, value = best_macro_f1_threshold([0.1, 0.2, 0.8, 0.9], [True, True, False, False])
+    assert value == 1.0 and math.isclose(threshold, 0.5)
+
+
+def test_cross_fitted_abstentions_use_the_prediction_folds() -> None:
+    d = [-1.0, -1.0, 1.0, 1.0]
+    gold = ["a", "a", "", ""]
+    groups = ["q1", "q2", "q1", "q2"]
+    abstain, thresholds = cross_fitted_abstentions(d, [bool(g) for g in gold], groups)
+    predictions, _ = cross_fitted_predictions(d, ["a", "a", "b", "b"], gold, groups)
+    assert abstain.tolist() == [not p for p in predictions] == [False, False, True, True]
+    assert all(-1.0 < t < 1.0 for t in thresholds)
 
 
 def official_squad_v2(monkeypatch):
