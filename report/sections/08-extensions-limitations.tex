@@ -2,18 +2,52 @@
 \label{sec:extensions}
 
 % Part 7. Each member takes primary responsibility for one DISTINCT extension.
-% State a falsifiable hypothesis BEFORE running it, then compare against the
-% relevant core model under the same evaluation protocol.
+% Hypotheses, metrics and refutation criteria were committed before either extension
+% was run: docs/part7-predictions.md. Numbers come from results/part7-extensions.json,
+% written by `scripts/run_extensions.py`, which also generates Table 8
+% (tables/extensions.tex). Extension A's GPU runs are in results/part7-colab/.
 %
 % Report the expected direction and metric first, then the observed difference on
-% the same examples, plus variation across seeds or paired examples where feasible.
-% Use "statistically significant" only with an appropriate test.
+% the same examples, plus variation across seeds. Use "statistically significant" only
+% with an appropriate test.
 
-\subsection{Extension: Carl-Emil}
-\todo{hypothesis, design, comparison with the core model}
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\input{tables/extensions}
+\caption{Validation SQuAD-v2 F1 and macro-F1 (M-F1), thresholds chosen on the other
+half of the questions; means of 3 seeds. Transl.: trained and tested on translated
+questions. Lang.~$\tau$: a threshold per language. + Gate: also abstain if the BiLSTM's
+$P(\text{unanswerable}) > \theta$.}
+\label{tab:extensions}
+\end{table}
 
-\subsection{Extension: Mathilde}
-\todo{hypothesis, design, comparison with the core model}
+Each member tested one hypothesis against XLM-R, committed with its metric before the
+run, with thresholds cross-fitted as in Section~\ref{sec:qa} (XLM-R: F1 0.597).
+
+\paragraph{Translated questions (Carl-Emil).} An English question shares words with the
+passage, including those a passage lacks when it cannot answer. We translated every
+question with NLLB-200 \citep{nllb-2022-no}, the model of Lab~7, and fine-tuned XLM-R
+exactly as before on the translations. We predicted higher F1, and better Telugu abstention (also on unseen questions) but none
+in Arabic or Korean. F1 rose to 0.621 ($+0.032$, $+0.033$, $+0.006$ by seed), through
+the spans: F1$_\text{a}$ rose from 0.60 to 0.63, in Telugu to 0.65, where names
+transliterated in the question (the film `Oxygen') now match the passage. Abstention did
+not improve, refuting us on unseen Telugu questions (macro-F1 0.51); Korean's fell to
+0.74. Of 30 sampled rows where only one model is exact, 8 of 15 gains pick the referent
+the English question names; 4 translations change the meaning (Angolan as `Anglican'),
+3 causing losses.
+
+\paragraph{No-answer decisions (Mathilde).} XLM-R may abstain worse than the BiLSTM
+(Section~\ref{sec:qa}) because one $\tau$ serves three languages whose scores differ, or
+because it lacks the classifier's evidence. We predicted that a threshold per language
+raises F1 above 0.597, most in Telugu, and that also abstaining when the BiLSTM
+rates a question unanswerable raises it further, to macro-F1 $\ge 0.84$. Both
+held, but only the gate matters. Telugu's $\tau$ lies 4--9 below Arabic's, yet separate
+thresholds gain little and unstably (F1 $+0.012$, $+0.016$, $-0.002$ by seed; lower on
+unseen Telugu questions in every seed): three thresholds on half the rows overfit. The
+gate gains $+0.03$ F1 in every seed and lifts Telugu macro-F1 from 0.62 to 0.82 (unseen
+0.52 to 0.72): the BiLSTM, trained with unanswerable rows weighted 16 to 1, flags Telugu
+wh-questions that XLM-R, with \texttt{<s>} in 7\% of its windows, answers.
 
 \section{Limitations}
 \label{sec:limitations}

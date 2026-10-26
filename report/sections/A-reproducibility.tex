@@ -14,21 +14,21 @@
 \paragraph{Code.}
 % Keep the test count current: `uv run pytest` prints it.
 All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, with a
-pytest suite of 225 tests, all passing, that runs in seconds without a GPU or network
+pytest suite of 239 tests, all passing, that runs in seconds without a GPU or network
 access. Scripts under \texttt{scripts/} regenerate every table from the Hugging Face dataset:
 \texttt{data\_report.py} (Tables~\ref{tab:data} and~\ref{tab:tokens}),
 \texttt{run\_learned\_answerability.py} (Tables~\ref{tab:baselines}
 and~\ref{tab:errors}, recomputing the Part~2 baselines of \texttt{run\_baselines.py}),
 \texttt{run\_span\_labelling.py} (Table~\ref{tab:span}), \texttt{run\_language\_model.py}
 (Table~\ref{tab:lm}, one run per language) and \texttt{run\_integrated\_qa.py}
-(Table~\ref{tab:qa}, from the saved outputs of its GPU step). Each writes a JSON file under \texttt{results/} with the numbers, the
+(Table~\ref{tab:qa}, from the saved outputs of its GPU step), \texttt{translate\_questions.py} and \texttt{run\_extensions.py} (Table~\ref{tab:extensions}). Each writes a JSON file under \texttt{results/} with the numbers, the
 hardware, the Python and library versions, the git commit and the device. The
 environment is pinned with \texttt{uv} (\texttt{pyproject.toml}, \texttt{uv.lock}). All
 code was written for this project. The span labeller and its BIO repair follow the token
 classifier of the course's Lab~2, and the language models' unknown-word threshold
 follows the Week~38 lecture on n-gram models. The logistic regression and its weight
 inspection follow Lab~3, the error analysis Lab~4, the BiLSTM's packed sequences
-and gradient clipping Lab~5, and the QA model's training and decoding Lab~6.
+and gradient clipping Lab~5, the QA model's training and decoding Lab~6, and the NLLB translation of the questions Lab~7.
 
 \paragraph{Environment.}
 All Part~2--5 results come from one machine: an Apple M1 Pro CPU (arm64; macOS~26.6 for
@@ -166,6 +166,37 @@ spans; Korean 2, 22, 140; Telugu 71, 9, 141). The categories were assigned by re
 each question, passage, gold answer and prediction, and are in
 \texttt{results/part6-error-annotations.csv}. Predictions were committed before the GPU
 run (\texttt{docs/part6-predictions.md}).
+
+\paragraph{Extensions.}
+Both hypotheses were committed before either extension ran
+(\texttt{docs/part7-predictions.md}). \texttt{run\_extensions.py} scores both against
+XLM-R and writes Table~\ref{tab:extensions}, the per-seed differences and the outcome
+of each prediction (\texttt{results/part7-extensions.json}). The no-answer decisions
+(\texttt{nlpproj.abstention}) reuse each seed's saved outputs at its selected epoch and
+the Part~5 BiLSTM probabilities of the same seed, so they train nothing and run in
+8\,s on the CPU. A language's threshold maximises SQuAD-v2 F1 on that language's rows of
+the fitting fold. The gate tries every distinct $\theta$, from no gate downwards, and
+for each the best $\tau$ on the rows it lets through; ties go to the higher $\theta$, then
+the lower $\tau$. Tests check both searches against brute force. Frozen for Part~8
+(seed~0, chosen on all validation rows): $\tau$ = 0.60, $-1.53$ and $-5.46$ for Arabic,
+Korean and Telugu; the gate $\tau = -1.16$, $\theta = 0.54$.
+Extension~A translates the 7{,}140 distinct questions of both splits (2{,}899 Arabic,
+2{,}679 Korean, 1{,}562 Telugu) with \texttt{facebook/nllb-200-distilled-600M} (revision
+\texttt{f8d333a}): source codes \texttt{arb\_Arab}, \texttt{kor\_Hang} and
+\texttt{tel\_Telu}, \texttt{eng\_Latn} forced as the first token, beam search with 4
+beams, at most 64 new tokens, batches of 32 sorted by length. This took 16 minutes on the
+Apple M1 Pro's GPU (MPS, PyTorch~2.14.0); the translations are saved
+(\texttt{results/part7-translations.json}) and the QA model reads them from there. It is
+then trained exactly as in Part~6 on all 6{,}335 training rows (6{,}417 windows), on the
+same Colab GPU and library versions (Python~3.13.16), from a wheel built at commit
+\texttt{2f272a4}; each run records the translations' SHA-256 and the package digest,
+which matches that commit. A seed takes about 7 minutes (6.3 training), with at most
+6.0\,GB of GPU memory. All three seeds select epoch 3, with $\tau = -5.69$, $-2.54$ and
+$-2.20$. Across seeds the s.d.\ of the cross-fitted F1 is 0.009 (XLM-R: 0.006) and of
+macro-F1 0.02. Seed~0's model is kept for Part~8. The translation sample draws, with
+seed 0, up to five rows per language where only the translated-question model is exact
+and five where only XLM-R is (seed 0, cross-fitted predictions); its annotations are in
+\texttt{results/part7-translation-annotations.csv}.
 
 \todo{Table: per model -- hardware, library versions, seeds, training time, number
 of training examples}
