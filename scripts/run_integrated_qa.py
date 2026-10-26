@@ -26,9 +26,11 @@ scores everything under the shared protocol, and writes
     results/part6-integrated-qa.json          per-seed thresholds, epochs and reports;
                                               threshold 0 and cross-fitted thresholds;
                                               the pipeline and empty baselines; forced
-                                              spans under the Part 3 code; agreement and
-                                              McNemar tests against the Part 5
-                                              classifiers; error counts; timings,
+                                              spans under the Part 3 code and SQuAD-v2
+                                              EM; agreement and McNemar tests against the
+                                              Part 5 classifiers, also with every
+                                              threshold tuned for macro-F1 (cross-
+                                              fitted); error counts; timings,
                                               hardware and the code check
     results/part6-error-sample.csv            the sampled validation errors to inspect
 
@@ -69,6 +71,7 @@ from nlpproj.evaluation import (
     answerability_report,
     apply_threshold,
     best_threshold,
+    cross_fitted_abstentions,
     cross_fitted_predictions,
     grouped_table_latex,
     qa_report,
@@ -552,6 +555,7 @@ def evaluate() -> None:
     questions = validation["question"].tolist()
     langs = validation["lang"].tolist()
     gold_answerable = validation["answerable"].astype(bool).to_numpy()
+    lang_arr = np.asarray(langs)
     seen = seen_questions(questions, train_frame["question"].tolist())
     subsets = {TE_UNSEEN: (validation["lang"] == "te").to_numpy() & ~seen}
 
@@ -580,6 +584,13 @@ def evaluate() -> None:
             for k, o in enumerate(best["outputs"])
         ]
         forced_report = span_report(gold_spans, forced, langs)
+        # The same forced spans under SQuAD-v2 EM (normalised strings, Table 7's scoring)
+        # rather than the Part 3 code's exact word span.
+        forced_em, _ = squad_example_scores(gold, best["spans"])
+        forced_squad_em_ans = {
+            lang: round(float(forced_em[gold_answerable & (lang_arr == lang)].mean()), 4)
+            for lang in LANGS
+        } | {"all": round(float(forced_em[gold_answerable].mean()), 4)}
         for key, value in zip(
             reports, (at_tau, at_zero, crossed_report, forced_report), strict=True
         ):
@@ -601,6 +612,7 @@ def evaluate() -> None:
             "tau_zero": records(at_zero),
             "cross_fitted": {"fold_taus": fold_taus, "validation": records(crossed_report)},
             "forced_span": records(forced_report),
+            "forced_span_squad_em_ans": forced_squad_em_ans,
             "abstentions": int(sum(not p for p in best["predictions"])),
             "train_seconds": run["train_seconds"],
             "total_seconds": run["total_script_seconds"],
@@ -640,7 +652,6 @@ def evaluate() -> None:
 
     # Abstention against the Part 5 classifiers, per example (positive: unanswerable).
     part5 = json.loads(PART5_JSON.read_text("utf-8"))["validation_probabilities"]
-    lang_arr = np.asarray(langs)
     classifiers = {
         "rule": rule,
         "logistic": np.asarray(part5["logistic"]) < 0.5,
@@ -662,6 +673,46 @@ def evaluate() -> None:
                 | {"all": round(float(agree.mean()), 4)},
                 "mcnemar": mcnemar(correct, says_answerable == gold_answerable),
             }
+
+    # The same comparison with every threshold tuned for validation macro-F1, cross-fitted
+    # as above: XLM-R's tau serves SQuAD-v2 F1 and the Part 5 classifiers use a fixed 0.5,
+    # so the comparison above mixes abstention with how each threshold was chosen.
+    def macro_tuned(score: np.ndarray) -> tuple[np.ndarray, list[float]]:
+        return cross_fitted_abstentions(
+            score, gold_answerable, questions, folds=CROSS_FIT_FOLDS, seed=CROSS_FIT_SEED
+        )
+
+    def answerability(abstain: np.ndarray) -> pd.DataFrame:
+        return answerability_report(gold_answerable, ~abstain, langs, subsets=subsets)
+
+    logistic_abstain, logistic_thresholds = macro_tuned(np.asarray(part5["logistic"]))
+    macro_comparison, macro_reports = {}, {"xlmr": [], "bilstm": []}
+    for seed in SEEDS:
+        xlmr_abstain, xlmr_thresholds = macro_tuned(selected[seed]["d"])
+        bilstm_abstain, bilstm_thresholds = macro_tuned(np.asarray(part5[f"recurrent_seed{seed}"]))
+        macro_reports["xlmr"].append(answerability(xlmr_abstain))
+        macro_reports["bilstm"].append(answerability(bilstm_abstain))
+        xlmr_correct = xlmr_abstain != gold_answerable
+        macro_comparison[seed] = {
+            "fold_thresholds": {
+                "xlmr": xlmr_thresholds,
+                "logistic": logistic_thresholds,
+                f"bilstm_seed{seed}": bilstm_thresholds,
+            },
+            "mcnemar": {
+                "logistic": mcnemar(xlmr_correct, logistic_abstain != gold_answerable),
+                f"bilstm_seed{seed}": mcnemar(xlmr_correct, bilstm_abstain != gold_answerable),
+            },
+        }
+    macro_tuned_summary = {
+        "description": "abstention with each model's threshold tuned for validation "
+        f"macro-F1 over all languages, cross-fitted ({CROSS_FIT_FOLDS} folds of questions, "
+        f"seed {CROSS_FIT_SEED}, the folds of cross_fitted); McNemar tests per seed",
+        "per_seed": macro_comparison,
+        "logistic": records(answerability(logistic_abstain)),
+        **{f"{name}_mean": records(aggregate_reports(r)[0]) for name, r in macro_reports.items()},
+        **{f"{name}_sd": records(aggregate_reports(r)[1]) for name, r in macro_reports.items()},
+    }
 
     # Errors of seed 0 at its own threshold.
     rows, error_counts, kind_of = error_sample(
@@ -723,6 +774,7 @@ def evaluate() -> None:
         },
         "empty": {"validation": records(report([""] * len(gold)))},
         "abstention_comparison": comparison,
+        "abstention_comparison_macro_f1_tuned": macro_tuned_summary,
         "answerability_reports": {
             name: records(answerability_report(gold_answerable, v, langs, subsets=subsets))
             for name, v in classifiers.items()
@@ -769,6 +821,14 @@ def evaluate() -> None:
     xlmr_forced = aggregate_reports(reports["forced_span"])[0][forced_columns]
     both = xlmr_forced.merge(forced_mean[forced_columns], on="lang", suffixes=("", "_labeller"))
     print(both.round(3).to_string(index=False))
+    squad_forced = [per_seed[s]["forced_span_squad_em_ans"] for s in SEEDS]
+    print(f"SQuAD-v2 EM of XLM-R's forced spans: {squad_forced}")
+    print("\n== Macro-F1 with every threshold tuned for macro-F1 (cross-fitted)")
+    for name in ("logistic", "xlmr_mean", "bilstm_mean"):
+        frame = pd.DataFrame(macro_tuned_summary[name])
+        print(name, dict(zip(frame["lang"], frame["macro_f1"].round(3), strict=True)))
+    for seed in SEEDS:
+        print(f"seed {seed} McNemar: {macro_comparison[seed]['mcnemar']}")
     print(f"\nErrors: {error_counts}")
 
     RESULTS_JSON.write_text(
