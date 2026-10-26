@@ -226,6 +226,26 @@ two uncounted errors (`docs/feedback/parts-2-6.md`). That cost about 0.12 page. 
 Parts 7–8, limitations and conclusion have 1.27 against their 1.3 budget. Without TODO
 markers the body ends at 3.82 pages (was 3.79), including the empty §7–§10 headings.
 
+**Update, 26 October 2026 (Part 7: extensions).** §8 holds both extensions and Table 8,
+whose columns (F1, macro-F1 per method) are cross-fitted throughout. The introduction's
+roadmap TODO became three lines. Measured the same way:
+
+| Part | Budget | 19 Oct | 26 Oct (Part 7) |
+| --- | --- | --- | --- |
+| Title block + §1 | 0.35 | 0.26 | 0.31 |
+| 2 — §2 and §3 | 1.1 | 1.01 | 1.01 |
+| 3 — §4 | 0.55 | 0.60 | 0.59 |
+| 4 — §5 | 0.45 | 0.53 | 0.53 |
+| 5 — §3 | 0.55 | 0.60 | 0.60 |
+| 6 — §6 | 0.7 | 0.74 | 0.74 |
+| 7 — §8 (text and Table 8) | 0.55 | — | 0.56 |
+| **Title, §1, Parts 2–7** | **4.25** | | **4.34** |
+
+§8 measures 0.59 with the Limitations heading that follows it in the same file; the
+heading is about 0.03. Part 8, limitations and conclusion have about 0.66 page against
+their 0.75 budget. Without TODO markers the body ends at 4.41 pages, including the empty
+§7, §9 and §10; the draft PDF the TA reads has 4.50 pages of body.
+
 ## Built-in guards
 
 Two checks run on every full build and write to the log:

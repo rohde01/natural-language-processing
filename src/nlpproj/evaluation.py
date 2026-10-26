@@ -451,6 +451,22 @@ def best_threshold(
     # F1 of each example if the system answers with its best span, and if it abstains.
     _, f1_answer = squad_example_scores(gold, best_spans)
     f1_abstain = np.array([float(not g) for g in gold])
+    tau, total = best_threshold_from_scores(d, f1_answer, f1_abstain)
+    return tau, total / d.size
+
+
+def best_threshold_from_scores(
+    no_answer_score: np.ndarray, f1_answer: np.ndarray, f1_abstain: np.ndarray
+) -> tuple[float, float]:
+    """:func:`best_threshold` from per-example F1s: the ``tau`` and the *summed* F1.
+
+    ``f1_answer`` is each example's F1 if the system answers with its best span,
+    ``f1_abstain`` its F1 if it abstains. Callers that search many subsets of the same
+    examples compute these once. With no examples, the threshold is 0 and the sum 0.
+    """
+    d = np.asarray(no_answer_score, dtype=float)
+    if d.size == 0:
+        return 0.0, 0.0
     candidates = threshold_candidates(d)
     order = np.argsort(d, kind="stable")
     sorted_d = d[order]
@@ -459,7 +475,7 @@ def best_threshold(
     answered = np.searchsorted(sorted_d, candidates, side="right")
     totals = f1_abstain.sum() + gain[answered]
     best = int(np.argmax(totals))  # the first maximum: the lowest threshold
-    return float(candidates[best]), float(totals[best] / d.size)
+    return float(candidates[best]), float(totals[best])
 
 
 def cross_fitted_predictions(
@@ -480,7 +496,7 @@ def cross_fitted_predictions(
     measures how much choosing ``tau`` on the evaluated examples flatters the score.
     """
     d = np.asarray(no_answer_score, dtype=float)
-    fold_of = _group_folds(groups, folds, seed)
+    fold_of = group_folds(groups, folds, seed)
     predictions = [""] * len(d)
     taus = []
     for fold in range(folds):
@@ -492,8 +508,12 @@ def cross_fitted_predictions(
     return predictions, taus
 
 
-def _group_folds(groups: Sequence[str], folds: int, seed: int) -> np.ndarray:
-    """Each example's fold, assigning whole groups at random with a fixed seed."""
+def group_folds(groups: Sequence[str], folds: int, seed: int) -> np.ndarray:
+    """Each example's fold, assigning whole groups at random with a fixed seed.
+
+    The folds of :func:`cross_fitted_predictions` and :func:`cross_fitted_abstentions`;
+    :mod:`nlpproj.abstention` uses the same ones.
+    """
     unique = sorted(set(groups))
     assignment = dict(
         zip(unique, np.random.default_rng(seed).permutation(len(unique)) % folds, strict=True)
@@ -540,7 +560,7 @@ def cross_fitted_abstentions(
     """
     score = np.asarray(abstain_score, dtype=float)
     true = np.asarray(answerable, dtype=bool)
-    fold_of = _group_folds(groups, folds, seed)
+    fold_of = group_folds(groups, folds, seed)
     abstain = np.zeros(score.size, dtype=bool)
     thresholds = []
     for fold in range(folds):

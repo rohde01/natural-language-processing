@@ -45,12 +45,19 @@ A check of the whole training step on a small fixed sample (on MPS here), which 
 nothing unless ``--out`` is given:
 
     uv run python scripts/run_integrated_qa.py train --seed 0 --smoke
+
+Part 7 (extension A) reuses ``train`` unchanged except for the question text:
+``--questions results/part7-translations.json`` replaces every question by its English
+translation (``scripts/translate_questions.py``) and names the outputs
+``part7-translate-seed<S>.json``. The row digests stay those of the original questions,
+so the runs line up with Part 6's. ``scripts/run_extensions.py`` evaluates them.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import subprocess
@@ -127,8 +134,12 @@ TABLE_GROUPS = {
 }
 
 
-def seed_file(out: Path, seed: int) -> Path:
-    return out / f"part6-seed{seed}.json"
+PART6_PREFIX = "part6"
+TRANSLATE_PREFIX = "part7-translate"  # Part 7, extension A: translated questions
+
+
+def seed_file(out: Path, seed: int, prefix: str = PART6_PREFIX) -> Path:
+    return out / f"{prefix}-seed{seed}.json"
 
 
 def gold_answers(frame: pd.DataFrame) -> list[str]:
@@ -150,7 +161,13 @@ def make_deterministic(device: str) -> None:
 
 
 def train(
-    seed: int, out: Path | None, device: str, smoke: bool, code_commit: str | None, save: bool
+    seed: int,
+    out: Path | None,
+    device: str,
+    smoke: bool,
+    code_commit: str | None,
+    save: bool,
+    questions: Path | None = None,
 ) -> None:
     started = perf_counter()
     make_deterministic(device)
@@ -160,6 +177,24 @@ def train(
     if smoke:
         train_frame = train_frame.sample(SMOKE_TRAIN, random_state=0).reset_index(drop=True)
         validation = validation.sample(SMOKE_VALIDATION, random_state=0).reset_index(drop=True)
+    prefix, translation = PART6_PREFIX, None
+    for frame in (train_frame, validation):
+        frame["model_question"] = frame["question"]
+    if questions is not None:
+        from nlpproj.translation import translated_questions
+
+        loaded = json.loads(questions.read_text("utf-8"))
+        for frame in (train_frame, validation):
+            frame["model_question"] = translated_questions(
+                frame["question"].tolist(), loaded["translations"]
+            )
+        prefix = TRANSLATE_PREFIX
+        translation = {
+            "file": questions.name,
+            "sha256": hashlib.sha256(questions.read_bytes()).hexdigest(),
+            "config": loaded["config"],
+        }
+        print(f"Questions: translations from {questions.name} ({loaded['config']['model']})")
 
     tokenizer = load_tokenizer(config)
     check_pair_layout(tokenizer)
@@ -171,7 +206,9 @@ def train(
             "answer_starts": frame["answer_start"].astype(int).tolist(),
             "answers": frame["answer"].tolist(),
         }
-        data[split] = tokenize(tokenizer, frame["question"], frame["context"], config.max_question)
+        data[split] = tokenize(
+            tokenizer, frame["model_question"], frame["context"], config.max_question
+        )
         windows[split] = build_windows(data[split], config, cls_id, sep_id, **labels)
         stats[split] = window_statistics(windows[split], data[split], *labels.values())
         print(f"{split}: {stats[split]}")
@@ -180,13 +217,14 @@ def train(
     gold = gold_answers(validation)
     contexts = validation["context"].tolist()
     record = {
-        "part": 6,
+        "part": 6 if translation is None else 7,
         "dataset": DATASET_ID,
         "languages": list(LANGS),
         "smoke_test": smoke,
         "seed": seed,
         "config": asdict(config),
         "code": {"git_commit": code_commit, "script": Path(__file__).name},
+        "questions": translation or "original",
         "data": {
             "n_train_examples": len(train_frame),
             "n_validation_examples": len(validation),
@@ -245,14 +283,17 @@ def train(
         record["train_seconds"] = round(sum(e["train_seconds"] for e in record["epochs"]), 1)
         if out is not None:
             out.mkdir(parents=True, exist_ok=True)
-            seed_file(out, seed).write_text(json.dumps(record) + "\n", encoding="utf-8")
+            seed_file(out, seed, prefix).write_text(json.dumps(record) + "\n", encoding="utf-8")
 
     if device == "cuda":
         record["peak_gpu_memory_gib"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
     if save and out is not None and best[2] is not None:
         selected = record["epochs"][best[1] - 1]
         model.load_state_dict(best[2])
-        checkpoint = out / f"checkpoint-seed{seed}"
+        name = (
+            f"checkpoint-seed{seed}" if translation is None else f"checkpoint-{prefix}-seed{seed}"
+        )
+        checkpoint = out / name
         model.save_pretrained(checkpoint)
         tokenizer.save_pretrained(checkpoint)
         frozen = {
@@ -260,6 +301,7 @@ def train(
             "epoch": best[1],
             "tau": selected["best_tau"],
             "config": asdict(config),
+            "questions": translation or "original",
         }
         (checkpoint / "part6-frozen.json").write_text(json.dumps(frozen, indent=2) + "\n")
         record["checkpoint"] = checkpoint.name
@@ -269,8 +311,8 @@ def train(
     if out is None:
         print("Smoke test: nothing written." if smoke else "No --out: nothing written.")
         return
-    seed_file(out, seed).write_text(json.dumps(record) + "\n", encoding="utf-8")
-    print(f"Wrote {seed_file(out, seed)}")
+    seed_file(out, seed, prefix).write_text(json.dumps(record) + "\n", encoding="utf-8")
+    print(f"Wrote {seed_file(out, seed, prefix)}")
 
 
 # --------------------------------------------------------------------------------------
@@ -310,7 +352,9 @@ def code_check(commit: str | None, digest: str) -> dict[str, object]:
     }
 
 
-def load_runs(validation: pd.DataFrame) -> dict[int, dict]:
+def load_runs(
+    validation: pd.DataFrame, directory: Path = COLAB_RESULTS, prefix: str = PART6_PREFIX
+) -> dict[int, dict]:
     """The per-seed Colab files, checked against the local validation split."""
     digests = [
         example_digest(q, c)
@@ -318,7 +362,7 @@ def load_runs(validation: pd.DataFrame) -> dict[int, dict]:
     ]
     runs = {}
     for seed in SEEDS:
-        path = seed_file(COLAB_RESULTS, seed)
+        path = seed_file(directory, seed, prefix)
         if not path.exists():
             raise SystemExit(f"missing {path.relative_to(ROOT)}: run the Colab notebook first")
         run = json.loads(path.read_text("utf-8"))
@@ -854,6 +898,9 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--smoke", action="store_true", help="small fixed sample, one epoch")
     run.add_argument("--code-commit", default=None, help="commit the wheel was built from")
     run.add_argument("--no-checkpoint", action="store_true", help="do not save the model")
+    run.add_argument(
+        "--questions", type=Path, default=None, help="Part 7: translations JSON to train on"
+    )
     score = commands.add_parser("evaluate", help="score the Colab outputs (local, CPU)")
     score.add_argument(
         "--table-only", action="store_true", help="re-render the tables from the results JSON"
@@ -869,6 +916,7 @@ def main(argv: list[str] | None = None) -> None:
             args.smoke,
             args.code_commit,
             save=not args.no_checkpoint,
+            questions=args.questions,
         )
     elif args.table_only:
         write_tables(json.loads(RESULTS_JSON.read_text("utf-8")))
