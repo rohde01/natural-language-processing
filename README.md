@@ -145,6 +145,22 @@ Export a generative-AI interaction log at a milestone:
 uv run python scripts/export_genai_log.py --member kvb125 --topic part2-data-report
 ```
 
+Part 8: check the challenge contexts against TyDi, check that every frozen system
+reproduces its validation results, then run them all on the set (the XLM-R checkpoints
+go in `checkpoints/`, copied from Drive):
+
+```bash
+uv run python scripts/run_challenge.py run
+```
+
+Build the hand-in ZIP (code, `challenge.json`, `genai-logs/`). It refuses while the
+report has TODO markers or `\drafttrue`, while changes are uncommitted, or while either
+member has no log:
+
+```bash
+bash scripts/build_submission.sh
+```
+
 ## Contribution log
 
 `CONTRIBUTIONS.md` is deliberately untracked. It is always populated by both group
