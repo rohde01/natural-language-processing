@@ -1,0 +1,34 @@
+\section{Challenge Set}
+\label{sec:challenge}
+
+% Part 8. The design, frozen systems, metrics and predictions were committed before the
+% set was written (docs/part8-predictions.md, outcome appended there). Numbers come from
+% results/part8-challenge.json, written by `scripts/run_challenge.py run`, which also
+% generates Table 9 (tables/challenge.tex). Per-pair notes:
+% results/part8-pair-annotations.csv. The set: data/challenge/<member>.json.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\input{tables/challenge}
+\caption{Challenge set: 10 pairs, frozen seed-0 systems. A, U: answerable questions
+answered exactly, twins abstained on; Pairs: both. Failure: abstained on the answerable
+question, wrong span, or answered the twin. Dir.: twin scored less answerable.}
+\label{tab:challenge}
+\end{table}
+
+Each of us wrote five pairs in our Part~4 language over English Wikipedia paragraphs
+absent from TyDi. A twin changes one entity, relation, ordinal, year or role, and the
+passage keeps an answer of the type asked (`Who designed Taipei~101?' beside the Burj
+Khalifa's architects). Systems and predictions were frozen first.
+
+\paragraph{Results.} No system gets a pair right, as none abstains on a twin
+(Table~\ref{tab:challenge}). Not because of the language: NLLB keeps the changed word in
+every twin, and the translated-question model still answers all of them. Nor extraction:
+XLM-R is exact on half the answerable questions, two more only by boundary (`20,600' for
+`more than 20,600'), and the twin gets the same span in 9 of 10 pairs. The alteration
+defeats abstention: $d$ rises on the twin in 7 pairs (sign test $p = 0.17$) but never
+reaches $\tau$. The BiLSTM, which flags 96\% of Arabic and 76\% of Telugu unanswerable
+validation questions, rates every twin answerable, disarming the gate: TyDi's
+unanswerable questions differ in form (yes/no in Arabic), ours only in content. Two of
+five predictions held.

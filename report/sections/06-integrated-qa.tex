@@ -47,15 +47,15 @@ parts: the polar rule abstains, otherwise the labeller's forced span is the answ
 chained together, but abstains worse than the Part~5 classifiers (Table~\ref{tab:qa}).
 Its best span is exact for 46\% of answerable questions under the Part~3 code, twice the
 labeller's 22\% (Table~\ref{tab:span}), and 50\% under SQuAD-v2 EM, which ignores case,
-punctuation and articles. Reading question and passage together, it finds the candidate
-asked for, the labeller's main failure. Many spans are right but too long: F1$_\text{a}$
+punctuation and articles. It finds the candidate asked for, the labeller's main failure.
+Many spans are right but too long: F1$_\text{a}$
 exceeds EM$_\text{a}$ by 0.11.
 
 As only 7\% of training windows point to \texttt{<s>}, the model abstains on just 43\%
 of unanswerable questions at $\tau = 0$; the tuned $\tau < 0$ lowers the bar. In Arabic
 and Korean it then catches nearly every yes/no question, but also abstains on 5--6\% of
 answerable ones, costing the unanswerable class precision: macro-F1 is 0.89 and 0.80,
-below the rule (0.96, 0.91) and our predicted 0.90. In Telugu, whose unanswerable
+below the rule (0.96, 0.91). In Telugu, whose unanswerable
 questions are ordinary wh-questions, it abstains on only 29\% of them, 10\% if unseen
 (macro-F1 0.54; BiLSTM 0.79). As $\tau$ serves F1 and the Part~5 classifiers use a fixed
 0.5, we also tune all thresholds for macro-F1, each on the other half of the questions:

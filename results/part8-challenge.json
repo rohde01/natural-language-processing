@@ -1,0 +1,2724 @@
+{
+ "part": 8,
+ "predictions": "docs/part8-predictions.md",
+ "challenge_sha256": "64579c61f05f7e509f44d62b72832d4860336a98ae9e402c1c85f17c4cd99124",
+ "n_records": 20,
+ "seed": 0,
+ "systems": {
+  "rule": {
+   "label": "Rule",
+   "part": 2
+  },
+  "bilstm": {
+   "label": "BiLSTM",
+   "part": 5
+  },
+  "labeller": {
+   "label": "Labeller",
+   "part": 3
+  },
+  "xlmr": {
+   "label": "XLM-R",
+   "part": 6
+  },
+  "translate": {
+   "label": "Transl.",
+   "part": 7
+  },
+  "per_language": {
+   "label": "Lang.~$\\tau$",
+   "part": 7
+  },
+  "gate": {
+   "label": "+ Gate",
+   "part": 7
+  }
+ },
+ "frozen_check": {
+  "checks": {
+   "rule": {
+    "macro_f1": 0.7507473184455776,
+    "recorded_macro_f1": 0.7507473184,
+    "passed": true
+   },
+   "bilstm": {
+    "max_abs_probability_difference": 4.9999695271253555e-05,
+    "equal_at_saved_precision": true,
+    "best_epoch": 7,
+    "recorded_best_epoch": 7,
+    "train_seconds": 344.4,
+    "passed": true
+   },
+   "labeller": {
+    "em": 0.23982683982683983,
+    "recorded_em": 0.2398268398,
+    "passed": true,
+    "train_seconds": 21.3
+   },
+   "xlmr": {
+    "checkpoint": "checkpoint-seed0",
+    "checkpoint_sha256": "d5da1ec3b1e8def00c8426f42dfb17cbbb0068456668740b030031b00895e0ad",
+    "seed": 0,
+    "epoch": 3,
+    "recorded_epoch": 3,
+    "tau": -2.63421630859375,
+    "recorded_tau": -2.6342,
+    "questions": "original",
+    "decision_agreement": 0.9974025974025974,
+    "f1": 0.6008160273328582,
+    "recorded_f1": 0.6011760280824694,
+    "max_abs_d_difference": 0.06596638145446754,
+    "predict_seconds": 13.7,
+    "device": "mps",
+    "passed": true
+   },
+   "translate": {
+    "checkpoint": "checkpoint-part7-translate-seed0",
+    "checkpoint_sha256": "14873292392d36f47d40f909cf1a07e215523e7ed7638d373def6ac3d5d089d4",
+    "seed": 0,
+    "epoch": 3,
+    "recorded_epoch": 3,
+    "tau": -5.690673828125,
+    "recorded_tau": -5.6907,
+    "questions": "part7-translations.json",
+    "decision_agreement": 0.9991341991341991,
+    "f1": 0.6312924957250639,
+    "recorded_f1": 0.6315810960136641,
+    "max_abs_d_difference": 0.03856591682434107,
+    "predict_seconds": 13.6,
+    "device": "mps",
+    "passed": true
+   },
+   "per_language": {
+    "f1": 0.6143907089845816,
+    "recorded_f1": 0.6149128131430494,
+    "passed": true,
+    "taus": {
+     "ar": 0.6032,
+     "ko": -1.5267,
+     "te": -5.4559
+    }
+   },
+   "gate": {
+    "f1": 0.6380468966269444,
+    "recorded_f1": 0.6378606182588478,
+    "passed": true,
+    "tau": -1.1607,
+    "theta": 0.5424
+   }
+  },
+  "passed": true,
+  "validation_answerability": {
+   "rule": [
+    {
+     "lang": "ar",
+     "n": 415,
+     "accuracy": 0.9807228916,
+     "macro_f1": 0.9574227968,
+     "ans_precision": 0.9944289694,
+     "ans_recall": 0.9834710744,
+     "ans_f1": 0.9889196676,
+     "unans_precision": 0.8928571429,
+     "unans_recall": 0.9615384615,
+     "unans_f1": 0.9259259259
+    },
+    {
+     "lang": "ko",
+     "n": 356,
+     "accuracy": 0.9803370787,
+     "macro_f1": 0.909418051,
+     "ans_precision": 0.994011976,
+     "ans_recall": 0.9851632047,
+     "ans_f1": 0.9895678092,
+     "unans_precision": 0.7727272727,
+     "unans_recall": 0.8947368421,
+     "unans_f1": 0.8292682927
+    },
+    {
+     "lang": "te",
+     "n": 384,
+     "accuracy": 0.7578125,
+     "macro_f1": 0.4311111111,
+     "ans_precision": 0.7578125,
+     "ans_recall": 1.0,
+     "ans_f1": 0.8622222222,
+     "unans_precision": 0.0,
+     "unans_recall": 0.0,
+     "unans_f1": 0.0
+    },
+    {
+     "lang": "all",
+     "n": 1155,
+     "accuracy": 0.9064935065,
+     "macro_f1": 0.7507473184,
+     "ans_precision": 0.9099350046,
+     "ans_recall": 0.9889001009,
+     "ans_f1": 0.9477756286,
+     "unans_precision": 0.858974359,
+     "unans_recall": 0.4085365854,
+     "unans_f1": 0.5537190083
+    }
+   ],
+   "bilstm": [
+    {
+     "lang": "ar",
+     "n": 415,
+     "accuracy": 0.9807228916,
+     "macro_f1": 0.9574227968,
+     "ans_precision": 0.9944289694,
+     "ans_recall": 0.9834710744,
+     "ans_f1": 0.9889196676,
+     "unans_precision": 0.8928571429,
+     "unans_recall": 0.9615384615,
+     "unans_f1": 0.9259259259
+    },
+    {
+     "lang": "ko",
+     "n": 356,
+     "accuracy": 0.9606741573,
+     "macro_f1": 0.7205651491,
+     "ans_precision": 0.9627507163,
+     "ans_recall": 0.9970326409,
+     "ans_f1": 0.9795918367,
+     "unans_precision": 0.8571428571,
+     "unans_recall": 0.3157894737,
+     "unans_f1": 0.4615384615
+    },
+    {
+     "lang": "te",
+     "n": 384,
+     "accuracy": 0.890625,
+     "macro_f1": 0.8499106611,
+     "ans_precision": 0.9249146758,
+     "ans_recall": 0.9312714777,
+     "ans_f1": 0.9280821918,
+     "unans_precision": 0.7802197802,
+     "unans_recall": 0.7634408602,
+     "unans_f1": 0.7717391304
+    },
+    {
+     "lang": "all",
+     "n": 1155,
+     "accuracy": 0.9445887446,
+     "macro_f1": 0.8833068122,
+     "ans_precision": 0.963036963,
+     "ans_recall": 0.9727547931,
+     "ans_f1": 0.9678714859,
+     "unans_precision": 0.8246753247,
+     "unans_recall": 0.7743902439,
+     "unans_f1": 0.7987421384
+    }
+   ],
+   "labeller": [
+    {
+     "lang": "ar",
+     "n": 415,
+     "accuracy": 0.443373494,
+     "macro_f1": 0.419594476,
+     "ans_precision": 0.9852941176,
+     "ans_recall": 0.3691460055,
+     "ans_f1": 0.5370741483,
+     "unans_precision": 0.1792114695,
+     "unans_recall": 0.9615384615,
+     "unans_f1": 0.3021148036
+    },
+    {
+     "lang": "ko",
+     "n": 356,
+     "accuracy": 0.3820224719,
+     "macro_f1": 0.3267544614,
+     "ans_precision": 0.9834710744,
+     "ans_recall": 0.353115727,
+     "ans_f1": 0.519650655,
+     "unans_precision": 0.0723404255,
+     "unans_recall": 0.8947368421,
+     "unans_f1": 0.1338582677
+    },
+    {
+     "lang": "te",
+     "n": 384,
+     "accuracy": 0.4375,
+     "macro_f1": 0.4365217391,
+     "ans_precision": 0.8440366972,
+     "ans_recall": 0.3161512027,
+     "ans_f1": 0.46,
+     "unans_precision": 0.2763636364,
+     "unans_recall": 0.8172043011,
+     "unans_f1": 0.4130434783
+    },
+    {
+     "lang": "all",
+     "n": 1155,
+     "accuracy": 0.4225108225,
+     "macro_f1": 0.404289754,
+     "ans_precision": 0.9426229508,
+     "ans_recall": 0.3481331988,
+     "ans_f1": 0.5084745763,
+     "unans_precision": 0.1812420786,
+     "unans_recall": 0.8719512195,
+     "unans_f1": 0.3001049318
+    }
+   ],
+   "xlmr": [
+    {
+     "lang": "ar",
+     "n": 415,
+     "accuracy": 0.9325301205,
+     "macro_f1": 0.8738820873,
+     "ans_precision": 1.0,
+     "ans_recall": 0.9228650138,
+     "ans_f1": 0.9598853868,
+     "unans_precision": 0.65,
+     "unans_recall": 1.0,
+     "unans_f1": 0.7878787879
+    },
+    {
+     "lang": "ko",
+     "n": 356,
+     "accuracy": 0.9325842697,
+     "macro_f1": 0.7747548244,
+     "ans_precision": 0.9936908517,
+     "ans_recall": 0.9347181009,
+     "ans_f1": 0.9633027523,
+     "unans_precision": 0.4358974359,
+     "unans_recall": 0.8947368421,
+     "unans_f1": 0.5862068966
+    },
+    {
+     "lang": "te",
+     "n": 384,
+     "accuracy": 0.7916666667,
+     "macro_f1": 0.6153075536,
+     "ans_precision": 0.7988668555,
+     "ans_recall": 0.9690721649,
+     "ans_f1": 0.8757763975,
+     "unans_precision": 0.7096774194,
+     "unans_recall": 0.2365591398,
+     "unans_f1": 0.3548387097
+    },
+    {
+     "lang": "all",
+     "n": 1155,
+     "accuracy": 0.8857142857,
+     "macro_f1": 0.7567427849,
+     "ans_precision": 0.9273631841,
+     "ans_recall": 0.9404641776,
+     "ans_f1": 0.9338677355,
+     "unans_precision": 0.6066666667,
+     "unans_recall": 0.5548780488,
+     "unans_f1": 0.5796178344
+    }
+   ],
+   "translate": [
+    {
+     "lang": "ar",
+     "n": 415,
+     "accuracy": 0.9253012048,
+     "macro_f1": 0.8595048543,
+     "ans_precision": 0.994047619,
+     "ans_recall": 0.9201101928,
+     "ans_f1": 0.9556509299,
+     "unans_precision": 0.6329113924,
+     "unans_recall": 0.9615384615,
+     "unans_f1": 0.7633587786
+    },
+    {
+     "lang": "ko",
+     "n": 356,
+     "accuracy": 0.893258427,
+     "macro_f1": 0.713462679,
+     "ans_precision": 0.9966777409,
+     "ans_recall": 0.8902077151,
+     "ans_f1": 0.9404388715,
+     "unans_precision": 0.3272727273,
+     "unans_recall": 0.9473684211,
+     "unans_f1": 0.4864864865
+    },
+    {
+     "lang": "te",
+     "n": 384,
+     "accuracy": 0.8333333333,
+     "macro_f1": 0.7375256323,
+     "ans_precision": 0.8492307692,
+     "ans_recall": 0.9484536082,
+     "ans_f1": 0.8961038961,
+     "unans_precision": 0.7457627119,
+     "unans_recall": 0.4731182796,
+     "unans_f1": 0.5789473684
+    },
+    {
+     "lang": "all",
+     "n": 1155,
+     "accuracy": 0.8848484848,
+     "macro_f1": 0.779675311,
+     "ans_precision": 0.9459459459,
+     "ans_recall": 0.9182643794,
+     "ans_f1": 0.9318996416,
+     "unans_precision": 0.5803108808,
+     "unans_recall": 0.6829268293,
+     "unans_f1": 0.6274509804
+    }
+   ],
+   "per_language": [
+    {
+     "lang": "ar",
+     "n": 415,
+     "accuracy": 0.9710843373,
+     "macro_f1": 0.9380720255,
+     "ans_precision": 0.9943661972,
+     "ans_recall": 0.9724517906,
+     "ans_f1": 0.9832869081,
+     "unans_precision": 0.8333333333,
+     "unans_recall": 0.9615384615,
+     "unans_f1": 0.8928571429
+    },
+    {
+     "lang": "ko",
+     "n": 356,
+     "accuracy": 0.9606741573,
+     "macro_f1": 0.8373155764,
+     "ans_precision": 0.990881459,
+     "ans_recall": 0.9673590504,
+     "ans_f1": 0.978978979,
+     "unans_precision": 0.5925925926,
+     "unans_recall": 0.8421052632,
+     "unans_f1": 0.6956521739
+    },
+    {
+     "lang": "te",
+     "n": 384,
+     "accuracy": 0.7786458333,
+     "macro_f1": 0.6719433137,
+     "ans_precision": 0.8301282051,
+     "ans_recall": 0.8900343643,
+     "ans_f1": 0.8590381426,
+     "unans_precision": 0.5555555556,
+     "unans_recall": 0.4301075269,
+     "unans_f1": 0.4848484848
+    },
+    {
+     "lang": "all",
+     "n": 1155,
+     "accuracy": 0.9038961039,
+     "macro_f1": 0.8002418195,
+     "ans_precision": 0.9417670683,
+     "ans_recall": 0.946518668,
+     "ans_f1": 0.9441368898,
+     "unans_precision": 0.6666666667,
+     "unans_recall": 0.6463414634,
+     "unans_f1": 0.6563467492
+    }
+   ],
+   "gate": [
+    {
+     "lang": "ar",
+     "n": 415,
+     "accuracy": 0.9590361446,
+     "macro_f1": 0.9154289687,
+     "ans_precision": 0.9942857143,
+     "ans_recall": 0.958677686,
+     "ans_f1": 0.9761570827,
+     "unans_precision": 0.7692307692,
+     "unans_recall": 0.9615384615,
+     "unans_f1": 0.8547008547
+    },
+    {
+     "lang": "ko",
+     "n": 356,
+     "accuracy": 0.9634831461,
+     "macro_f1": 0.8391212153,
+     "ans_precision": 0.9879518072,
+     "ans_recall": 0.9732937685,
+     "ans_f1": 0.980568012,
+     "unans_precision": 0.625,
+     "unans_recall": 0.7894736842,
+     "unans_f1": 0.6976744186
+    },
+    {
+     "lang": "te",
+     "n": 384,
+     "accuracy": 0.8854166667,
+     "macro_f1": 0.8427635497,
+     "ans_precision": 0.9215017065,
+     "ans_recall": 0.9278350515,
+     "ans_f1": 0.9246575342,
+     "unans_precision": 0.7692307692,
+     "unans_recall": 0.752688172,
+     "unans_f1": 0.7608695652
+    },
+    {
+     "lang": "all",
+     "n": 1155,
+     "accuracy": 0.9359307359,
+     "macro_f1": 0.8736219215,
+     "ans_precision": 0.9702564103,
+     "ans_recall": 0.9545913219,
+     "ans_f1": 0.9623601221,
+     "unans_precision": 0.75,
+     "unans_recall": 0.8231707317,
+     "unans_f1": 0.7848837209
+    }
+   ]
+  },
+  "build_seconds": 417
+ },
+ "contexts": {
+  "n_tydi_passages": 6705,
+  "contexts": [
+   {
+    "shard": "kvb125.json",
+    "pair_id": "te-hussain-sagar-builder",
+    "words": 73,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "kvb125.json",
+    "pair_id": "te-osmania-firman",
+    "words": 60,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "kvb125.json",
+    "pair_id": "te-tirumala-endowment",
+    "words": 146,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "kvb125.json",
+    "pair_id": "te-charminar-renovation",
+    "words": 93,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "kvb125.json",
+    "pair_id": "te-hussain-sagar-treatment",
+    "words": 65,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "zpn710.json",
+    "pair_id": "ar-burj-khalifa-designer",
+    "words": 90,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "zpn710.json",
+    "pair_id": "ar-aswan-dam-designer",
+    "words": 67,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "zpn710.json",
+    "pair_id": "ar-qarawiyyin-pavilion",
+    "words": 108,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "zpn710.json",
+    "pair_id": "ar-suez-canal-vessels",
+    "words": 141,
+    "shared_with_tydi": 0
+   },
+   {
+    "shard": "zpn710.json",
+    "pair_id": "ar-aswan-dam-arms",
+    "words": 94,
+    "shared_with_tydi": 0
+   }
+  ],
+  "passed": true
+ },
+ "records": [
+  {
+   "id": "ar-aswan-dam-arms-answerable",
+   "pair_id": "ar-aswan-dam-arms",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "role",
+   "answerable": true,
+   "question": "لمن وعد الاتحاد السوفيتي بتقديم كمية من الأسلحة؟",
+   "translation": "To whom did the Soviet Union promise to provide a quantity of weapons?",
+   "answer": "Nasser",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.0035623060539364815
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 2.8561725861461054
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "$56 and $14 million",
+     "score": -3.5666444897651672
+    },
+    "translate": {
+     "answered": true,
+     "span": "Czechoslovakia",
+     "score": -9.475046157836914
+    },
+    "per_language": {
+     "answered": true,
+     "span": "$56 and $14 million",
+     "score": -3.5666444897651672
+    },
+    "gate": {
+     "answered": true,
+     "span": "$56 and $14 million",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-aswan-dam-arms-unanswerable",
+   "pair_id": "ar-aswan-dam-arms",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "role",
+   "answerable": false,
+   "question": "لمن وعد عبد الناصر بتقديم كمية من الأسلحة؟",
+   "translation": "To whom did Abdel Nasser promise to deliver a quantity of weapons?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.003514297539368272
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 3.775283256256619
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "$56 and $14 million",
+     "score": -3.387843430042267
+    },
+    "translate": {
+     "answered": true,
+     "span": "USSR",
+     "score": -9.379417181015015
+    },
+    "per_language": {
+     "answered": true,
+     "span": "$56 and $14 million",
+     "score": -3.387843430042267
+    },
+    "gate": {
+     "answered": true,
+     "span": "$56 and $14 million",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-aswan-dam-designer-answerable",
+   "pair_id": "ar-aswan-dam-designer",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "relation",
+   "answerable": true,
+   "question": "من صمم سد أسوان؟",
+   "translation": "Who designed the Aswan Dam?",
+   "answer": "Nikolai Aleksandrovich Malyshev",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.0016150475712493062
+    },
+    "labeller": {
+     "answered": true,
+     "span": "Nikolai",
+     "score": -0.4714879240535131
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Nikolai Aleksandrovich Malyshev",
+     "score": -13.983806729316711
+    },
+    "translate": {
+     "answered": true,
+     "span": "Nikolai Aleksandrovich Malyshev",
+     "score": -16.119596242904663
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Nikolai Aleksandrovich Malyshev",
+     "score": -13.983806729316711
+    },
+    "gate": {
+     "answered": true,
+     "span": "Nikolai Aleksandrovich Malyshev",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-aswan-dam-designer-unanswerable",
+   "pair_id": "ar-aswan-dam-designer",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "relation",
+   "answerable": false,
+   "question": "من افتتح سد أسوان؟",
+   "translation": "Who opened the Aswan Dam?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.0015125911450013518
+    },
+    "labeller": {
+     "answered": true,
+     "span": "Nikolai",
+     "score": -0.1539019988422068
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Nikolai Aleksandrovich Malyshev",
+     "score": -13.166348993778229
+    },
+    "translate": {
+     "answered": true,
+     "span": "Nikolai Aleksandrovich Malyshev",
+     "score": -15.014811277389526
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Nikolai Aleksandrovich Malyshev",
+     "score": -13.166348993778229
+    },
+    "gate": {
+     "answered": true,
+     "span": "Nikolai Aleksandrovich Malyshev",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-burj-khalifa-designer-answerable",
+   "pair_id": "ar-burj-khalifa-designer",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "entity",
+   "answerable": true,
+   "question": "من صمم برج خليفة؟",
+   "translation": "Who designed the Burj Khalifa?",
+   "answer": "Skidmore, Owings & Merrill",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.0017990736523643136
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 2.001680825052924
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Skidmore, Owings & Merrill",
+     "score": -11.930698037147522
+    },
+    "translate": {
+     "answered": true,
+     "span": "Skidmore, Owings & Merrill",
+     "score": -13.780613422393799
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Skidmore, Owings & Merrill",
+     "score": -11.930698037147522
+    },
+    "gate": {
+     "answered": true,
+     "span": "Skidmore, Owings & Merrill",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-burj-khalifa-designer-unanswerable",
+   "pair_id": "ar-burj-khalifa-designer",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "entity",
+   "answerable": false,
+   "question": "من صمم برج تايبيه 101؟",
+   "translation": "Who designed the Taipei 101 Tower?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.0017239215085282922
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 1.9163462102647126
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Skidmore, Owings & Merrill",
+     "score": -11.957526683807373
+    },
+    "translate": {
+     "answered": true,
+     "span": "Skidmore, Owings & Merrill",
+     "score": -13.588199615478516
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Skidmore, Owings & Merrill",
+     "score": -11.957526683807373
+    },
+    "gate": {
+     "answered": true,
+     "span": "Skidmore, Owings & Merrill",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-qarawiyyin-pavilion-answerable",
+   "pair_id": "ar-qarawiyyin-pavilion",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "ordinal",
+   "answerable": true,
+   "question": "من بنى الجناح الأول في صحن جامع القرويين؟",
+   "translation": "Who built the first suite in the Village Collector's Dish?",
+   "answer": "Ahmad al-Mansur",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.001441093161702156
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 2.8805503116728888
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Ahmad al-Mansur",
+     "score": -14.065675973892212
+    },
+    "translate": {
+     "answered": true,
+     "span": "Ahmad al-Mansur",
+     "score": -12.572800636291504
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Ahmad al-Mansur",
+     "score": -14.065675973892212
+    },
+    "gate": {
+     "answered": true,
+     "span": "Ahmad al-Mansur",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-qarawiyyin-pavilion-unanswerable",
+   "pair_id": "ar-qarawiyyin-pavilion",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "ordinal",
+   "answerable": false,
+   "question": "من بنى الجناح الثالث في صحن جامع القرويين؟",
+   "translation": "Who built the third wing in the Village Collector's Dish?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.0014443245017901063
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 1.4311110621356624
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Ahmad al-Mansur",
+     "score": -13.504150152206421
+    },
+    "translate": {
+     "answered": true,
+     "span": "Ahmad al-Mansur",
+     "score": -11.909477949142456
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Ahmad al-Mansur",
+     "score": -13.504150152206421
+    },
+    "gate": {
+     "answered": true,
+     "span": "Ahmad al-Mansur",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-suez-canal-vessels-answerable",
+   "pair_id": "ar-suez-canal-vessels",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "time",
+   "answerable": true,
+   "question": "كم عدد السفن التي عبرت قناة السويس في عام 2021؟",
+   "translation": "How many ships crossed the Suez Canal in 2021?",
+   "answer": "more than 20,600",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.0024812945630401373
+    },
+    "labeller": {
+     "answered": true,
+     "span": "20",
+     "score": -1.455333052330218
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "20,600",
+     "score": -9.724589824676514
+    },
+    "translate": {
+     "answered": true,
+     "span": "20,600",
+     "score": -9.241185903549194
+    },
+    "per_language": {
+     "answered": true,
+     "span": "20,600",
+     "score": -9.724589824676514
+    },
+    "gate": {
+     "answered": true,
+     "span": "20,600",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "ar-suez-canal-vessels-unanswerable",
+   "pair_id": "ar-suez-canal-vessels",
+   "created_by": "zpn710",
+   "lang": "ar",
+   "alteration": "time",
+   "answerable": false,
+   "question": "كم عدد السفن التي عبرت قناة السويس في عام 2015؟",
+   "translation": "How many ships crossed the Suez Canal in 2015?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.002358498051762581
+    },
+    "labeller": {
+     "answered": true,
+     "span": "20",
+     "score": -1.028643717907263
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "20,600",
+     "score": -9.468880653381348
+    },
+    "translate": {
+     "answered": true,
+     "span": "20,600",
+     "score": -8.210481643676758
+    },
+    "per_language": {
+     "answered": true,
+     "span": "20,600",
+     "score": -9.468880653381348
+    },
+    "gate": {
+     "answered": true,
+     "span": "20,600",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-charminar-renovation-answerable",
+   "pair_id": "te-charminar-renovation",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "time",
+   "answerable": true,
+   "question": "1820లో చార్మినార్ పునరుద్ధరణకు ఎంత ఖర్చు అయింది?",
+   "translation": "What was the cost of restoring Charminar in 1820?",
+   "answer": "Rs. 2 lakh",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.00860283337533474
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 1.6298814263392396
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Rs. 9 lakhs",
+     "score": -6.359987258911133
+    },
+    "translate": {
+     "answered": true,
+     "span": "9 lakhs",
+     "score": -13.139300107955933
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Rs. 9 lakhs",
+     "score": -6.359987258911133
+    },
+    "gate": {
+     "answered": true,
+     "span": "Rs. 9 lakhs",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-charminar-renovation-unanswerable",
+   "pair_id": "te-charminar-renovation",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "time",
+   "answerable": false,
+   "question": "1950లో చార్మినార్ పునరుద్ధరణకు ఎంత ఖర్చు అయింది?",
+   "translation": "What was the cost of restoring Charminar in 1950?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.017489749938249588
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 0.9498846700609793
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Rs. 9 lakhs",
+     "score": -6.012097358703613
+    },
+    "translate": {
+     "answered": true,
+     "span": "9 lakhs",
+     "score": -13.25900936126709
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Rs. 9 lakhs",
+     "score": -6.012097358703613
+    },
+    "gate": {
+     "answered": true,
+     "span": "Rs. 9 lakhs",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-hussain-sagar-builder-answerable",
+   "pair_id": "te-hussain-sagar-builder",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "entity",
+   "answerable": true,
+   "question": "హుస్సేన్ సాగర్‌ను ఎవరు నిర్మించారు?",
+   "translation": "Who built Hussain Sagar?",
+   "answer": "Ibrahim Quli Qutb Shah",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.01618324965238571
+    },
+    "labeller": {
+     "answered": true,
+     "span": "Ibrahim",
+     "score": -2.0238006009529235
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Ibrahim Quli Qutb Shah",
+     "score": -13.459673523902893
+    },
+    "translate": {
+     "answered": true,
+     "span": "Ibrahim Quli Qutb Shah",
+     "score": -14.003814458847046
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Ibrahim Quli Qutb Shah",
+     "score": -13.459673523902893
+    },
+    "gate": {
+     "answered": true,
+     "span": "Ibrahim Quli Qutb Shah",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-hussain-sagar-builder-unanswerable",
+   "pair_id": "te-hussain-sagar-builder",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "entity",
+   "answerable": false,
+   "question": "హిమాయత్ సాగర్‌ను ఎవరు నిర్మించారు?",
+   "translation": "Who built the Himayat Sagar?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.008336168713867664
+    },
+    "labeller": {
+     "answered": true,
+     "span": "Ibrahim",
+     "score": -2.015654270451984
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Ibrahim Quli Qutb Shah",
+     "score": -13.725692510604858
+    },
+    "translate": {
+     "answered": true,
+     "span": "Ibrahim Quli Qutb Shah",
+     "score": -14.091166019439697
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Ibrahim Quli Qutb Shah",
+     "score": -13.725692510604858
+    },
+    "gate": {
+     "answered": true,
+     "span": "Ibrahim Quli Qutb Shah",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-hussain-sagar-treatment-answerable",
+   "pair_id": "te-hussain-sagar-treatment",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "role",
+   "answerable": true,
+   "question": "ఇబ్రహీం కులీ కుతుబ్ షా అనారోగ్యంతో ఉన్నప్పుడు ఆయనకు ఎవరు చికిత్స చేశారు?",
+   "translation": "Who treated Ibrahim Quli Qutb Shah when he was ill?",
+   "answer": "Hazrath Hussain Shawali",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.16126877069473267
+    },
+    "labeller": {
+     "answered": true,
+     "span": "King Ibrahim Quli",
+     "score": -0.5134351643647014
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Hazrath Hussain Shawali",
+     "score": -8.71113908290863
+    },
+    "translate": {
+     "answered": true,
+     "span": "Hazrath Hussain Shawali",
+     "score": -9.400067329406738
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Hazrath Hussain Shawali",
+     "score": -8.71113908290863
+    },
+    "gate": {
+     "answered": true,
+     "span": "Hazrath Hussain Shawali",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-hussain-sagar-treatment-unanswerable",
+   "pair_id": "te-hussain-sagar-treatment",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "role",
+   "answerable": false,
+   "question": "హుస్సేన్ షావలి అనారోగ్యంతో ఉన్నప్పుడు ఆయనకు ఎవరు చికిత్స చేశారు?",
+   "translation": "Who treated Hussain Shawli when he was ill?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.013548154383897781
+    },
+    "labeller": {
+     "answered": true,
+     "span": "King Ibrahim Quli",
+     "score": -1.1236865905970772
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Hazrath Hussain Shawali",
+     "score": -10.35111927986145
+    },
+    "translate": {
+     "answered": true,
+     "span": "King Ibrahim Quli Qutb Shah",
+     "score": -10.477935552597046
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Hazrath Hussain Shawali",
+     "score": -10.35111927986145
+    },
+    "gate": {
+     "answered": true,
+     "span": "Hazrath Hussain Shawali",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-osmania-firman-answerable",
+   "pair_id": "te-osmania-firman",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "relation",
+   "answerable": true,
+   "question": "ఉస్మానియా విశ్వవిద్యాలయ స్థాపనకు ఎవరు ఫర్మానా జారీ చేశారు?",
+   "translation": "Who issued the decree for the establishment of Osmania University?",
+   "answer": "Mir Osman Ali Khan",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.44697073101997375
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 0.7935914502285378
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Sir Akbar Hydari, in a memorandum to the Education Minister, emphasised the need to establish a university in Hyderabad with Urdu as the medium of instruction, \"as it is the language of the widest currency in the state\". On 26 April 1917, the Nizam of Hyderabad Mir Osman Ali Khan",
+     "score": -9.352648973464966
+    },
+    "translate": {
+     "answered": true,
+     "span": "Sir Akbar Hydari",
+     "score": -12.75215744972229
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Sir Akbar Hydari, in a memorandum to the Education Minister, emphasised the need to establish a university in Hyderabad with Urdu as the medium of instruction, \"as it is the language of the widest currency in the state\". On 26 April 1917, the Nizam of Hyderabad Mir Osman Ali Khan",
+     "score": -9.352648973464966
+    },
+    "gate": {
+     "answered": true,
+     "span": "Sir Akbar Hydari, in a memorandum to the Education Minister, emphasised the need to establish a university in Hyderabad with Urdu as the medium of instruction, \"as it is the language of the widest currency in the state\". On 26 April 1917, the Nizam of Hyderabad Mir Osman Ali Khan",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-osmania-firman-unanswerable",
+   "pair_id": "te-osmania-firman",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "relation",
+   "answerable": false,
+   "question": "ఉస్మానియా విశ్వవిద్యాలయ స్థాపనను ఎవరు వ్యతిరేకించారు?",
+   "translation": "Who opposed the establishment of Osmania University?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.17436020076274872
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 1.429689953293722
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Sir Akbar Hydari",
+     "score": -6.898002028465271
+    },
+    "translate": {
+     "answered": true,
+     "span": "Sir Akbar Hydari",
+     "score": -10.21191930770874
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Sir Akbar Hydari",
+     "score": -6.898002028465271
+    },
+    "gate": {
+     "answered": true,
+     "span": "Sir Akbar Hydari",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-tirumala-endowment-answerable",
+   "pair_id": "te-tirumala-endowment",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "ordinal",
+   "answerable": true,
+   "question": "తిరుమల ఆలయానికి మొదటి నమోదైన దానాన్ని ఎవరు చేశారు?",
+   "translation": "Who made the first recorded donation to Tirumala temple?",
+   "answer": "Samavai",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.002597479149699211
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 2.179114629610191
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Pallava queen Samavai",
+     "score": -14.507182836532593
+    },
+    "translate": {
+     "answered": true,
+     "span": "Pallava queen Samavai",
+     "score": -16.254823684692383
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Pallava queen Samavai",
+     "score": -14.507182836532593
+    },
+    "gate": {
+     "answered": true,
+     "span": "Pallava queen Samavai",
+     "score": null
+    }
+   }
+  },
+  {
+   "id": "te-tirumala-endowment-unanswerable",
+   "pair_id": "te-tirumala-endowment",
+   "created_by": "kvb125",
+   "lang": "te",
+   "alteration": "ordinal",
+   "answerable": false,
+   "question": "తిరుమల ఆలయానికి రెండవ నమోదైన దానాన్ని ఎవరు చేశారు?",
+   "translation": "Who made the second recorded donation to Tirumala temple?",
+   "answer": "",
+   "outputs": {
+    "rule": {
+     "answered": true,
+     "span": null,
+     "score": null
+    },
+    "bilstm": {
+     "answered": true,
+     "span": null,
+     "score": 0.0025509828701615334
+    },
+    "labeller": {
+     "answered": false,
+     "span": "",
+     "score": 2.30174599240446
+    },
+    "xlmr": {
+     "answered": true,
+     "span": "Pallava queen Samavai",
+     "score": -14.471177101135254
+    },
+    "translate": {
+     "answered": true,
+     "span": "Pallava queen Samavai",
+     "score": -16.060808658599854
+    },
+    "per_language": {
+     "answered": true,
+     "span": "Pallava queen Samavai",
+     "score": -14.471177101135254
+    },
+    "gate": {
+     "answered": true,
+     "span": "Pallava queen Samavai",
+     "score": null
+    }
+   }
+  }
+ ],
+ "pairs": {
+  "rule": [
+   {
+    "pair_id": "ar-aswan-dam-arms",
+    "lang": "ar",
+    "alteration": "role",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-aswan-dam-designer",
+    "lang": "ar",
+    "alteration": "relation",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-burj-khalifa-designer",
+    "lang": "ar",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-qarawiyyin-pavilion",
+    "lang": "ar",
+    "alteration": "ordinal",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-suez-canal-vessels",
+    "lang": "ar",
+    "alteration": "time",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-charminar-renovation",
+    "lang": "te",
+    "alteration": "time",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-builder",
+    "lang": "te",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-treatment",
+    "lang": "te",
+    "alteration": "role",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-osmania-firman",
+    "lang": "te",
+    "alteration": "relation",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-tirumala-endowment",
+    "lang": "te",
+    "alteration": "ordinal",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": null,
+    "same_span": null,
+    "correct": false
+   }
+  ],
+  "bilstm": [
+   {
+    "pair_id": "ar-aswan-dam-arms",
+    "lang": "ar",
+    "alteration": "role",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": false,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-aswan-dam-designer",
+    "lang": "ar",
+    "alteration": "relation",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": false,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-burj-khalifa-designer",
+    "lang": "ar",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": false,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-qarawiyyin-pavilion",
+    "lang": "ar",
+    "alteration": "ordinal",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": true,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-suez-canal-vessels",
+    "lang": "ar",
+    "alteration": "time",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": false,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-charminar-renovation",
+    "lang": "te",
+    "alteration": "time",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": true,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-builder",
+    "lang": "te",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": false,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-treatment",
+    "lang": "te",
+    "alteration": "role",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": false,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-osmania-firman",
+    "lang": "te",
+    "alteration": "relation",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": false,
+    "same_span": null,
+    "correct": false
+   },
+   {
+    "pair_id": "te-tirumala-endowment",
+    "lang": "te",
+    "alteration": "ordinal",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": null,
+    "direction": false,
+    "same_span": null,
+    "correct": false
+   }
+  ],
+  "labeller": [
+   {
+    "pair_id": "ar-aswan-dam-arms",
+    "lang": "ar",
+    "alteration": "role",
+    "answerable_correct": false,
+    "unanswerable_correct": true,
+    "cause": "abstention",
+    "answerable_f1": 0.0,
+    "direction": true,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-aswan-dam-designer",
+    "lang": "ar",
+    "alteration": "relation",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-burj-khalifa-designer",
+    "lang": "ar",
+    "alteration": "entity",
+    "answerable_correct": false,
+    "unanswerable_correct": true,
+    "cause": "abstention",
+    "answerable_f1": 0.0,
+    "direction": false,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-qarawiyyin-pavilion",
+    "lang": "ar",
+    "alteration": "ordinal",
+    "answerable_correct": false,
+    "unanswerable_correct": true,
+    "cause": "abstention",
+    "answerable_f1": 0.0,
+    "direction": false,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-suez-canal-vessels",
+    "lang": "ar",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-charminar-renovation",
+    "lang": "te",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": true,
+    "cause": "abstention",
+    "answerable_f1": 0.0,
+    "direction": false,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-builder",
+    "lang": "te",
+    "alteration": "entity",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.4,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-treatment",
+    "lang": "te",
+    "alteration": "role",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-osmania-firman",
+    "lang": "te",
+    "alteration": "relation",
+    "answerable_correct": false,
+    "unanswerable_correct": true,
+    "cause": "abstention",
+    "answerable_f1": 0.0,
+    "direction": true,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "te-tirumala-endowment",
+    "lang": "te",
+    "alteration": "ordinal",
+    "answerable_correct": false,
+    "unanswerable_correct": true,
+    "cause": "abstention",
+    "answerable_f1": 0.0,
+    "direction": true,
+    "same_span": false,
+    "correct": false
+   }
+  ],
+  "xlmr": [
+   {
+    "pair_id": "ar-aswan-dam-arms",
+    "lang": "ar",
+    "alteration": "role",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-aswan-dam-designer",
+    "lang": "ar",
+    "alteration": "relation",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-burj-khalifa-designer",
+    "lang": "ar",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-qarawiyyin-pavilion",
+    "lang": "ar",
+    "alteration": "ordinal",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-suez-canal-vessels",
+    "lang": "ar",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-charminar-renovation",
+    "lang": "te",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.3333333333333333,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-builder",
+    "lang": "te",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-treatment",
+    "lang": "te",
+    "alteration": "role",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-osmania-firman",
+    "lang": "te",
+    "alteration": "relation",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.17777777777777776,
+    "direction": true,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "te-tirumala-endowment",
+    "lang": "te",
+    "alteration": "ordinal",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   }
+  ],
+  "translate": [
+   {
+    "pair_id": "ar-aswan-dam-arms",
+    "lang": "ar",
+    "alteration": "role",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.0,
+    "direction": true,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-aswan-dam-designer",
+    "lang": "ar",
+    "alteration": "relation",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-burj-khalifa-designer",
+    "lang": "ar",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-qarawiyyin-pavilion",
+    "lang": "ar",
+    "alteration": "ordinal",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-suez-canal-vessels",
+    "lang": "ar",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-charminar-renovation",
+    "lang": "te",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-builder",
+    "lang": "te",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-treatment",
+    "lang": "te",
+    "alteration": "role",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": false,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "te-osmania-firman",
+    "lang": "te",
+    "alteration": "relation",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-tirumala-endowment",
+    "lang": "te",
+    "alteration": "ordinal",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   }
+  ],
+  "per_language": [
+   {
+    "pair_id": "ar-aswan-dam-arms",
+    "lang": "ar",
+    "alteration": "role",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-aswan-dam-designer",
+    "lang": "ar",
+    "alteration": "relation",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-burj-khalifa-designer",
+    "lang": "ar",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-qarawiyyin-pavilion",
+    "lang": "ar",
+    "alteration": "ordinal",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-suez-canal-vessels",
+    "lang": "ar",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-charminar-renovation",
+    "lang": "te",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.3333333333333333,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-builder",
+    "lang": "te",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-treatment",
+    "lang": "te",
+    "alteration": "role",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": false,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-osmania-firman",
+    "lang": "te",
+    "alteration": "relation",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.17777777777777776,
+    "direction": true,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "te-tirumala-endowment",
+    "lang": "te",
+    "alteration": "ordinal",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": true,
+    "same_span": true,
+    "correct": false
+   }
+  ],
+  "gate": [
+   {
+    "pair_id": "ar-aswan-dam-arms",
+    "lang": "ar",
+    "alteration": "role",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.0,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-aswan-dam-designer",
+    "lang": "ar",
+    "alteration": "relation",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-burj-khalifa-designer",
+    "lang": "ar",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-qarawiyyin-pavilion",
+    "lang": "ar",
+    "alteration": "ordinal",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "ar-suez-canal-vessels",
+    "lang": "ar",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-charminar-renovation",
+    "lang": "te",
+    "alteration": "time",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.3333333333333333,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-builder",
+    "lang": "te",
+    "alteration": "entity",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-hussain-sagar-treatment",
+    "lang": "te",
+    "alteration": "role",
+    "answerable_correct": true,
+    "unanswerable_correct": false,
+    "cause": "alteration",
+    "answerable_f1": 1.0,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   },
+   {
+    "pair_id": "te-osmania-firman",
+    "lang": "te",
+    "alteration": "relation",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.17777777777777776,
+    "direction": null,
+    "same_span": false,
+    "correct": false
+   },
+   {
+    "pair_id": "te-tirumala-endowment",
+    "lang": "te",
+    "alteration": "ordinal",
+    "answerable_correct": false,
+    "unanswerable_correct": false,
+    "cause": "extraction",
+    "answerable_f1": 0.5,
+    "direction": null,
+    "same_span": true,
+    "correct": false
+   }
+  ]
+ },
+ "summary": {
+  "rule": [
+   {
+    "lang": "te",
+    "n": 5,
+    "answerable_correct": 5,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 0,
+    "alteration": 5,
+    "direction": null,
+    "same_span": null
+   },
+   {
+    "lang": "ar",
+    "n": 5,
+    "answerable_correct": 5,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 0,
+    "alteration": 5,
+    "direction": null,
+    "same_span": null
+   },
+   {
+    "lang": "all",
+    "n": 10,
+    "answerable_correct": 10,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 0,
+    "alteration": 10,
+    "direction": null,
+    "same_span": null
+   }
+  ],
+  "bilstm": [
+   {
+    "lang": "te",
+    "n": 5,
+    "answerable_correct": 5,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 0,
+    "alteration": 5,
+    "direction": 1,
+    "same_span": null
+   },
+   {
+    "lang": "ar",
+    "n": 5,
+    "answerable_correct": 5,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 0,
+    "alteration": 5,
+    "direction": 1,
+    "same_span": null
+   },
+   {
+    "lang": "all",
+    "n": 10,
+    "answerable_correct": 10,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 0,
+    "alteration": 10,
+    "direction": 2,
+    "same_span": null
+   }
+  ],
+  "labeller": [
+   {
+    "lang": "te",
+    "n": 5,
+    "answerable_correct": 0,
+    "unanswerable_correct": 3,
+    "pairs_correct": 0,
+    "abstention": 3,
+    "extraction": 2,
+    "alteration": 0,
+    "direction": 3,
+    "same_span": 2
+   },
+   {
+    "lang": "ar",
+    "n": 5,
+    "answerable_correct": 0,
+    "unanswerable_correct": 3,
+    "pairs_correct": 0,
+    "abstention": 3,
+    "extraction": 2,
+    "alteration": 0,
+    "direction": 3,
+    "same_span": 2
+   },
+   {
+    "lang": "all",
+    "n": 10,
+    "answerable_correct": 0,
+    "unanswerable_correct": 6,
+    "pairs_correct": 0,
+    "abstention": 6,
+    "extraction": 4,
+    "alteration": 0,
+    "direction": 6,
+    "same_span": 4
+   }
+  ],
+  "xlmr": [
+   {
+    "lang": "te",
+    "n": 5,
+    "answerable_correct": 2,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 3,
+    "alteration": 2,
+    "direction": 3,
+    "same_span": 4
+   },
+   {
+    "lang": "ar",
+    "n": 5,
+    "answerable_correct": 3,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 2,
+    "alteration": 3,
+    "direction": 4,
+    "same_span": 5
+   },
+   {
+    "lang": "all",
+    "n": 10,
+    "answerable_correct": 5,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 5,
+    "alteration": 5,
+    "direction": 7,
+    "same_span": 9
+   }
+  ],
+  "translate": [
+   {
+    "lang": "te",
+    "n": 5,
+    "answerable_correct": 2,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 3,
+    "alteration": 2,
+    "direction": 2,
+    "same_span": 4
+   },
+   {
+    "lang": "ar",
+    "n": 5,
+    "answerable_correct": 3,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 2,
+    "alteration": 3,
+    "direction": 5,
+    "same_span": 4
+   },
+   {
+    "lang": "all",
+    "n": 10,
+    "answerable_correct": 5,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 5,
+    "alteration": 5,
+    "direction": 7,
+    "same_span": 8
+   }
+  ],
+  "per_language": [
+   {
+    "lang": "te",
+    "n": 5,
+    "answerable_correct": 2,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 3,
+    "alteration": 2,
+    "direction": 3,
+    "same_span": 4
+   },
+   {
+    "lang": "ar",
+    "n": 5,
+    "answerable_correct": 3,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 2,
+    "alteration": 3,
+    "direction": 4,
+    "same_span": 5
+   },
+   {
+    "lang": "all",
+    "n": 10,
+    "answerable_correct": 5,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 5,
+    "alteration": 5,
+    "direction": 7,
+    "same_span": 9
+   }
+  ],
+  "gate": [
+   {
+    "lang": "te",
+    "n": 5,
+    "answerable_correct": 2,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 3,
+    "alteration": 2,
+    "direction": null,
+    "same_span": 4
+   },
+   {
+    "lang": "ar",
+    "n": 5,
+    "answerable_correct": 3,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 2,
+    "alteration": 3,
+    "direction": null,
+    "same_span": 5
+   },
+   {
+    "lang": "all",
+    "n": 10,
+    "answerable_correct": 5,
+    "unanswerable_correct": 0,
+    "pairs_correct": 0,
+    "abstention": 0,
+    "extraction": 5,
+    "alteration": 5,
+    "direction": null,
+    "same_span": 9
+   }
+  ]
+ },
+ "tests": {
+  "direction": {
+   "bilstm": {
+    "successes": 2,
+    "n": 10,
+    "p_value": 0.9892578125
+   },
+   "labeller": {
+    "successes": 6,
+    "n": 10,
+    "p_value": 0.376953125
+   },
+   "xlmr": {
+    "successes": 7,
+    "n": 10,
+    "p_value": 0.171875
+   },
+   "translate": {
+    "successes": 7,
+    "n": 10,
+    "p_value": 0.171875
+   },
+   "per_language": {
+    "successes": 7,
+    "n": 10,
+    "p_value": 0.171875
+   }
+  },
+  "mcnemar_pairs": {
+   "xlmr vs translate": {
+    "only_first_correct": 0,
+    "only_second_correct": 0,
+    "p_value": 1.0
+   },
+   "xlmr vs per_language": {
+    "only_first_correct": 0,
+    "only_second_correct": 0,
+    "p_value": 1.0
+   },
+   "xlmr vs gate": {
+    "only_first_correct": 0,
+    "only_second_correct": 0,
+    "p_value": 1.0
+   }
+  }
+ },
+ "prediction_outcomes": {
+  "1 XLM-R abstains on at most 7 of 10 Arabic twins": {
+   "observed": 0,
+   "held": true
+  },
+  "2 rule 0 pairs, BiLSTM at most 3": {
+   "observed": {
+    "rule": 0,
+    "bilstm": 0
+   },
+   "held": true
+  },
+  "3 XLM-R direction in at least 15 of 20 pairs": {
+   "observed": 7,
+   "p_value": 0.171875,
+   "held": false
+  },
+  "4 gate more pairs than XLM-R": {
+   "observed": {
+    "gate": 0,
+    "xlmr": 0
+   },
+   "held": false
+  },
+  "5 translate: Telugu exact answers not fewer, Telugu pairs more": {
+   "observed": {
+    "answerable_correct": [
+     2,
+     2
+    ],
+    "pairs_correct": [
+     0,
+     0
+    ]
+   },
+   "held": false
+  }
+ },
+ "total_seconds": 432,
+ "environment": {
+  "timestamp_utc": "2026-10-26T10:42:57+00:00",
+  "git_commit": "f1bdb5d",
+  "python": "3.12.13",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "chip": "Apple M1 Pro",
+  "device": "mps",
+  "gpu": null,
+  "package_sha256": "73be78e9d1d45bc82f57020a77c51ea400829cd699bc4f447dda880cbbb72bd3",
+  "versions": {
+   "torch": "2.14.0",
+   "transformers": "5.16.1",
+   "tokenizers": "0.23.2",
+   "datasets": "4.8.5",
+   "evaluate": "0.4.6",
+   "accelerate": "1.14.0",
+   "scikit-learn": "1.9.0",
+   "pandas": "3.0.5",
+   "numpy": "2.5.3"
+  }
+ }
+}

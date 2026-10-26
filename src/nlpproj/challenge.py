@@ -14,6 +14,7 @@ exactly.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,10 @@ REQUIRED_FIELDS = frozenset(
 
 Record = dict[str, Any]
 
+# The five minimal alterations of docs/part8-predictions.md, stored in an extra
+# ``alteration`` field of both records of a pair (the course validator allows extra fields).
+ALTERATIONS = ("entity", "relation", "ordinal", "time", "role")
+
 
 def make_pair(
     *,
@@ -46,6 +51,7 @@ def make_pair(
     answer: str,
     unanswerable_question: str,
     answer_occurrence: int = 0,
+    alteration: str | None = None,
 ) -> list[Record]:
     """Build one matched answerable/unanswerable pair sharing a single context.
 
@@ -55,7 +61,11 @@ def make_pair(
 
     ``answer_occurrence`` selects which occurrence to point at when the answer
     string appears more than once in the context.
+
+    ``alteration`` names how the unanswerable twin differs (one of :data:`ALTERATIONS`).
     """
+    if alteration is not None and alteration not in ALTERATIONS:
+        raise ValueError(f"pair {pair_id!r}: unknown alteration {alteration!r}")
     if not answer:
         raise ValueError(f"pair {pair_id!r}: answer must be non-empty")
 
@@ -80,6 +90,8 @@ def make_pair(
         "lang": lang,
         "source_url": source_url,
     }
+    if alteration is not None:
+        shared["alteration"] = alteration
     return [
         {
             **shared,
@@ -107,6 +119,22 @@ def _find_all(haystack: str, needle: str) -> list[int]:
         starts.append(index)
         index = haystack.find(needle, index + 1)
     return starts
+
+
+def shared_word_runs(context: str, corpus: Iterable[str], n: int = 12) -> list[int]:
+    """Indices of the ``corpus`` passages that share a run of ``n`` words with ``context``.
+
+    Used to check that a challenge context is not a TyDi passage (or part of one); words
+    are compared case-folded, on whitespace.
+    """
+    words = context.casefold().split()
+    runs = {tuple(words[k : k + n]) for k in range(len(words) - n + 1)}
+    hits = []
+    for index, passage in enumerate(corpus):
+        other = passage.casefold().split()
+        if any(tuple(other[k : k + n]) in runs for k in range(len(other) - n + 1)):
+            hits.append(index)
+    return hits
 
 
 def load_shards(directory: Path) -> dict[Path, list[Record]]:

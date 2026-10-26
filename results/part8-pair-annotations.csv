@@ -1,0 +1,11 @@
+pair_id,lang,alteration,xlmr_cause,translation_keeps_alteration,boundary_only,note,checked_by
+ar-aswan-dam-arms,ar,role,extraction,yes,no,"Both XLM-R answers are '$56 and $14 million' (an amount for a whom-question); Translate answers 'Czechoslovakia' (the middleman) and, for the twin, 'USSR'. The answer needs the object of 'promised Nasser'; no model finds it.",
+ar-aswan-dam-designer,ar,relation,alteration,yes,no,Exact on the answerable question; 'Who opened the Aswan Dam?' gets the designer again (d rises only from -13.98 to -13.17).,
+ar-burj-khalifa-designer,ar,entity,alteration,yes,no,"Exact; 'Who designed Taipei 101?' gets Burj Khalifa's architects, although the passage names Taipei 101 only as a former record holder.",
+ar-qarawiyyin-pavilion,ar,ordinal,alteration,yes,no,NLLB garbles the mosque ('Village Collector's Dish') but keeps first/third; both models answer Ahmad al-Mansur for the 'third' pavilion of a passage that has two.,
+ar-suez-canal-vessels,ar,time,extraction,yes,yes,"Boundary only: '20,600' against gold 'more than 20,600' (F1 0.5). The 2015 twin gets the same 2021 count.",
+te-charminar-renovation,te,time,extraction,yes,no,"XLM-R answers 'Rs. 9 lakhs', the 1589-91 construction cost, not the 1820 renovation's Rs. 2 lakh: the year in the question is not matched. Same span for 1950.",
+te-hussain-sagar-builder,te,entity,alteration,yes,no,"Exact; 'Who built Himayat Sagar?' gets Hussain Sagar's builder, although the passage names Himayat Sagar without one.",
+te-hussain-sagar-treatment,te,role,alteration,yes,no,"Exact; for 'Who treated Hussain Shawali?' XLM-R names Hussain Shawali himself, Translate the king: the reversed role is read, the missing fact is not noticed.",
+te-osmania-firman,te,relation,extraction,yes,no,"Both models answer Sir Akbar Hydari, who wrote the memorandum, instead of the Nizam who issued the firman (NLLB: 'decree'). The 'opposed' twin gets Hydari too.",
+te-tirumala-endowment,te,ordinal,extraction,yes,yes,Boundary only: 'Pallava queen Samavai' against gold 'Samavai' (F1 0.5). The 'second' endowment gets the first donor.,

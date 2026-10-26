@@ -67,9 +67,9 @@ squeeze for October.
 | 4 — language models (two experiments) | §5, Table 6 | 0.45 |
 | 5 — learned answerability + error analysis | §3, Tables 3–4 | 0.55 |
 | 6 — integrated QA + error analysis | §6 | 0.7 |
-| 7 — extensions (two) | §8 | 0.55 |
-| 8 — challenge set | §7 | 0.45 |
-| Limitations + conclusion | §9, §10 | 0.3 |
+| 7 — extensions (two) | §7 | 0.55 |
+| 8 — challenge set | §8 | 0.45 |
+| Limitations + conclusion | §9, §10 (one file) | 0.3 |
 | **Total** | | **5.0** |
 
 The shares are targets, not quotas: move space where the analysis is, but take it
@@ -245,6 +245,30 @@ roadmap TODO became three lines. Measured the same way:
 heading is about 0.03. Part 8, limitations and conclusion have about 0.66 page against
 their 0.75 budget. Without TODO markers the body ends at 4.41 pages, including the empty
 §7, §9 and §10; the draft PDF the TA reads has 4.50 pages of body.
+
+### Final, with Part 8 (26 Oct 2026)
+
+The sections now follow the investigation: Extensions (§7) come before the Challenge Set
+(§8), which evaluates them, and Limitations and Conclusion share
+`09-limitations-conclusion.tex`. To fit Part 8, §8 and §9–§10 were written to budget and
+then trimmed, and a phrase or two came out of §1, §6 and §7. Measured with `\draftfalse`:
+
+| Part | Budget | 26 Oct (final) |
+| --- | --- | --- |
+| Title block + §1 | 0.35 | 0.31 |
+| 2 — §2 and §3 before the split | 1.1 | 0.90 |
+| 5 — §3 from the split | 0.55 | 0.72 |
+| 3 — §4 | 0.55 | 0.59 |
+| 4 — §5 | 0.45 | 0.53 |
+| 6 — §6 | 0.7 | 0.73 |
+| 7 — §7 | 0.55 | 0.56 |
+| 8 — §8 (text and Table 9) | 0.45 | 0.40 |
+| Limitations + conclusion | 0.3 | 0.25 |
+| **Body** | **5.0** | **4.98** |
+
+(§3 is split at "Learned classifiers"; its tables are credited to the part that defines
+them.) With the default `\flushbottom` the body ends at 4.99 pages. There is no slack
+left: any addition to the body needs an equal cut.
 
 ## Built-in guards
 

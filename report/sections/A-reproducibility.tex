@@ -14,14 +14,14 @@
 \paragraph{Code.}
 % Keep the test count current: `uv run pytest` prints it.
 All logic lives in the Python package \texttt{nlpproj} in the submitted ZIP, with a
-pytest suite of 239 tests, all passing, that runs in seconds without a GPU or network
+pytest suite of 254 tests, all passing, that runs in seconds without a GPU or network
 access. Scripts under \texttt{scripts/} regenerate every table from the Hugging Face dataset:
 \texttt{data\_report.py} (Tables~\ref{tab:data} and~\ref{tab:tokens}),
 \texttt{run\_learned\_answerability.py} (Tables~\ref{tab:baselines}
 and~\ref{tab:errors}, recomputing the Part~2 baselines of \texttt{run\_baselines.py}),
 \texttt{run\_span\_labelling.py} (Table~\ref{tab:span}), \texttt{run\_language\_model.py}
 (Table~\ref{tab:lm}, one run per language) and \texttt{run\_integrated\_qa.py}
-(Table~\ref{tab:qa}, from the saved outputs of its GPU step), \texttt{translate\_questions.py} and \texttt{run\_extensions.py} (Table~\ref{tab:extensions}). Each writes a JSON file under \texttt{results/} with the numbers, the
+(Table~\ref{tab:qa}, from the saved outputs of its GPU step), \texttt{translate\_questions.py} and \texttt{run\_extensions.py} (Table~\ref{tab:extensions}), and \texttt{run\_challenge.py} (Table~\ref{tab:challenge}). Each writes a JSON file under \texttt{results/} with the numbers, the
 hardware, the Python and library versions, the git commit and the device. The
 environment is pinned with \texttt{uv} (\texttt{pyproject.toml}, \texttt{uv.lock}). All
 code was written for this project. The span labeller and its BIO repair follow the token
@@ -198,7 +198,48 @@ seed 0, up to five rows per language where only the translated-question model is
 and five where only XLM-R is (seed 0, cross-fitted predictions); its annotations are in
 \texttt{results/part7-translation-annotations.csv}.
 
-\todo{Table: per model -- hardware, library versions, seeds, training time, number
-of training examples}
+\paragraph{Challenge set.}
+The design, the frozen systems and five predictions were committed before any record was
+written (\texttt{docs/part8-predictions.md}, with the outcome appended). Contexts are
+paragraphs of the plain-text extract of a fixed Wikipedia revision, cited by its permanent
+link; none shares a run of 12 words with a TyDi passage. The pairs were drafted by the
+agent and each member checked their own shard through Google Translate, not NLLB. Each
+pair has an \texttt{alteration} field: one entity, relation, ordinal, year and role pair
+per member. Before the set existed, \texttt{run\_challenge.py check-frozen} rebuilt every
+system at seed~0 and checked it on validation: the rule and the labeller reproduce their
+scores exactly, the retrained BiLSTM its saved probabilities to their 4 decimals and its
+epoch, and each Colab checkpoint, run locally on the Apple GPU, Colab's decisions on
+99.7\% (99.9\% translated) of rows, with F1 within 0.0004. The thresholds are the
+frozen ones of Sections~\ref{sec:qa} and~\ref{sec:extensions}. The challenge questions are
+translated with the Part~7 settings. A correct answer is an exact match after SQuAD
+normalisation; token F1 is also recorded. The run, which repeats the check, takes about
+7 minutes.
 
-\todo{any data or model size reduction, the fixed sampling procedure, and why}
+\paragraph{Summary.} Table~\ref{tab:repro} lists every learned model. No data or model
+size was reduced to fit Colab: every split is used in full, without sampling, and
+\texttt{xlm-roberta-base} was the planned model, not a fallback. The only cuts are
+input lengths. The BiLSTM reads at most 64 question and 512 passage subwords (71
+training and 16 validation passages are cut), and the QA models cut questions at 64
+subwords (none is longer) and split long passages into windows rather than cutting them.
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrlr}
+\toprule
+Model & Hardware & Train $n$ & Seeds & Time/seed \\
+\midrule
+KN LMs (te, ar) & M1 Pro CPU & 1{,}339 / 2{,}558$^\ast$ & -- & $<$0.1\,s \\
+Labeller & M1 Pro CPU & 6{,}335 & 0--2 & 22\,s \\
+Log.\ regression & M1 Pro CPU & 6{,}335 & -- & $<$1\,s \\
+BiLSTM & M1 Pro CPU & 6{,}335 & 0--2 & 6\,min \\
+XLM-R QA & Colab T4 & 6{,}335 & 0--2 & 6.5\,min \\
+XLM-R, transl.\ Q & Colab T4 & 6{,}335 & 0--2 & 6.3\,min \\
+\bottomrule
+\end{tabular}
+\caption{Learned models: training examples, seeds and training time per seed. --:
+deterministic. $^\ast$Distinct training questions. Software: Python~3.12.13,
+PyTorch~2.14.0, transformers~5.16.1 on the CPU; Python~3.13.15/16, PyTorch~2.11.0,
+transformers~5.16.1 on Colab.}
+\label{tab:repro}
+\end{table}

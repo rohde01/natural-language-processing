@@ -28,6 +28,7 @@ from nlpproj.integrated_qa import (
     outputs_to_json,
     pair_input,
     predict_logits,
+    predict_outputs,
     tokenize,
     train_epochs,
     updates_per_epoch,
@@ -312,3 +313,14 @@ def test_pair_layout_matches_the_real_tokenizer(monkeypatch) -> None:
         pytest.skip(f"XLM-R tokenizer not cached: {error}")
     check_pair_layout(tokenizer)
     check_pair_layout(TOK)
+
+
+def test_predict_outputs_matches_the_explicit_pipeline() -> None:
+    model = tiny_model()
+    questions, contexts = ["q a", "q b"], [passage(25), passage(6)]
+    tokenized = tokenize(TOK, questions, contexts, SMALL.max_question)
+    windows = build_windows(tokenized, SMALL, CLS, SEP)
+    start, end = predict_logits(model, windows, SMALL, device="cpu", pad_id=PAD)
+    expected = decode(windows, tokenized, start, end, SMALL)
+    got = predict_outputs(model, TOK, SMALL, questions, contexts, device="cpu")
+    assert got == expected

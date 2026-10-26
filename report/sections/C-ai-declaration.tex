@@ -17,10 +17,24 @@
 % All aids are permitted on this course. An accurate declaration and a complete log
 % cost nothing; an incomplete one is an undeclared use.
 
-\todo{attach the completed UCPH declaration template}
+We used generative AI throughout the project. The tool was Claude Code, Anthropic's
+coding agent, with the Claude models Opus~5, Opus~5.5 and Fable~5.1 (each log names
+the model of its session); Carl-Emil ran it on macOS and Mathilde on Windows. We used it to:
+\begin{itemize}\itemsep0pt
+\item plan each part and propose designs, which we discussed, changed and approved;
+\item write and debug the code and its tests, and run the experiments, including the
+  Colab runs;
+\item draft and edit report text, and draft the error-analysis annotations, whose files
+  record which of us checked each row;
+\item draft the challenge-set pairs, including their Telugu and Arabic questions, which
+  each of us checked and approved for our own shard.
+\end{itemize}
+NLLB-200, which translates the questions in Section~\ref{sec:extensions}, is part of the
+method, not an aid. We directed the work, reviewed it through pull requests, and are
+responsible for every line of code, claim and result. The complete logs of every
+project-related interaction, prompts and outputs, are in \texttt{genai-logs/} in the
+submitted ZIP, one plain-text file per session; any redaction of personal data is marked
+where it occurs.
 
-\todo{list which systems were used and for what -- code generation, debugging,
-language editing, translation}
-
-\todo{confirm that complete interaction logs are included in the submitted ZIP under
-genai-logs/, and note any marked redactions}
+\todo{check against the UCPH declaration template and attach the completed form if it
+requires one}
