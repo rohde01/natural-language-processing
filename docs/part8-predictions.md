@@ -135,3 +135,29 @@ leaves differences up to 5e-5. The first freeze-check run found exactly that max
 rounded to 4 decimals, equal the saved ones on every validation row, and the selected
 epoch equals the recorded one. Nothing else changes, and no challenge record existed when
 this was written.
+
+## Outcome (added after the run, 26 October 2026)
+
+Everything above the amendment is unchanged since commit b11abc9. The set was committed in
+f1bdb5d, after the freeze check (6e51afd). Numbers come from `results/part8-challenge.json`.
+
+**A counting error in the predictions.** The predictions were written as if the set had 20
+pairs (10 per language). It has 10 pairs, 5 per language, as the description requires
+(five pairs per member). Each prediction is judged as written and scaled to 10 pairs; no
+verdict depends on the reading.
+
+1. **Held.** XLM-R abstains on 0 of the 5 Arabic twins (written: at most 7 of 10).
+2. **Held.** The rule and the BiLSTM get 0 of 10 pairs right; neither abstains on any
+   twin.
+3. **Refuted.** XLM-R's d is higher on the twin in 7 of 10 pairs (written: at least 15 of
+   20; scaled: at least 8 of 10); one-sided sign test p = 0.17.
+4. **Refuted.** The gate gets 0 pairs, as does XLM-R: the BiLSTM's probability never
+   exceeds θ = 0.54 on a twin.
+5. **Refuted.** Translate answers 2 of 5 Telugu questions exactly, as XLM-R does (that half
+   held), but gets no more Telugu pairs (0 and 0).
+
+No system gets a pair right. Every system that can answer answers all 10 twins, and XLM-R
+gives the twin the same span as its answerable question in 9 of 10 pairs; its largest d
+on the set is −3.39, below τ = −2.63. NLLB keeps the alteration in all 10 translated
+twins, so the failure is not the language. Per-pair notes are in
+`results/part8-pair-annotations.csv`.
