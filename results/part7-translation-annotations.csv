@@ -1,31 +1,31 @@
 row,lang,outcome,translation,category,note,checked_by
-726,ar,gain,adequate,span boundary,Core stops at the start date; the translated model takes the whole range.,
-742,ar,gain,adequate,span boundary,Core copies two sentences; the translated model takes the three species.,
-835,ar,gain,adequate,right referent,Core picks the king; 'drafted the Spanish Constitution' matches 'established ... by the Cortes of Cádiz'.,
-869,ar,gain,adequate,right referent,'Devil' in the translation matches 'Project Devil'; core answers the model it was based on (SA-2).,
-928,ar,gain,adequate,right referent,'Noah's sons' matches the passage's 'Noah's three sons'; core answers a number.,
-437,ko,gain,adequate,span boundary,Core copies the clause; the translated model gives the country.,
-485,ko,gain,name garbled,span boundary,J.K. Rowling becomes 'J.Kolling'; the café is still found and the boundary is tighter.,
-546,ko,gain,adequate,right referent,Core picks the passage's own show (General Hospital); the question asks for the longest-running one.,
-584,ko,gain,adequate,answered instead of abstaining,Seen question; core abstains on an answerable row; 'Nordic countries' matches the passage.,
-612,ko,gain,meaning changed,right referent,문민정부 (civilian government) becomes 'the Civil War'; right by luck: the passage's 'civilian president' still matches.,
-28,te,gain,adequate,right referent,The film title 'Oxygen' is transliterated in Telugu; in English it matches the passage.,
-119,te,gain,adequate,span boundary,Core copies the clause covering both ages; the translated model gives the man's age.,
-151,te,gain,adequate,right referent,Core answers the passage's other producers; the translated model the top one.,
-168,te,gain,adequate,answered instead of abstaining,Core abstains on an answerable row; 'name of Beijing' matches 'the name of Beiping was changed to Beijing'.,
-172,te,gain,adequate,right referent,Core answers the country; 'which state' matches 'West Bengal is the largest rice producing state'.,
-831,ar,loss,adequate,false answer,Unanswerable why-question; the translated model answers with the epithet's meaning.,
-882,ar,loss,name garbled,span boundary,Siege of Acre becomes 'Battle of Marga Akka'; the span stops at the start date.,
-883,ar,loss,adequate,span boundary,The span stops at the start of the period.,
-893,ar,loss,adequate,wrong candidate,'Largest lakes' (plural) answered with the largest single lake.,
-981,ar,loss,meaning changed,false answer,Angolan becomes 'Anglican'; the passage (Mongols) does not answer it but the model answers.,
-308,ko,loss,meaning changed,wrong candidate,육파철학 (the six schools of philosophy) becomes 'particle physics'; the model answers a term instead of the six names.,
-317,ko,loss,meaning changed,wrong candidate,사망일 (date of death) becomes 'Will Herman Hesse ever die?'; the model answers the birth date.,
-434,ko,loss,adequate,span boundary,The span lists five countries instead of the first.,
-449,ko,loss,adequate,false abstention,'How many Conservatives' is vaguer than 'party members'; the model abstains.,
-544,ko,loss,adequate,span boundary,The span adds the year and 'American radio astronomers'.,
-76,te,loss,adequate,span boundary,The span lists four states with percentages.,
-110,te,loss,adequate,wrong candidate,Answers a later date in the passage.,
-166,te,loss,adequate,false abstention,The question asks for a vitamin; the gold 'A nutrient' is debatable; the translated model abstains.,
-197,te,loss,adequate,wrong candidate,Answers the freezing point instead of the boiling point.,
-1086,te,loss,adequate,false answer,Seen unanswerable question; the translated model answers from an unrelated '100 grams'.,
+726,ar,gain,adequate,span boundary,Core stops at the start date; the translated model takes the whole range.,kvb125;zpn710
+742,ar,gain,adequate,span boundary,Core copies two sentences; the translated model takes the three species.,kvb125;zpn710
+835,ar,gain,adequate,right referent,Core picks the king; 'drafted the Spanish Constitution' matches 'established ... by the Cortes of Cádiz'.,kvb125;zpn710
+869,ar,gain,adequate,right referent,'Devil' in the translation matches 'Project Devil'; core answers the model it was based on (SA-2).,kvb125;zpn710
+928,ar,gain,adequate,right referent,'Noah's sons' matches the passage's 'Noah's three sons'; core answers a number.,kvb125;zpn710
+437,ko,gain,adequate,span boundary,Core copies the clause; the translated model gives the country.,kvb125;zpn710
+485,ko,gain,name garbled,span boundary,J.K. Rowling becomes 'J.Kolling'; the café is still found and the boundary is tighter.,kvb125;zpn710
+546,ko,gain,adequate,right referent,Core picks the passage's own show (General Hospital); the question asks for the longest-running one.,kvb125;zpn710
+584,ko,gain,adequate,answered instead of abstaining,Seen question; core abstains on an answerable row; 'Nordic countries' matches the passage.,kvb125;zpn710
+612,ko,gain,meaning changed,right referent,문민정부 (civilian government) becomes 'the Civil War'; right by luck: the passage's 'civilian president' still matches.,kvb125;zpn710
+28,te,gain,adequate,right referent,The film title 'Oxygen' is transliterated in Telugu; in English it matches the passage.,kvb125;zpn710
+119,te,gain,adequate,span boundary,Core copies the clause covering both ages; the translated model gives the man's age.,kvb125;zpn710
+151,te,gain,adequate,right referent,Core answers the passage's other producers; the translated model the top one.,kvb125;zpn710
+168,te,gain,adequate,answered instead of abstaining,Core abstains on an answerable row; 'name of Beijing' matches 'the name of Beiping was changed to Beijing'.,kvb125;zpn710
+172,te,gain,adequate,right referent,Core answers the country; 'which state' matches 'West Bengal is the largest rice producing state'.,kvb125;zpn710
+831,ar,loss,adequate,false answer,Unanswerable why-question; the translated model answers with the epithet's meaning.,kvb125;zpn710
+882,ar,loss,name garbled,span boundary,Siege of Acre becomes 'Battle of Marga Akka'; the span stops at the start date.,kvb125;zpn710
+883,ar,loss,adequate,span boundary,The span stops at the start of the period.,kvb125;zpn710
+893,ar,loss,adequate,wrong candidate,'Largest lakes' (plural) answered with the largest single lake.,kvb125;zpn710
+981,ar,loss,meaning changed,false answer,Angolan becomes 'Anglican'; the passage (Mongols) does not answer it but the model answers.,kvb125;zpn710
+308,ko,loss,meaning changed,wrong candidate,육파철학 (the six schools of philosophy) becomes 'particle physics'; the model answers a term instead of the six names.,kvb125;zpn710
+317,ko,loss,meaning changed,wrong candidate,사망일 (date of death) becomes 'Will Herman Hesse ever die?'; the model answers the birth date.,kvb125;zpn710
+434,ko,loss,adequate,span boundary,The span lists five countries instead of the first.,kvb125;zpn710
+449,ko,loss,adequate,false abstention,'How many Conservatives' is vaguer than 'party members'; the model abstains.,kvb125;zpn710
+544,ko,loss,adequate,span boundary,The span adds the year and 'American radio astronomers'.,kvb125;zpn710
+76,te,loss,adequate,span boundary,The span lists four states with percentages.,kvb125;zpn710
+110,te,loss,adequate,wrong candidate,Answers a later date in the passage.,kvb125;zpn710
+166,te,loss,adequate,false abstention,The question asks for a vitamin; the gold 'A nutrient' is debatable; the translated model abstains.,kvb125;zpn710
+197,te,loss,adequate,wrong candidate,Answers the freezing point instead of the boiling point.,kvb125;zpn710
+1086,te,loss,adequate,false answer,Seen unanswerable question; the translated model answers from an unrelated '100 grams'.,kvb125;zpn710
