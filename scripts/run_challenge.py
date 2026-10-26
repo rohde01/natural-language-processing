@@ -80,7 +80,7 @@ CHALLENGE_LANGS = ("te", "ar")
 MIN_CONTEXT_WORDS, MAX_CONTEXT_WORDS = 60, 250
 SHARED_RUN = 12  # words in a row shared with a TyDi passage that count as a copy
 # Freeze-check tolerances (docs/part8-predictions.md)
-PROB_TOLERANCE = 1e-5
+SAVED_DECIMALS = 4  # Part 5 saved its probabilities rounded to 4 decimals
 MIN_AGREEMENT = 0.99
 F1_TOLERANCE = 0.005
 
@@ -99,6 +99,17 @@ SYSTEMS = {  # key: (table label, Part)
 
 def records(frame: pd.DataFrame) -> list[dict[str, object]]:
     return json.loads(frame.to_json(orient="records"))
+
+
+def dump(value: object, path: Path) -> None:
+    """Write JSON, converting NumPy scalars (``bool_``, ``float64``, ...) to Python ones."""
+
+    def plain(o):
+        if isinstance(o, np.generic):
+            return o.item()
+        raise TypeError(f"{type(o).__name__} is not JSON serializable")
+
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=1, default=plain) + "\n", "utf-8")
 
 
 def sha256(path: Path) -> str:
@@ -165,13 +176,15 @@ def build_bilstm(train: pd.DataFrame, validation: pd.DataFrame) -> tuple[dict, d
     )
     saved = np.asarray(part5["validation_probabilities"][f"recurrent_seed{SEED}"])
     difference = float(np.max(np.abs(run.validation_prob - saved)))
+    rounded_equal = bool(np.array_equal(np.round(run.validation_prob, SAVED_DECIMALS), saved))
     recorded_epoch = part5["recurrent"]["full"]["per_seed"][SEED]["best_epoch"]
     check = {
         "max_abs_probability_difference": difference,
+        "equal_at_saved_precision": rounded_equal,
         "best_epoch": run.best_epoch,
         "recorded_best_epoch": recorded_epoch,
         "train_seconds": round(run.train_seconds, 1),
-        "passed": difference <= PROB_TOLERANCE and run.best_epoch == recorded_epoch,
+        "passed": rounded_equal and run.best_epoch == recorded_epoch,
     }
     system = {"model": run.model, "tokenizer": tokenizer, "config": config}
     return system, {**check, "validation_prob": run.validation_prob}
@@ -266,7 +279,7 @@ def check_xlmr(
         "recorded_epoch": runs[SEED]["selected_epoch"],
         "tau": tau,
         "recorded_tau": float(saved["tau"]),
-        "questions": frozen["questions"] if isinstance(frozen["questions"], str) else "translated",
+        "questions": "original" if name == XLMR else frozen["questions"]["file"],
         "decision_agreement": agreement,
         "f1": f1,
         "recorded_f1": recorded_f1,
@@ -274,7 +287,7 @@ def check_xlmr(
         "predict_seconds": round(seconds, 1),
         "device": device,
     }
-    check["passed"] = (
+    check["passed"] = bool(
         agreement >= MIN_AGREEMENT
         and abs(f1 - recorded_f1) <= F1_TOLERANCE
         and check["epoch"] == check["recorded_epoch"]
@@ -320,7 +333,10 @@ def build_systems(device: str) -> tuple[dict, dict, dict]:
     p_val = check.pop("validation_prob")
     checks[BILSTM] = check
     validation_answered[BILSTM] = p_val < 0.5
-    print(f"BiLSTM: max |p - saved| {check['max_abs_probability_difference']:.2e}")
+    print(
+        f"BiLSTM: max |p - saved| {check['max_abs_probability_difference']:.2e}, "
+        f"equal at {SAVED_DECIMALS} decimals: {check['equal_at_saved_precision']}"
+    )
 
     print("Retraining the labeller (seed 0) ...")
     labeller, check = build_labeller(train, validation)
@@ -364,7 +380,7 @@ def build_systems(device: str) -> tuple[dict, dict, dict]:
         f1 = float(squad_example_scores(gold, local)[1].mean())
         recorded_f1 = float(squad_example_scores(gold, reference)[1].mean())
         checks[name] = {"f1": f1, "recorded_f1": recorded_f1}
-        checks[name]["passed"] = abs(f1 - recorded_f1) <= F1_TOLERANCE
+        checks[name]["passed"] = bool(abs(f1 - recorded_f1) <= F1_TOLERANCE)
         validation_answered[name] = np.array([p != "" for p in local])
     checks[PER_LANGUAGE]["taus"] = taus
     checks[GATE].update({"tau": tau_g, "theta": theta})
@@ -382,7 +398,7 @@ def build_systems(device: str) -> tuple[dict, dict, dict]:
     }
     summary = {
         "checks": checks,
-        "passed": all(c["passed"] for c in checks.values()),
+        "passed": bool(all(c["passed"] for c in checks.values())),
         "validation_answerability": reference_rates,
         "build_seconds": round(perf_counter() - t0),
     }
@@ -602,7 +618,7 @@ def run(device: str) -> None:
         "total_seconds": round(perf_counter() - started),
         "environment": environment_info(),
     }
-    RESULTS_JSON.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    dump(result, RESULTS_JSON)
     write_table(summary)
     print(f"Wrote {RESULTS_JSON.relative_to(ROOT)} and {TABLE.relative_to(ROOT)}")
     for name, rows in summary.items():
@@ -634,7 +650,7 @@ def main(argv: list[str] | None = None) -> None:
             print("note: the shards are no longer empty")
         _, frozen, _ = build_systems(device)
         frozen["environment"] = environment_info()
-        FROZEN_CHECK.write_text(json.dumps(frozen, indent=1) + "\n", "utf-8")
+        dump(frozen, FROZEN_CHECK)
         for name, check in frozen["checks"].items():
             print(f"  {'passed' if check['passed'] else 'FAILED':7s} {name}")
         print(f"Wrote {FROZEN_CHECK.relative_to(ROOT)}")

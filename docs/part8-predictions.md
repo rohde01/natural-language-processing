@@ -125,3 +125,13 @@ a test.
 5. **Translation helps Telugu's spans.** Translate answers at least as many Telugu
    answerable questions exactly as XLM-R does, and more pairs right in Telugu. Refuted if
    it gets fewer exact answers or no more Telugu pairs.
+
+## Amendment to the freeze check (26 October 2026, before any record was written)
+
+The BiLSTM criterion above ("match the saved `recurrent_seed0` to 1e-5") could not be met
+by any model: Part 5 saved its probabilities rounded to 4 decimals, so rounding alone
+leaves differences up to 5e-5. The first freeze-check run found exactly that maximum
+(5.00e-05). The criterion is replaced by a stricter one: the retrained probabilities,
+rounded to 4 decimals, equal the saved ones on every validation row, and the selected
+epoch equals the recorded one. Nothing else changes, and no challenge record existed when
+this was written.
