@@ -74,3 +74,25 @@ B1 tests the first, B2 the second.
 
 For Part 8, both are frozen with seed 0: Extension A's checkpoint at its $\tau$, and
 Extension B's thresholds chosen on the whole validation split.
+
+## Outcome (added after the runs, 26 October 2026)
+
+Everything above this section is unchanged since commit d9d108e, which predates both
+extensions. The numbers come from `results/part7-extensions.json` (cross-fitted, means of
+seeds 0–2; per-seed differences from the core model in brackets).
+
+1. **Held.** Translated questions give SQuAD-v2 F1 0.621 against 0.597 (+0.032, +0.033,
+   +0.006). The gain is in the spans: F1 on answerable questions rises from 0.601 to 0.626,
+   most in Telugu (0.595 to 0.645).
+2. **Refuted.** Telugu macro-F1 rises from 0.619 to 0.662, but on the Telugu rows with an
+   unseen question it falls from 0.521 to 0.513 (+0.050, −0.094, +0.022): the model still
+   abstains on only 6% of those unanswerable rows.
+3. **Held, but not as reasoned.** Neither language gains: Arabic macro-F1 falls from
+   0.878 to 0.861 and Korean from 0.789 to 0.736. The translated model abstains more often
+   on answerable Korean questions (9% against 6%), which the 19 unanswerable ones cannot
+   absorb.
+4. **Held.** Per-language thresholds give F1 0.606 (+0.012, +0.016, −0.002), and Telugu
+   gains most (+0.016 against +0.007 and +0.003). The gain is not stable across seeds, and
+   on unseen Telugu questions F1 falls in every seed.
+5. **Held.** The BiLSTM gate gives F1 0.629 (+0.034, +0.033, +0.029), above per-language
+   thresholds, and macro-F1 0.863.

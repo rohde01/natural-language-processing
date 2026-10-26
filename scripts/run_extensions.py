@@ -75,6 +75,7 @@ TRANSLATIONS = RESULTS / "part7-translations.json"
 TRANSLATE_RESULTS = RESULTS / "part7-colab"
 RESULTS_JSON = RESULTS / "part7-extensions.json"
 TRANSLATION_SAMPLE = RESULTS / "part7-translation-sample.csv"
+TRANSLATION_ANNOTATIONS = RESULTS / "part7-translation-annotations.csv"
 SEEDS = core_qa.SEEDS
 FOLDS, FOLD_SEED = core_qa.CROSS_FIT_FOLDS, core_qa.CROSS_FIT_SEED
 SAMPLE_PER_CELL = 5  # translation sample: per language, gains and losses each
@@ -183,6 +184,31 @@ def translation_sample(
                          core[k], translated[k], row["context"]]
                     )  # fmt: skip
     return rows
+
+
+def annotation_counts(sample_rows: list[int]) -> dict[str, object] | None:
+    """Counts of the hand annotations of the translation sample, checked against the
+    sampled rows; ``None`` if they are not written yet."""
+    if not TRANSLATION_ANNOTATIONS.exists():
+        return None
+    notes = pd.read_csv(TRANSLATION_ANNOTATIONS, dtype={"row": int}, keep_default_na=False)
+    if sorted(notes["row"]) != sorted(sample_rows):
+        raise SystemExit(f"{TRANSLATION_ANNOTATIONS.name} does not match the sampled rows")
+    if (notes["category"] == "").any() or (notes["translation"] == "").any():
+        raise SystemExit("every annotated row needs a translation judgement and a category")
+
+    def table(column: str) -> dict[str, dict[str, int]]:
+        counts = notes.groupby(["outcome", column]).size()
+        return {
+            outcome: {k: int(v) for k, v in counts[outcome].items()}
+            for outcome in counts.index.levels[0]
+        }
+
+    return {
+        "translation": table("translation"),
+        "category": table("category"),
+        "checked_by": sorted(set(notes["checked_by"])),
+    }
 
 
 def write_table(summary: dict) -> None:
@@ -407,6 +433,7 @@ def evaluate() -> None:
             "sample_seed": SAMPLE_SEED,
             "per_language_and_outcome": SAMPLE_PER_CELL,
             "rows": sample_rows,
+            "annotations": annotation_counts(sample_rows) if sample_rows else None,
         },
         "evaluate_seconds": round(perf_counter() - started),
         "environment": environment_info(),
