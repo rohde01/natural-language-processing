@@ -15,7 +15,13 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from nlpproj.challenge import load_shards, make_pair, merge_shards, write_challenge  # noqa: E402
+from nlpproj.challenge import (  # noqa: E402
+    load_shards,
+    make_pair,
+    merge_shards,
+    shared_word_runs,
+    write_challenge,
+)
 from validate_challenge import validate_records  # noqa: E402
 
 CONTEXT = "The Øresund Bridge opened on 1 July 2000 and connects Copenhagen with Malmö."
@@ -105,3 +111,22 @@ def test_write_challenge_round_trips_non_ascii(tmp_path: Path) -> None:
     write_challenge(make_pair(**PAIR_KWARGS), out)
     assert "Øresundsbroen" in out.read_text(encoding="utf-8")
     assert json.loads(out.read_text(encoding="utf-8"))[0]["lang"] == "da"
+
+
+def test_make_pair_records_the_alteration_on_both_records() -> None:
+    records = make_pair(**PAIR_KWARGS, alteration="relation")
+    assert [r["alteration"] for r in records] == ["relation", "relation"]
+    assert not validate_records(records, expected_per_member=2)
+
+
+def test_make_pair_rejects_an_unknown_alteration() -> None:
+    with pytest.raises(ValueError, match="unknown alteration"):
+        make_pair(**PAIR_KWARGS, alteration="negation")
+
+
+def test_shared_word_runs_finds_copied_passages_only() -> None:
+    passage = " ".join(f"w{k}" for k in range(30))
+    copied = "Prefix words. " + " ".join(f"W{k}" for k in range(5, 20))
+    unrelated = " ".join(f"v{k}" for k in range(30))
+    assert shared_word_runs(copied, [unrelated, passage]) == [1]
+    assert shared_word_runs(" ".join(f"w{k}" for k in range(11)), [passage]) == []

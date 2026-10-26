@@ -525,3 +525,44 @@ def outputs_from_json(data: dict[str, list]) -> list[ExampleOutput]:
         ExampleOutput(float(null), [(int(s), int(e), float(score)) for s, e, score in spans])
         for null, spans in zip(data["null"], data["spans"], strict=True)
     ]
+
+
+# --------------------------------------------------------------------------------------
+# Frozen checkpoints (Part 8)
+# --------------------------------------------------------------------------------------
+
+FROZEN_FILE = "part6-frozen.json"  # written next to every saved checkpoint by training
+
+
+def load_checkpoint(path) -> tuple[nn.Module, object, QAConfig, dict]:
+    """A saved checkpoint, its tokenizer, its config and its frozen record (seed, epoch,
+    threshold, questions), as written by ``scripts/run_integrated_qa.py train --save``."""
+    import json
+    from pathlib import Path
+
+    from transformers import AutoModelForQuestionAnswering, AutoTokenizer
+
+    path = Path(path)
+    frozen = json.loads((path / FROZEN_FILE).read_text("utf-8"))
+    config = QAConfig(**frozen["config"])
+    tokenizer = AutoTokenizer.from_pretrained(path)
+    model = AutoModelForQuestionAnswering.from_pretrained(path, dtype=torch.float32)
+    return model.eval(), tokenizer, config, frozen
+
+
+def predict_outputs(
+    model: nn.Module,
+    tokenizer,
+    config: QAConfig,
+    questions: Sequence[str],
+    contexts: Sequence[str],
+    *,
+    device: str,
+) -> list[ExampleOutput]:
+    """Decoded outputs of a trained model on unlabelled question--passage pairs."""
+    tokenized = tokenize(tokenizer, questions, contexts, config.max_question)
+    windows = build_windows(tokenized, config, tokenizer.cls_token_id, tokenizer.sep_token_id)
+    start, end = predict_logits(
+        model, windows, config, device=device, pad_id=tokenizer.pad_token_id
+    )
+    return decode(windows, tokenized, start, end, config)
