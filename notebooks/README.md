@@ -49,3 +49,20 @@ seed's results file records that commit and a SHA-256 of the installed package
 (`nlpproj.repro.package_digest`). `scripts/run_integrated_qa.py evaluate` checks the
 digest against the commit's sources. Copy the downloaded `part6-seed<S>.json` files to
 `results/part6-colab/`. The models stay on Drive.
+
+## The Part 7 GPU run
+
+Extension A (questions translated into English) repeats the Part 6 training on the
+translated questions, from `part7_colab.ipynb`. Translate first, locally
+(`uv run python scripts/translate_questions.py`, which writes
+`results/part7-translations.json`), commit, then build the upload folder:
+
+```bash
+bash scripts/build_colab_bundle.sh 7
+```
+
+This writes `dist/colab-part7/` with the wheel, `run_integrated_qa.py`,
+`part7-translations.json` and `BUILD_COMMIT`. Each seed's results file also records the
+SHA-256 of the translations it was trained on, which `scripts/run_extensions.py` checks
+against the local file. Copy the downloaded `part7-translate-seed<S>.json` files to
+`results/part7-colab/`. Seed 0's model stays on Drive for Part 8.
