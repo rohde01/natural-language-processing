@@ -8,7 +8,24 @@ One JSON file per group member, named after the value used in that member's
 | `kvb125.json` | `kvb125` |
 | `zpn710.json` | `zpn710` |
 
-Both start as empty arrays and need 10 records each.
+Each holds exactly 10 records (5 pairs): Telugu questions in `kvb125.json`, Arabic in
+`zpn710.json`, each member's Part 4 language. The design is fixed in
+`docs/part8-predictions.md`, committed before any record was written.
+
+**Provenance.** The pairs were drafted by the agent (Claude Code, 26 Oct 2026) from fixed
+Wikipedia revisions: each context is one paragraph of the revision's plain-text extract
+(Wikipedia API, `prop=extracts&explaintext`), and `source_url` is that revision's
+permanent link. Each member checked their own shard on 26 Oct 2026: the meaning of every
+question through Google Translate (not NLLB, which Extension A uses), the answer, and that
+the twin is sensible but unanswerable from the passage. Both approved. No system had been
+run on any record when the shards were committed.
+
+**Alteration.** Both records of a pair carry an extra `alteration` field (the course
+validator allows extra fields): `entity`, `relation`, `ordinal`, `time` or `role`, one pair
+of each per member. See the table in `docs/part8-predictions.md`.
+
+**Contexts.** `uv run python scripts/run_challenge.py contexts` checks that every context
+has 60-250 words and shares no run of 12 words with a TyDi training or validation passage.
 
 Each file is a JSON array of records. **Never edit another member's shard** — this
 split is the reason we do not get merge conflicts on the challenge set.
