@@ -7,6 +7,7 @@ The protocol (systems, thresholds, metrics, predictions) is fixed in
     uv run python scripts/run_challenge.py contexts       # while authoring: TyDi overlap
     uv run python scripts/run_challenge.py check-frozen   # before the set is run
     uv run python scripts/run_challenge.py run            # the challenge set
+    uv run python scripts/run_challenge.py table          # Table 9 from the saved results
 
 ``check-frozen`` rebuilds or loads every system and checks that it reproduces its
 recorded validation results, writing ``results/part8-frozen-check.json``. ``run`` repeats
@@ -532,7 +533,7 @@ def write_table(summary: dict) -> None:
         "",
         r"\begin{tabular}{lrr@{\hskip 5pt}rrr@{\hskip 5pt}rrr@{\hskip 5pt}r}",
         r"\toprule",
-        r" & & & \multicolumn{3}{c}{Pairs\,\checkmark} & \multicolumn{3}{c}{Failure} & \\",
+        r" & & & \multicolumn{3}{c}{Pairs} & \multicolumn{3}{c}{Failure} & \\",
         r"\cmidrule(lr){4-6} \cmidrule(lr){7-9}",
         r"System & A & U & te & ar & all & Abs. & Ext. & Alt. & Dir. \\",
         r"\midrule",
@@ -633,12 +634,16 @@ def run(device: str) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=("contexts", "check-frozen", "run"))
+    parser.add_argument("command", choices=("contexts", "check-frozen", "run", "table"))
     parser.add_argument(
         "--device", default=None, help="for XLM-R and NLLB (default: mps, cuda, cpu)"
     )
     args = parser.parse_args(argv)
     device = args.device or pick_device()
+    if args.command == "table":
+        write_table(json.loads(RESULTS_JSON.read_text("utf-8"))["summary"])
+        print(f"Wrote {TABLE.relative_to(ROOT)}")
+        return
     if args.command == "contexts":
         report = check_contexts(load_frames(SPLITS, LANGS))
         for row in report["contexts"]:

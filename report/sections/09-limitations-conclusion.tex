@@ -1,4 +1,19 @@
+\section{Limitations}
+\label{sec:limitations}
+
+The challenge set has ten pairs in two languages, written by non-native speakers, checked
+by machine translation and run with one seed: it exposes a failure, not a rate. The same
+1{,}155 validation rows choose and score every threshold, and Telugu abstention rests
+mostly on 280 unseen questions. Passages are English Wikipedia, and only the base-size
+XLM-R was fine-tuned.
+
 \section{Conclusion}
 \label{sec:conclusion}
 
-\todo{answer the research question of Section~\ref{sec:introduction}}
+A fine-tuned multilingual Transformer extracts answers from English passages for Arabic,
+Korean and Telugu questions far better than our chained earlier parts (F1 0.60 against
+0.35), more so with the question translated (0.62). Abstention is the weak part: on TyDi
+it rests on question form, which a dedicated BiLSTM exploits best, and gating XLM-R with
+it is our best system (F1 0.63, macro-F1 0.86). Once an unanswerable question differs from
+an answerable one only in content, every system answers it. Reliable abstention needs
+training questions that are unanswerable in content, not in form.
