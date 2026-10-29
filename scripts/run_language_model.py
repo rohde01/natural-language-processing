@@ -1,10 +1,15 @@
 #!/usr/bin/env python
 """Part 4: an n-gram language model of one language's questions.
 
-The description asks for one language-model experiment per member, on different
-languages. Each member runs this script for their own language:
+The description (revised 18 September 2026) asks the group to choose one language and
+each member to analyse one model configuration of it, with the same questions,
+tokenisation, vocabulary and unknown-token strategy. We chose Telugu; one run fits every
+model being compared (uniform, unigram and Kneser-Ney of orders 1-4):
 
     uv run python scripts/run_language_model.py --lang te --member kvb125
+
+An Arabic run (``--lang ar``), made under the 1 September description, still writes its
+own results file but no longer enters the report table.
 
 It trains on the distinct training questions of that language only and writes
 
@@ -16,8 +21,7 @@ It trains on the distinct training questions of that language only and writes
                                              selected model's score for every distinct
                                              validation question; training time; the
                                              environment
-    report/tables/language-models.tex        one row per language with a results file,
-                                             so each member's run adds a row
+    report/tables/language-models.tex        the rows of the group language (GROUP_LANG)
 
 Steps (the models are in nlpproj.language_model):
 
@@ -84,6 +88,7 @@ CV_SEED = 0
 TOLERANCE = 0.01  # prefer the lower order when within 1% of the best
 N_EXTREMES = 10  # highest- and lowest-perplexity questions to list
 MIN_GROUP = 5  # smallest group of questions sharing an opening or last word to report
+GROUP_LANG = "te"  # the one language the group's models are compared on
 
 
 def results_path(lang: str) -> Path:
@@ -229,10 +234,9 @@ def dump(summary: dict[str, object]) -> str:
 
 def write_table() -> list[str]:
     summaries = []
-    for lang in LANGS:
-        path = results_path(lang)
-        if path.exists():
-            summaries.append(json.loads(path.read_text("utf-8")))
+    path = results_path(GROUP_LANG)
+    if path.exists():
+        summaries.append(json.loads(path.read_text("utf-8")))
     TABLES.mkdir(exist_ok=True)
     (TABLES / "language-models.tex").write_text(
         language_model_table_latex(summaries, generated_by="scripts/run_language_model.py"),

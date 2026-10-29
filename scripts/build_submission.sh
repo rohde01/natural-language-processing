@@ -22,7 +22,8 @@ $todos"
 grep -q '^\\draftfalse' report/main.tex || fail "set \\draftfalse in report/main.tex and rebuild"
 
 for member in kvb125 zpn710; do
-    ls genai-logs/*-"$member"-*.txt genai-logs/*-"$member"-*.pdf >/dev/null 2>&1 \
+    compgen -G "genai-logs/*[-_]$member[-_]*.txt" >/dev/null \
+        || compgen -G "genai-logs/*[-_]$member[-_]*.pdf" >/dev/null \
         || fail "no genai-logs/ file from $member"
 done
 

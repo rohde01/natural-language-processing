@@ -1,68 +1,60 @@
 \section{Language Modelling}
 \label{sec:lm}
 
-% Part 4 (Week 38). One experiment per member, on different languages, each with an
-% explicit tokenisation and unknown-token strategy (n-gram or neural). Train on the
-% training questions only and report per-token perplexity on the validation questions
-% of the same language. Inspect high- and low-perplexity examples and state one
-% hypothesis about what the model captures. No cross-language perplexity claim unless
-% the normalisation makes the comparison valid. Method first, then results.
+% Part 4 (Week 38), as revised on 18 September 2026: the group chooses ONE language;
+% each member implements and analyses one model or configuration on it, with the same
+% training and validation questions, tokenisation, vocabulary and unknown-token
+% strategy, plus a simple baseline. Report per-token perplexity on the validation
+% questions, compare the models and say which modelling choices help, and give one
+% hypothesis about what EACH model captures from high- and low-perplexity examples.
 %
-% Numbers come from results/part4-language-model-<lang>.json, written by
-% scripts/run_language_model.py (one run per member); the table is generated from them.
-% Page budget (report/README.md): 0.45 page for both experiments, table included.
+% Numbers come from results/part4-language-model-te.json, written by
+% scripts/run_language_model.py, which also generates the table. The trigram/4-gram
+% per-question comparison (34/34 seen and 86/223 unseen questions lower under the
+% 4-gram) was computed from the same models and vocabulary.
 %
-% The Arabic run and paragraph were made by the agent on kvb125's machine for Mathilde
-% (zpn710), and she reviewed and approved both on 21 September 2026. The description
-% requires each member to run and interpret their experiment; record in
-% CONTRIBUTIONS.md how this one was done.
-%
-% Each experiment compares models of one language only (uniform, unigram, Kneser-Ney of
-% order 2-4, same tokens and vocabulary). The TA's inline comment on the Parts 2-4
-% checkpoint read "you have to do this on the same language, with two different language
-% models"; the description asks for different languages per member, so the text now
-% states the within-language comparison explicitly (docs/feedback/parts-2-4.md).
-%
-% The position of this section is provisional: if Part 5 uses the language-model score
-% as a feature, it may read better before Section~\ref{sec:answerability}.
+% The TA's inline comment on the Parts 2-4 checkpoint ("you have to do this on the same
+% language, with two different language models", docs/feedback/parts-2-4.md) matches
+% the revised description. An earlier Arabic run under the 1 September description
+% remains in results/part4-language-model-ar.json but is no longer reported.
 
 \begin{table}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \input{tables/language-models}
-\caption{Per-token perplexity on $n$ distinct validation questions: unigram (1),
-Kneser--Ney (2--4), uniform ($|V|$). Bold: order chosen by cross-validation on training
-questions. Unseen: Telugu questions not in training.}
+\caption{Telugu per-token perplexity on $n$ distinct validation questions: unigram
+(1), Kneser--Ney (2--4), uniform ($|V|$). Bold: order chosen by cross-validation.}
 \label{tab:lm}
 \end{table}
 
-Each of us ran one experiment, on Telugu (Carl-Emil) or Arabic (Mathilde) questions,
-comparing uniform, unigram and interpolated Kneser--Ney models
-\citep{chen-goodman-1998-empirical} of order 2--4 on the same tokens and vocabulary; no
-perplexities are compared across languages. Tokens are those of Section~\ref{sec:data}
-plus a predicted \texttt{</s>}. Training singletons and unseen tokens become
-\texttt{<unk>} (OOV), so the model learns how often a new word appears. The order is
-chosen by cross-validation on the training questions.
+We chose Telugu, whose unanswerable questions are ordinary wh-questions
+(Section~\ref{sec:answerability}), and compare interpolated Kneser--Ney models
+\citep{chen-goodman-1998-empirical} that differ only in order, on the same distinct
+questions, tokens and vocabulary. Carl-Emil's is the trigram, the order chosen by
+cross-validation on the training questions; Mathilde's the 4-gram, with one more word of
+context. Uniform and unigram models are the baselines. Tokens are those of
+Section~\ref{sec:data} plus a predicted \texttt{</s>}. Training singletons and unseen
+tokens become \texttt{<unk>} (OOV), so the model learns how often a new word appears.
 
 \paragraph{Results.}
-Both models find the shape of a question easier than its words: \texttt{</s>} and
-\texttt{<unk>}, about half the predicted tokens, are cheap, and known words carry 83\% of
-the surprisal.
+Context is the modelling choice that helps, and one word of it does most of the work:
+perplexity falls from 55.7 (unigram) to 14.0 (bigram), then only to 12.5 and 12.3
+(Table~\ref{tab:lm}). All models find the shape of a question easier than its words:
+\texttt{</s>} and \texttt{<unk>}, about half the predicted tokens, are cheap, and known
+words carry 83\% of the trigram's surprisal.
 
-\emph{Telugu.} Hypothesis: the model captures the template (a name, a relation noun, a
-final interrogative), not the content. The lowest perplexities go to templates
-such as \te{పింక్ చిత్ర దర్శకుడు ఎవరు?} `who directed the film \emph{Pink}?', the
-highest to questions in known but rarely combined words. Telugu puts the interrogative
-last, so questions tend to open with a rare name: \texttt{<unk>} is the likeliest first
-token ($p=0.48$), and an unseen name costs little. Perplexity also rewards memorisation: the 34
+\emph{Trigram.} Hypothesis: it captures the template (a name, a relation noun, a final
+interrogative), not the content. The lowest perplexities go to templates such as
+\te{పింక్ చిత్ర దర్శకుడు ఎవరు?} `who directed the film \emph{Pink}?', the highest to
+questions in known but rarely combined words. Telugu puts the interrogative last, so
+questions tend to open with a rare name: \texttt{<unk>} is the likeliest first token
+($p=0.48$), and an unseen name costs little. Perplexity also rewards memorisation: the 34
 validation questions seen in training score 5.2 and hold 77 of the 93 unanswerable rows,
 so unanswerable rows look predictable (AUC 0.27), except among unseen questions (0.56).
 
-\emph{Arabic.} Hypothesis: the model captures how the frame is spelled, not what it means.
-Questions open with an interrogative (\texttt{<unk>} first: $p=0.003$), and the lowest
-perplexities go to a frame plus rare words, such as `what is pessimistic philosophy?'.
-Written as one word, `what is' costs several times more than as two (\ar{ماهي}
-30.6 vs.\ \ar{ما}\,+\,\ar{هي} 6.6), and the one question
-without \ar{؟}, which ends almost every training question, scores worst (376). Polar
-questions (\ar{هل}) are just another common frame, so perplexity hardly separates
-unanswerable rows (AUC 0.55).
+\emph{4-gram.} Hypothesis: the extra word of context captures whole training questions,
+not more of the template. It is lower than the trigram on all 34 seen questions (5.2 to
+3.8) but on only 86 of 223 unseen ones, which it scores worse (14.7): a familiar
+three-word frame with a new ending costs more, as in `who first wrote the
+\emph{Mahabharata}?' (32.3 to 43.2). Its lower overall perplexity is memory, which is
+why cross-validation, holding out whole questions, prefers the trigram.

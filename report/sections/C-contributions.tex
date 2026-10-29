@@ -1,10 +1,9 @@
 \section{Contribution Statement}
 \label{sec:contributions}
 
-We agreed the division of work on 2~September 2026 and kept a dated log of it. Each
-component below has one primary member, who designed it, wrote its code and tests, ran
-it and drafted its text; the other member reviewed it. ``Joint'' means designed
-together. We consider our contributions equal; no collaboration problems arose.
+Each component below has one primary member, who designed it, wrote its code and tests, ran
+it and drafted its text. The other member reviewed it. ``Joint'' means designed
+together. We consider our contributions equal. No collaboration problems arose.
 
 \paragraph{Joint.}
 The evaluation protocol and its code (\texttt{nlpproj.evaluation}); the labeller's
@@ -17,7 +16,8 @@ independently relabelled by the other.
 \paragraph{Carl-Emil (kvb125).}
 \emph{Data:} the script-aware tokeniser and Table~\ref{tab:tokens}.
 \emph{Span labelling:} offsets to BIO, the exact single-span decoder, and their tests.
-\emph{Language models:} the experiment script with cross-validated order selection.
+\emph{Language models:} the experiment script with cross-validated order selection, and
+the trigram and its analysis.
 \emph{Learned answerability:} the BiLSTM and the first annotation of its errors
 (Table~\ref{tab:errors}). \emph{Integrated QA:} the XLM-R pipeline, windowing,
 training loop and Colab launcher. \emph{Infrastructure:} the repository, environment
@@ -28,7 +28,7 @@ Appendix~\ref{sec:reproducibility}.
 \emph{Data:} the data report (Table~\ref{tab:data}), the offset check, and the
 majority-class and rule-based baselines. \emph{Span labelling:} training the labeller
 and selecting its settings on validation. \emph{Language models:} the Kneser--Ney
-implementation and its hand-checked tests. \emph{Learned answerability:} the logistic
+implementation and its hand-checked tests, and the 4-gram and its analysis. \emph{Learned answerability:} the logistic
 regression and its weight inspection. \emph{Integrated QA:} the three Colab runs, the
 evaluation script (thresholds, pipeline baseline, McNemar tests), and the error
 taxonomy with the first annotation of its sample. \emph{Infrastructure:} the report
@@ -36,8 +36,8 @@ build. \emph{Writing:} Sections~\ref{sec:data}, \ref{sec:answerability}
 and~\ref{sec:challenge}, and the Errors paragraph of Section~\ref{sec:qa}.
 
 \paragraph{Individual parts.}
-Each of us owns one language-model experiment (Section~\ref{sec:lm}; Carl-Emil Telugu,
-Mathilde Arabic), one extension with its hypothesis stated before running
+Each of us owns one Telugu language model (Section~\ref{sec:lm}; Carl-Emil the trigram,
+Mathilde the 4-gram), one extension with its hypothesis stated before running
 (Section~\ref{sec:extensions}; Carl-Emil translate-test, Mathilde calibrated
 abstention), and five challenge-set pairs in our own shard (Carl-Emil Telugu, Mathilde
 Arabic).
