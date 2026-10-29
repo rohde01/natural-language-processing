@@ -24,10 +24,10 @@ question (Q) and context (C) tokens.}
 
 \paragraph{Two kinds of unanswerable.}
 Unanswerable rows keep an \texttt{answer}, with \texttt{answer\_start}~$=-1$. For Arabic
-and Korean it is always \emph{no} (318 training and 71 validation rows): These are yes/no questions without an extractable span. For Telugu it never is. All 45 training
+and Korean it is always \emph{no}, in 318 training and 71 validation rows: these are yes/no questions without an extractable span. For Telugu it never is. All 45 training
 and 93 validation rows carry an answer that the passage does not support, as in
-XOR-AttriQA. Most come from 34 questions found in both splits with other passages (all
-45 training and 77 validation rows); without them Telugu validation is 94.3\%
+XOR-AttriQA. Most, all 45 training and 77 validation rows, come from 34 questions found in both
+splits with other passages; without them Telugu validation is 94.3\%
 answerable, close to training.
 
 \begin{table}[h]
@@ -41,8 +41,8 @@ gloss and count.}
 
 \paragraph{Tokens.}
 One tokeniser serves all languages: maximal runs of one script's letters with their
-combining marks (\verb|\w+| would split Telugu words at every vowel sign), runs of
-digits, and punctuation marks. So \ko{30년} becomes \ko{30}\,+\,\ko{년}, and Korean
+combining marks, runs of digits, and punctuation marks; \verb|\w+| would split Telugu
+words at every vowel sign. So \ko{30년} becomes \ko{30}\,+\,\ko{년}, and Korean
 eojeol stay whole. Most frequent question tokens are interrogatives
 (Table~\ref{tab:tokens}). A programmatic check of all 5{,}972 training and 991
 validation answerable examples finds no failure: \texttt{answer} equals the context

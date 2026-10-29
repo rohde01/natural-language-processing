@@ -10,10 +10,10 @@
 % match, overall and per language with n. State how unanswerable examples enter each
 % metric. Part 6 compares its span predictions with the labeller in Table~\ref{tab:span}.
 
-Context tokens that overlap the answer are labelled B (the first) and I (the rest), and
-all others O; unanswerable examples are all O, whatever answer text they keep. Labels are
-over words, not subword pieces, and answer boundaries inside a word (76 in training, 5 in
-validation) widen the span to whole words. All unit tests pass, covering an answer at
+The first context token that overlaps the answer is labelled B, the rest I, and all
+others O; unanswerable examples are all O, whatever answer text they keep. Labels are
+over words, not subword pieces, and answer boundaries inside a word, 76 in training and 5 in
+validation, widen the span to whole words. All unit tests pass, covering an answer at
 character~0, a multi-token answer, adjacent punctuation, an unanswerable example and
 widening. On the data, every answer that is not widened maps back to its exact characters.
 
