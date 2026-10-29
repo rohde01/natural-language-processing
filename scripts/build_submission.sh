@@ -32,7 +32,12 @@ name="group42-submission-$commit"
 out="dist/$name"
 rm -rf "$out" "dist/$name.zip"
 mkdir -p "$out"
-git archive HEAD | tar -x -C "$out"
+# Course material and internal notes are not part of the hand-in (code, challenge set
+# and logs); the report sources and report/tables/ stay so the scripts and PDF rebuild.
+git archive HEAD -- . \
+    ':!docs/feedback' ':!docs/README.md' ':!docs/project-description.pdf' \
+    ':!notebooks/README.md' ':!report/README.md' ':!report/STYLE-FILES.md' \
+    | tar -x -C "$out"
 cp challenge.json "$out/"
 cp genai-logs/*.txt "$out/genai-logs/" 2>/dev/null || true
 cp genai-logs/*.pdf "$out/genai-logs/" 2>/dev/null || true
