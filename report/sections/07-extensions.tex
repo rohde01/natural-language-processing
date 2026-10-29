@@ -23,13 +23,13 @@ $P(\text{unanswerable}) > \theta$.}
 \end{table}
 
 Each member tested one hypothesis against XLM-R, committed with its metric before the
-run, with thresholds cross-fitted as in Section~\ref{sec:qa} (XLM-R: F1 0.597).
+run, with thresholds cross-fitted as in Section~\ref{sec:qa}, where XLM-R reaches F1 0.597.
 
 \paragraph{Translated questions (Carl-Emil).} An English question shares words with the
 passage, including those a passage lacks when it cannot answer. We translated every
 question with NLLB-200 \citep{nllb-2022-no}, the model of Lab~7, and fine-tuned XLM-R
-exactly as before on the translations. We predicted higher F1, and better Telugu abstention (also on unseen questions) but none
-in Arabic or Korean. F1 rose to 0.621 ($+0.032$, $+0.033$, $+0.006$ by seed), through
+exactly as before on the translations. We predicted higher F1, and better abstention in Telugu, unseen questions included, but
+not in Arabic or Korean. F1 rose to 0.621 ($+0.032$, $+0.033$, $+0.006$ by seed), through
 the spans: F1$_\text{a}$ rose from 0.60 to 0.63, in Telugu to 0.65, where transliterated
 names now match the passage. Abstention did
 not improve, refuting us on unseen Telugu questions (macro-F1 0.51); Korean's fell to
@@ -45,6 +45,6 @@ rates a question unanswerable raises it further, to macro-F1 $\ge 0.84$. Both
 held, but only the gate matters. Telugu's $\tau$ lies 4--9 below Arabic's, yet separate
 thresholds gain little and unstably (F1 $+0.012$, $+0.016$, $-0.002$ by seed): three
 thresholds on half the rows overfit. The
-gate gains $+0.03$ F1 in every seed and lifts Telugu macro-F1 from 0.62 to 0.82 (unseen
-0.52 to 0.72): the BiLSTM, trained with unanswerable rows weighted 16 to 1, flags Telugu
+gate gains $+0.03$ F1 in every seed and lifts Telugu macro-F1 from 0.62 to 0.82, and from
+0.52 to 0.72 on unseen questions: the BiLSTM, trained with unanswerable rows weighted 16 to 1, flags Telugu
 wh-questions that XLM-R, with \texttt{<s>} in 7\% of its windows, answers.

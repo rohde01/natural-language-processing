@@ -60,9 +60,9 @@ the majority class is 86\% accurate, with macro-F1 0.46.
 
 \paragraph{Learned classifiers.}
 Both read question and passage, weight the classes inversely to their frequency, and
-abstain above probability 0.5. The \emph{logistic regression} has binary features of the
-question (words, final characters), the passage (length, answer types) and both (shared
-anchors, question words paired with answer types; Appendix~\ref{sec:reproducibility}).
+abstain above probability 0.5. The \emph{logistic regression} has binary features: question words
+and final characters, passage length and answer types, and shared anchors and question
+words paired with answer types (Appendix~\ref{sec:reproducibility}).
 The \emph{BiLSTM} reads subwords through XLM-R's frozen input embeddings
 \citep{conneau-etal-2020-unsupervised}, the only pretrained space shared by all four
 languages; the question's encoding is appended to every passage subword before a second
@@ -73,7 +73,7 @@ questions unseen in training, test whether the passage is read.
 Learning helps only where the rule is blind, and mostly by memory
 (Table~\ref{tab:baselines}). On Arabic every model reproduces the rule; \ar{هل} is the
 regression's strongest feature. Korean marks a yes/no question only by lacking an
-interrogative word (nearly all questions have an interrogative ending), and from 63
+interrogative word, as nearly all questions end interrogatively, and from 63
 examples neither model learns that absence: the regression
 weights topic words of single questions (\ko{베이컨은} `bacon'). On Telugu the
 question-only regression matches the full one, and on unseen questions both question-only
@@ -85,6 +85,6 @@ come from two questions.
 False abstentions all come from the question (Table~\ref{tab:errors}): Arabic yes/no
 questions annotated with a span, the rule's errors too (`is Paul one of Christ's
 disciples?': \emph{apostle}), and Telugu questions memorised as unanswerable. Seven of
-twelve false answers need the passage, which is off topic or lacks the answer (`who
-produced \emph{Bharat Ane Nenu}?' over a passage on other films): the
+twelve false answers need the passage, which is off topic or lacks the answer, as when `who
+produced \emph{Bharat Ane Nenu}?' meets a passage on other films: the
 attribution problem of XOR-AttriQA.

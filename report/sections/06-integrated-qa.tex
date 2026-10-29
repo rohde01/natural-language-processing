@@ -38,8 +38,8 @@ then the passage; the 76 inputs over 512 subwords are split into overlapping win
 answer point to the start token \texttt{<s>}.
 
 The \emph{no-answer score} is $d = s_\text{null} - s_\text{span}$: the start plus end
-score of \texttt{<s>} (lowest over windows) minus that of the best passage span (at most
-64 subwords). The model abstains when $d > \tau$. Per seed, $\tau$ and the epoch
+score of \texttt{<s>}, lowest over windows, minus that of the best passage span of at
+most 64 subwords. The model abstains when $d > \tau$. Per seed, $\tau$ and the epoch
 maximise validation SQuAD-v2 F1. The baseline, \emph{Rule + labeller}, chains earlier
 parts: the polar rule abstains, otherwise the labeller's forced span is the answer.
 
@@ -59,16 +59,16 @@ below the rule (0.96, 0.91). In Telugu, whose unanswerable
 questions are ordinary wh-questions, it abstains on only 29\% of them, 10\% if unseen
 (macro-F1 0.54; BiLSTM 0.79). As $\tau$ serves F1 and the Part~5 classifiers use a fixed
 0.5, we also tune all thresholds for macro-F1, each on the other half of the questions:
-XLM-R gains in Arabic and Korean (0.91, 0.85, above both classifiers in Korean) but not
-overall: 0.78, against 0.84 and 0.87. Exact McNemar tests on these decisions find the
+XLM-R gains in Arabic and Korean, to 0.91 and 0.85, beating both classifiers in Korean,
+but not overall: 0.78, against 0.84 and 0.87. Exact McNemar tests on these decisions find the
 BiLSTM right more often in every seed ($p \le 0.0012$), and the logistic regression in
 two of three ($p < 0.05$).
 
-\paragraph{Errors.} Of 23 errors of seed 0 (at most three per language and kind), three
+\paragraph{Errors.} Of 23 errors of seed 0, at most three per language and kind, three
 of five false answers have the right type but a different referent (Telugu: who found
 malaria's cure); one label is debatable, one yes/no form missed. Of nine false
 abstentions, five are descriptions (`original occupation', Korean) or need inference,
-two are yes/no questions labelled answerable, one is memorised (as in
-Table~\ref{tab:errors}), one asks for a year the passage lacks. Of nine inexact spans,
+two are yes/no questions labelled answerable, one is memorised as in
+Table~\ref{tab:errors}, one asks for a year the passage lacks. Of nine inexact spans,
 five are too long or have debatable gold (a full date for `which year'), three have a
 wrong candidate or type, one answers an ambiguous question.
