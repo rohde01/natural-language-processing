@@ -11,9 +11,9 @@
 \centering\footnotesize
 \setlength{\tabcolsep}{2.6pt}
 \input{tables/challenge}
-\caption{Challenge set: 10 pairs, frozen seed-0 systems. A, U: answerable questions
-answered exactly, twins abstained on; Pairs: both. Failure: abstained on the answerable
-question, wrong span, or answered the twin. Dir.: twin scored less answerable.}
+\caption{Challenge set, both languages (split: Table~\ref{tab:challenge-langs}).
+Answerable: share answered, EM, F1. Unans.: twins abstained on. Pairs: both right.
+Failure: abstained, wrong span, answered twin. Dir.: twin scored less answerable.}
 \label{tab:challenge}
 \end{table}
 
@@ -22,9 +22,9 @@ absent from TyDi. A twin changes one entity, relation, ordinal, year or role, an
 passage keeps an answer of the type asked (`Who designed Taipei~101?' beside the Burj
 Khalifa's architects). Systems and predictions were frozen first.
 
-\paragraph{Results.} No system gets a pair right, as none abstains on a twin
-(Table~\ref{tab:challenge}). Not because of the language: NLLB keeps the changed word in
-every twin, and the translated-question model still answers all of them. Nor extraction:
+\paragraph{Results.} No system gets a pair right (Table~\ref{tab:challenge}): only
+the labeller abstains on twins, and on most questions. Not because of the language: both
+fail alike, NLLB keeps the changed word in every twin, and the translated-question model still answers all of them. Nor extraction:
 XLM-R is exact on half the answerable questions, two more only by boundary (`20,600' for
 `more than 20,600'), and the twin gets the same span in 9 of 10 pairs. The alteration
 defeats abstention: $d$ rises on the twin in 7 pairs (sign test $p = 0.17$) but never

@@ -128,17 +128,25 @@ def score_pairs(records: Sequence[Mapping], outputs: Sequence[SystemOutput]) -> 
 
 
 def summarise(results: Sequence[PairResult], langs: Sequence[str]) -> list[dict[str, object]]:
-    """Counts per language and over all pairs (``n`` is the number of pairs)."""
+    """Counts per language and over all pairs (``n`` is the number of pairs).
+
+    ``answered`` counts answerable records the system answered (its answerable-class
+    recall times ``n``); ``answerable_f1`` is the mean SQuAD token F1 over all answerable
+    records, an abstention scoring 0, and None for systems without spans.
+    """
     rows = []
     for lang in (*langs, ALL):
         group = [r for r in results if lang == ALL or r.lang == lang]
         directions = [r.direction for r in group if r.direction is not None]
         same = [r.same_span for r in group if r.same_span is not None]
+        f1s = [r.answerable_f1 for r in group if r.answerable_f1 is not None]
         rows.append(
             {
                 "lang": lang,
                 "n": len(group),
+                "answered": sum(r.cause != ABSTENTION for r in group),
                 "answerable_correct": sum(r.answerable_correct for r in group),
+                "answerable_f1": sum(f1s) / len(f1s) if f1s else None,
                 "unanswerable_correct": sum(r.unanswerable_correct for r in group),
                 "pairs_correct": sum(r.correct for r in group),
                 **{cause: sum(r.cause == cause for r in group) for cause in CAUSES},

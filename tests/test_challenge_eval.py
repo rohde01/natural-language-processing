@@ -87,7 +87,9 @@ def test_summarise_counts_per_language_and_overall() -> None:
     assert rows["all"] == {
         "lang": "all",
         "n": 2,
+        "answered": 2,
         "answerable_correct": 2,
+        "answerable_f1": 1.0,
         "unanswerable_correct": 1,
         "pairs_correct": 1,
         ABSTENTION: 0,

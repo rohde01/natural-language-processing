@@ -10,8 +10,8 @@ XLM-R was fine-tuned.
 \section{Conclusion}
 \label{sec:conclusion}
 
-A fine-tuned multilingual Transformer extracts answers from English passages for Arabic,
-Korean and Telugu questions far better than our chained earlier parts (F1 0.60 against
+A fine-tuned multilingual Transformer answers Arabic, Korean and Telugu questions from
+English passages far better than our chained earlier parts (F1 0.60 against
 0.35), more so with the question translated (0.62). Abstention is the weak part: on TyDi
 it rests on question form, which a dedicated BiLSTM exploits best, and gating XLM-R with
 it is our best system (F1 0.63, macro-F1 0.86). Once an unanswerable question differs from

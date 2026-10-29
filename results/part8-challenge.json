@@ -2351,7 +2351,9 @@
    {
     "lang": "te",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 5,
+    "answerable_f1": null,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2363,7 +2365,9 @@
    {
     "lang": "ar",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 5,
+    "answerable_f1": null,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2375,7 +2379,9 @@
    {
     "lang": "all",
     "n": 10,
+    "answered": 10,
     "answerable_correct": 10,
+    "answerable_f1": null,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2389,7 +2395,9 @@
    {
     "lang": "te",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 5,
+    "answerable_f1": null,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2401,7 +2409,9 @@
    {
     "lang": "ar",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 5,
+    "answerable_f1": null,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2413,7 +2423,9 @@
    {
     "lang": "all",
     "n": 10,
+    "answered": 10,
     "answerable_correct": 10,
+    "answerable_f1": null,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2427,7 +2439,9 @@
    {
     "lang": "te",
     "n": 5,
+    "answered": 2,
     "answerable_correct": 0,
+    "answerable_f1": 0.08,
     "unanswerable_correct": 3,
     "pairs_correct": 0,
     "abstention": 3,
@@ -2439,7 +2453,9 @@
    {
     "lang": "ar",
     "n": 5,
+    "answered": 2,
     "answerable_correct": 0,
+    "answerable_f1": 0.1,
     "unanswerable_correct": 3,
     "pairs_correct": 0,
     "abstention": 3,
@@ -2451,7 +2467,9 @@
    {
     "lang": "all",
     "n": 10,
+    "answered": 4,
     "answerable_correct": 0,
+    "answerable_f1": 0.09,
     "unanswerable_correct": 6,
     "pairs_correct": 0,
     "abstention": 6,
@@ -2465,7 +2483,9 @@
    {
     "lang": "te",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 2,
+    "answerable_f1": 0.6022222222222222,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2477,7 +2497,9 @@
    {
     "lang": "ar",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 3,
+    "answerable_f1": 0.7,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2489,7 +2511,9 @@
    {
     "lang": "all",
     "n": 10,
+    "answered": 10,
     "answerable_correct": 5,
+    "answerable_f1": 0.6511111111111111,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2503,7 +2527,9 @@
    {
     "lang": "te",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 2,
+    "answerable_f1": 0.5,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2515,7 +2541,9 @@
    {
     "lang": "ar",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 3,
+    "answerable_f1": 0.7,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2527,7 +2555,9 @@
    {
     "lang": "all",
     "n": 10,
+    "answered": 10,
     "answerable_correct": 5,
+    "answerable_f1": 0.6,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2541,7 +2571,9 @@
    {
     "lang": "te",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 2,
+    "answerable_f1": 0.6022222222222222,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2553,7 +2585,9 @@
    {
     "lang": "ar",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 3,
+    "answerable_f1": 0.7,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2565,7 +2599,9 @@
    {
     "lang": "all",
     "n": 10,
+    "answered": 10,
     "answerable_correct": 5,
+    "answerable_f1": 0.6511111111111111,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2579,7 +2615,9 @@
    {
     "lang": "te",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 2,
+    "answerable_f1": 0.6022222222222222,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2591,7 +2629,9 @@
    {
     "lang": "ar",
     "n": 5,
+    "answered": 5,
     "answerable_correct": 3,
+    "answerable_f1": 0.7,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,
@@ -2603,7 +2643,9 @@
    {
     "lang": "all",
     "n": 10,
+    "answered": 10,
     "answerable_correct": 5,
+    "answerable_f1": 0.6511111111111111,
     "unanswerable_correct": 0,
     "pairs_correct": 0,
     "abstention": 0,

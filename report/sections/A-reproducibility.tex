@@ -21,7 +21,7 @@ access. Scripts under \texttt{scripts/} regenerate every table from the Hugging 
 and~\ref{tab:errors}, recomputing the Part~2 baselines of \texttt{run\_baselines.py}),
 \texttt{run\_span\_labelling.py} (Table~\ref{tab:span}), \texttt{run\_language\_model.py}
 (Table~\ref{tab:lm}, one run per language) and \texttt{run\_integrated\_qa.py}
-(Table~\ref{tab:qa}, from the saved outputs of its GPU step), \texttt{translate\_questions.py} and \texttt{run\_extensions.py} (Table~\ref{tab:extensions}), and \texttt{run\_challenge.py} (Table~\ref{tab:challenge}). Each writes a JSON file under \texttt{results/} with the numbers, the
+(Table~\ref{tab:qa}, from the saved outputs of its GPU step), \texttt{translate\_questions.py} and \texttt{run\_extensions.py} (Table~\ref{tab:extensions}), and \texttt{run\_challenge.py} (Tables~\ref{tab:challenge} and~\ref{tab:challenge-langs}). Each writes a JSON file under \texttt{results/} with the numbers, the
 hardware, the Python and library versions, the git commit and the device. The
 environment is pinned with \texttt{uv} (\texttt{pyproject.toml}, \texttt{uv.lock}). All
 code was written for this project. The span labeller and its BIO repair follow the token
@@ -211,7 +211,16 @@ epoch, and each Colab checkpoint, run locally on the Apple GPU, Colab's decision
 frozen ones of Sections~\ref{sec:qa} and~\ref{sec:extensions}. The challenge questions are
 translated with the Part~7 settings. A correct answer is an exact match after SQuAD
 normalisation; token F1 is also recorded. The run, which repeats the check, takes about
-7 minutes.
+7 minutes. Table~\ref{tab:challenge-langs} splits Table~\ref{tab:challenge} by language.
+
+\begin{table*}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/challenge-languages}
+\caption{Table~\ref{tab:challenge} by language: share of answerable questions answered
+(Ans.), their SQuAD-v2 EM and F1, share of twins abstained on (Abst.), and pairs right.}
+\label{tab:challenge-langs}
+\end{table*}
 
 \paragraph{Summary.} Table~\ref{tab:repro} lists every learned model. No data or model
 size was reduced to fit Colab: every split is used in full, without sampling, and

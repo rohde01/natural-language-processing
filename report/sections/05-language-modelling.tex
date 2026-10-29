@@ -53,8 +53,7 @@ validation questions seen in training score 5.2 and hold 77 of the 93 unanswerab
 so unanswerable rows look predictable (AUC 0.27), except among unseen questions (0.56).
 
 \emph{4-gram.} Hypothesis: the extra word of context captures whole training questions,
-not more of the template. It is lower than the trigram on all 34 seen questions (5.2 to
-3.8) but on only 86 of 223 unseen ones, which it scores worse (14.7): a familiar
-three-word frame with a new ending costs more, as in `who first wrote the
-\emph{Mahabharata}?' (32.3 to 43.2). Its lower overall perplexity is memory, which is
-why cross-validation, holding out whole questions, prefers the trigram.
+not more of the template. It beats the trigram on all 34 seen questions (5.2 to 3.8) but
+on only 86 of 223 unseen ones, worse overall (14.7): a familiar three-word frame with a
+new ending costs more (`who first wrote the \emph{Mahabharata}?': 32.3 to 43.2). Its
+gain is memory, so cross-validation, holding out whole questions, prefers the trigram.
