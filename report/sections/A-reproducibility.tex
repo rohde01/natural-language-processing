@@ -213,7 +213,7 @@ translated with the Part~7 settings. A correct answer is an exact match after SQ
 normalisation; token F1 is also recorded. The run, which repeats the check, takes about
 7 minutes. Table~\ref{tab:challenge-langs} splits Table~\ref{tab:challenge} by language.
 
-\begin{table*}[h]
+\begin{table*}[t]
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
 \input{tables/challenge-languages}
@@ -236,7 +236,7 @@ subwords (none is longer) and split long passages into windows rather than cutti
 \toprule
 Model & Hardware & Train $n$ & Seeds & Time/seed \\
 \midrule
-KN LMs (te, ar) & M1 Pro CPU & 1{,}339 / 2{,}558$^\ast$ & -- & $<$0.1\,s \\
+KN LMs (te) & M1 Pro CPU & 1{,}339$^\ast$ & -- & $<$0.1\,s \\
 Labeller & M1 Pro CPU & 6{,}335 & 0--2 & 22\,s \\
 Log.\ regression & M1 Pro CPU & 6{,}335 & -- & $<$1\,s \\
 BiLSTM & M1 Pro CPU & 6{,}335 & 0--2 & 6\,min \\
@@ -250,3 +250,6 @@ PyTorch~2.14.0, transformers~5.16.1 on the CPU; Python~3.13.15/16, PyTorch~2.11.
 transformers~5.16.1 on Colab.}
 \label{tab:repro}
 \end{table}
+
+% Keep Tables 10 and 11 inside this appendix, before the declaration and statement.
+\FloatBarrier
