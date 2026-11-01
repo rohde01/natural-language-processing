@@ -1,5 +1,8 @@
 # NDAK18000U — group project
 
+University of Copenhagen · MSc Economics, elective from DIKU · Autumn 2026 · 7.5 ECTS  
+Course code NDAK18000U · [Course description](https://kurser.ku.dk/course/ndak18000u)
+
 **Reliable Multilingual Question Answering.** How reliably can a multilingual QA
 system extract an answer from an English context and abstain when that context does
 not support an answer?
